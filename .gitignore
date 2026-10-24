@@ -1,0 +1,13 @@
+# Ignorar arquivos de configuração local e senhas
+.env
+config_local.php
+
+# Ignorar logs do servidor
+*.log
+
+# Ignorar arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+
+
+#verificar se está correto
