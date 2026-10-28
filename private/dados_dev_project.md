@@ -17,7 +17,6 @@ Repositório no GitHub:
 > Após concluir seu trabalho, confira com os membros da equipe e execute 'git push' (de preferência em uma nova branch, antes de passar para a 'main');
 ---
 
----
 Render (site hospedado)
 > Atualiza automaticamente a cada commit novo adicionado ao repositório
 ---
