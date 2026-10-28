@@ -10,3 +10,8 @@ Banco de Dados:
 - Usuário: diadia_team
 - Senha(temporária até o fim do desenvolvimento): Fatec2026
 ---
+
+---
+Repositório no GitHub:
+---
+- Link: https://github.com/RenanCCarrara996/DiaDia/settings/access
