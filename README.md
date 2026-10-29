@@ -4,6 +4,16 @@ Bem-vindos à nova estrutura do nosso projeto\! Este manual foi criado para padr
 
 ---
 
+
+
+
+
+
+hhghgf
+
+
+
+
 ## **🏗️ 1\. A Nova Arquitetura: Onde Tudo Fica**
 
 Nós dividimos o projeto em três partes, separando o código, o banco de dados e a hospedagem. Isso simula exatamente o ambiente profissional de grandes empresas.
