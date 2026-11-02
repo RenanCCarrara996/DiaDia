@@ -18,7 +18,7 @@ require 'conexao.php';
         <nav>
             <a href="#sobre">Sobre nós</a>
             <a href="login.php"><button>Entrar</button></a>
-            <a href="cadastro.php"><button>Cadastre-se</button></a>
+            <a href="cadastro_user.php"><button>Cadastre-se</button></a>
         </nav>
     </header>
 
