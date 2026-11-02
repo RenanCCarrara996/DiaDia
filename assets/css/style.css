@@ -1,0 +1,243 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Variáveis */
+:root {
+  --background-color: lightgray;
+  --text-color: white;
+  --primary-color: black;
+  --header-background: rgb(74, 74, 255);
+  --primary-font: "DM Sans", sans-serif;
+}
+
+body {
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-family: var(--primary-font);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/*Header Complete*/
+.header {
+  background-color: var(--header-background);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  flex-wrap: wrap;
+  box-shadow: 1px 2px 4px black;
+}
+
+/*Header Left*/
+.header-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logo {
+  width: 100px;
+  height: 100px;
+  border: 2px solid black;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--text-color);
+  margin-top: 5px;
+}
+
+/*Header central*/
+.header-middle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  flex-grow: 1;
+  padding-right: 20px;
+}
+
+.header-middle-top {
+  color: white;
+  font-weight: bold;
+
+  h1 {
+    font-size: 34px;
+  }
+
+  h2 {
+    font-size: 28px;
+  }
+}
+
+/* Header Right */
+.header-right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.logo2 {
+  transform: rotate(-90deg);
+  width: 120px;
+}
+
+/* Estilização dos botões de navegação após o login */
+.header-middle-bottom ul {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.header-middle-bottom ul li {
+  display: inline-block;
+}
+
+.header-middle-bottom ul li a button {
+  display: block;
+}
+
+/* Inputs */
+.header-middle-bottom form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+  font-family: var(--primary-font);
+  transition: all 0.3s ease-in-out;
+}
+
+/*focus é quando o user seleciona o ativa o elemento*/
+input:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 5px var(--primary-color);
+  outline: none;
+}
+
+button {
+  background-color: var(--primary-color);
+  color: var(--text-color);
+  border: none;
+  padding: 10px 15px;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 5px;
+  font-family: var(--primary-font);
+  transition: background 0.3s ease-in-out;
+}
+
+button:hover {
+  background-color: darkred;
+}
+
+/* Estilização do footer */
+footer {
+    text-align: center;
+    font-family: var(--primary-font);
+    padding: 10px;
+    margin-top: auto;
+    color: #121212;
+}
+
+.footer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.footer-content img {
+    width: 70px;
+    height: auto;
+}
+
+.footer-text {
+    font-size: 14px;
+}
+
+/* Responsividade */
+@media (max-width: 1100px) {
+    .header {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .header-middle {
+        text-align: center;
+        align-items: center;
+        padding-right: 0;
+    }
+
+    .header-middle-bottom form {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .header-right {
+        visibility: hidden;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-middle h1 {
+        font-size: 20px;
+    }
+
+    .header-middle h2 {
+        font-size: 16px;
+    }
+
+    .logo {
+        width: 80px;
+        height: 80px;
+    }
+
+    .footer-content img {
+        width: 50px;
+    }
+}
+
+@media (max-width: 480px) {
+    .header {
+        padding: 5px;
+    }
+
+    .header-middle h1 {
+        font-size: 18px;
+    }
+
+    .header-middle h2 {
+        font-size: 14px;
+    }
+
+    input,
+    button {
+        font-size: 14px;
+        padding: 8px;
+    }
+
+    .header-middle-bottom form {
+        flex-direction: column;
+    }
+
+    .footer-content img {
+        width: 40px;
+    }
+}
