@@ -1,14 +1,18 @@
 <?php
-// Configurações de conexão com o banco no XAMPP
-$host = "localhost";
-$usuario_db = "root";
-$senha_db = "";
+// Ativar exibição de erros temporariamente para ajudar a debugar
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// Credenciais do banco remoto (Alwaysdata)[cite: 1]
+$host = "mysql-diadia.alwaysdata.net"; 
+$usuario_db = "SEU_USUARIO_ALWAYSDATA";
+$senha_db = "SUA_SENHA_ALWAYSDATA";
 $banco = "diadia_supermercado";
 
 $mensagem = "";
 
-// Processa o formulário apenas quando for enviado via POST
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    // Tenta conectar ao banco remoto
     $conexao = new mysqli($host, $usuario_db, $senha_db, $banco);
 
     if ($conexao->connect_error) {
@@ -20,7 +24,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $senha_pura = $_POST['senha'];
     $perfil = $_POST['perfil'];
 
-    // Criptografando a senha para salvar no campo senha_hash
+    // Criptografa a senha para salvar no banco
     $senha_hash = password_hash($senha_pura, PASSWORD_DEFAULT);
 
     $sql = "INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES (?, ?, ?, ?)";
@@ -56,8 +60,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <p><strong><?php echo $mensagem; ?></strong></p>
     <?php endif; ?>
 
-    <!-- O action aponta para o próprio arquivo cadastro_usuario.php -->
-    <form action="cadastro_usuario.php" method="POST">
+    <!-- O action aponta para o próprio arquivo cadastro_user.php -->
+    <form action="cadastro_user.php" method="POST">
         <label>Nome:</label><br>
         <input type="text" name="nome" required><br><br>
 
