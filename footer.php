@@ -1,9 +1,8 @@
 <footer>
     <div class="footer-content">
-        <img src="assets/img/logo.png" alt="logotipo da plataforma Dia a Dia!" id="logo-pequeno">
+        <img src="assets/img/logo.jpg" alt="logotipo da plataforma Dia a Dia!" id="logo-pequeno">
         <span class="footer-text">
-           Todos os direitos reservados. &copy; 2026 <br>
-            Criado por: Renan Carrara, José Souza, Gabriel Fonseca, Otávio Mello, Pedro Fabril
+           Todos os direitos reservados. DiaDia-DevTeam &copy; 2026 <br>
         </span>
     </div>
 </footer>

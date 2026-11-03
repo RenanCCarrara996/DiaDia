@@ -1,4 +1,6 @@
 <?php
+
+require_once('./php/conexao.php');
 session_start();
 
 //ainda incompleto, e não inserido nas páginas, passando por manutenção de sistema de login, e ativação após essa inserção
@@ -11,13 +13,19 @@ session_start();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dia a Dia!</title>
     <link rel="stylesheet" href="assets/css/style.css"> <!-- arquivo CSS externo -->
-    <link rel="icon" href="assets/img/logo.png" type="image/x-icon"> <!-- icone da aba do navegador -->
+    <!--icone da aba ainda n ta funcionando direito-->
+    <link rel="icon" href="logo.jpg" type="image/x-icon">
+
+
 </head>
 
 <body>
-    <header class="header">
+    <header class=" header">
         <div class="header-left">
-            <img src="assets/img/logo.png" alt="logotipo plataforma Dia a Dia" class="logo">
+            <!-- No seu Header (Substitua o include anterior por isso) -->
+            <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia" class="logo">
+
+
             <div class="title">Dia a Dia!</div>
         </div>
         <div class="header-middle">
@@ -33,7 +41,7 @@ session_start();
                         <input type="email" name="email" placeholder="E-mail" required>
                         <input type="password" name="senha_hash" placeholder="Senha" required>
                         <button type="submit">Login</button>
-                        <a href="cadastro_usuario.php"><button type="button">Cadastro</button></a>
+                        <a href="pages/cadastro_user.php"><button type="button">Cadastro</button></a>
                     </form>
                 <?php } else { ?>
                     <ul>
