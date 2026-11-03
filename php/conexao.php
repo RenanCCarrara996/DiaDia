@@ -10,5 +10,5 @@ if (!$con) {
     echo ("Falha na conexão: " . mysqli_connect_error());
 }
 else {
-    echo ("Conexão bem-sucedida!");
+    //echo ("Conexão bem-sucedida!");
 }

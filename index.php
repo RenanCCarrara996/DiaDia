@@ -1,28 +1,12 @@
-<?php
-require 'conexao.php';
+<?php include './header.php'; ?>
+<main>
+    <h1>Bem-vindo ao "Dia a Dia App"!</h1><br>
+    <h2>A plataforma do seu mercado favorito... tenha todos os nossos melhores produtos há um click de distância!
+    </h2><br>
+    <img src="#" title="Imagem do supermercado">
 
-?>
-<!DOCTYPE html>
-<html lang="pt-BR">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home | Dia a Dia</title>
-</head>
-
-<body>
-    <!--Explorar ideia de colocar footer e header em componentes-->
-    <header>
-        <div class="logo">Dia a Dia!</div>
-        <nav>
-            <a href="sobre.html">Sobre nós</a>
-            <a href="login.php"><button>Entrar</button></a>
-            <a href="cadastro_user.php"><button>Cadastre-se</button></a>
-        </nav>
-    </header>
-
-
+    <!-- Talvez tirar essa parte, para deixar apenas o cadastro_user ou tirar o cadastro_user e deiar apenas esse
+    <hr>
     <h1>DIA A DIA</h1>
     <p>Seu mercado, sem fila no caixa</p>
     <br> <br>
@@ -39,17 +23,8 @@ require 'conexao.php';
         <br> <br>
         <input type="button" value="Criar conta">
     </form>
+    -->
 
-    <div vw class="enabled">
-  <div vw-access-button class="active"></div>
-  <div vw-plugin-wrapper>
-    <div class="vw-plugin-top-wrapper"></div>
-  </div>
-</div>
-<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
-<script>
-  new window.VLibras.Widget('https://vlibras.gov.br/app');
-</script>
-</body>
+</main>
 
-</html>
+<?php include './footer.php'; ?>

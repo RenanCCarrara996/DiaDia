@@ -2,8 +2,10 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
+//Talvez tirar essa parte, para deixar apenas o cadastro_user ou tirar o cadastro_user e deiar apenas esse do index.php
+
 // Puxa a conexão pronta do arquivo central do projeto
-require 'conexao.php';
+require './php/conexao.php';
 
 $mensagem = "";
 
