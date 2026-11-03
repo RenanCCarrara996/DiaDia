@@ -2,18 +2,15 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-$host = "mysql-diadia.alwaysdata.net"; 
-$usuario_db = "diadia_team";
-$senha_db = "Fatec2026";
-$banco = "diadia_supermercado";
+// Puxa a conexão pronta do arquivo central do projeto
+require 'conexao.php';
 
 $mensagem = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $conexao = new mysqli($host, $usuario_db, $senha_db, $banco);
-
-    if ($conexao->connect_error) {
-        die("Erro na conexão: " . $conexao->connect_error);
+    // Verificamos se a conexão veio do arquivo externo
+    if (!isset($conexao) || $conexao->connect_error) {
+        die("Erro na conexão com o banco de dados.");
     }
 
     $nome = $_POST['nome'];
@@ -21,6 +18,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $senha_pura = $_POST['senha'];
     $perfil = $_POST['perfil'];
 
+    // Criptografa a senha para salvar no banco
     $senha_hash = password_hash($senha_pura, PASSWORD_DEFAULT);
 
     $sql = "INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES (?, ?, ?, ?)";
