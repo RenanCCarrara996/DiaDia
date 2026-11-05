@@ -66,11 +66,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <label>Senha:</label><br>
         <input type="password" name="senha" required><br><br>
 
-        <label>Perfil:</label><br>
-        <select name="perfil">
-            <option value="cliente">Cliente</option>
-            <option value="admin">Admin</option>
-        </select><br><br>
 
         <button type="submit">Cadastrar</button>
     </form>
