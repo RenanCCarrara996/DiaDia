@@ -41,7 +41,7 @@ session_start();
                         <input type="email" name="email" placeholder="E-mail" required>
                         <input type="password" name="senha_hash" placeholder="Senha" required>
                         <button type="submit">Login</button>
-                        <a href="cadastro_user.php"><button type="button">Cadastro</button></a>
+                        <a href="pages/cadastro_user.php"><button type="button">Cadastro</button></a>
                     </form>
                 <?php } else { ?>
                     <ul>
