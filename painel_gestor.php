@@ -112,7 +112,7 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
                 </p>
 
                 <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                    <a href="listar_funcionarios.php" class="btn-acao btn-primary">
+                    <a href="listar_funcionario.php" class="btn-acao btn-primary">
                         Listar Funcionários
                     </a>
                     
@@ -120,7 +120,7 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
                         Cadastrar Novo Funcionário
                     </a>
                     
-                    <a href="listar_funcionarios.php" class="btn-acao btn-success">
+                    <a href="listar_funcionario.php" class="btn-acao btn-success">
                         Alterar Dados / Gerenciar
                     </a>
                 </div>
