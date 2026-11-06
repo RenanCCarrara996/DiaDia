@@ -163,17 +163,17 @@ if (session_status() === PHP_SESSION_NONE) {
         .footer {
             margin-top: auto;
             display: flex;
-            flex-direction: column;
             align-items: center;
+            justify-content: center;
             font-size: 0.85rem;
             color: #777;
             text-align: center;
             padding-top: 2rem;
-            gap: 8px;
+            gap: 10px;
         }
 
         .footer-logo {
-            width: 40px;
+            width: 32px;
             height: auto;
             border-radius: 50%;
             object-fit: cover;
@@ -207,7 +207,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
     <footer class="footer">
         <img src="assets/img/logo.jpg" alt="Logo Rodapé" class="footer-logo">
-        <p>Todos os direitos reservados. DiaDia-DevTeam &copy; 2026</p>
+        <span>Todos os direitos reservados. DiaDia-DevTeam &copy; 2026</span>
     </footer>
 </body>
 
