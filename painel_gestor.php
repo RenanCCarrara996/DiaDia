@@ -81,7 +81,6 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
         }
         .btn-primary { background-color: #0b4f26; color: white; }
         .btn-success { background-color: #2e7d32; color: white; }
-        .btn-secondary { background-color: #e0e0e0; color: #333; border: 1px solid #ccc; }
         
         footer {
             text-align: center;
@@ -118,7 +117,7 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
                         Cadastrar Novo Funcionário
                     </a>
                     
-                    <a href="listar_funcionarios.php" class="btn-acao btn-secondary">
+                    <a href="listar_funcionarios.php" class="btn-acao btn-success">
                         Alterar Dados / Gerenciar
                     </a>
                 </div>
