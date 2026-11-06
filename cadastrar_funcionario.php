@@ -209,8 +209,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 </div>
 
                 <div class="form-group">
-                    <label for="senha">Senha Temporária:</label>
-                    <input type="password" id="senha" name="senha" placeholder="Mínimo de caracteres seguros..." required>
+                    <label for="senha">Senha:</label>
+                    <input type="password" id="senha" name="senha" placeholder="Insira a senha..." required>
                 </div>
 
                 <div class="form-group">
