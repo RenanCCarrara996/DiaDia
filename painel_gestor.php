@@ -22,7 +22,6 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
             margin: 0;
             padding: 0;
         }
-        /* Topo agora com fundo verde */
         .admin-header {
             display: flex;
             justify-content: flex-end;
@@ -103,8 +102,9 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
     <main>
         <div class="dashboard-container">
             <h1 class="title">Painel do Gestor</h1>
-            <p class="subtitle">Bem-vindo(a), <?= htmlspecialchars($_SESSION['nome'] ?? 'Gestor') ?>! Gerencie a equipe e os acessos do Supermercado Dia a Dia.</p>
+            <p class="subtitle">Bem-vindo(a), <?= htmlspecialchars($_SESSION['nome'] ?? 'Gestor') ?>! Gerencie a equipe e o estoque do Supermercado Dia a Dia.</p>
 
+            <!-- Seção de Gestão de Funcionários -->
             <div class="card-secao">
                 <h3>Gestão de Funcionários</h3>
                 <p style="color: #555; margin-bottom: 20px; font-size: 0.95rem;">
@@ -122,6 +122,28 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
                     
                     <a href="listar_funcionario.php" class="btn-acao btn-success">
                         Alterar Dados / Gerenciar
+                    </a>
+                </div>
+            </div>
+
+            <!-- Nova Seção de Gestão de Produtos -->
+            <div class="card-secao">
+                <h3>Gestão de Produtos</h3>
+                <p style="color: #555; margin-bottom: 20px; font-size: 0.95rem;">
+                    Escolha abaixo a operação que deseja realizar com o inventário e o catálogo de produtos:
+                </p>
+
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <a href="listar_produtos.php" class="btn-acao btn-primary">
+                        Listar Produtos
+                    </a>
+                    
+                    <a href="cadastrar_produto.php" class="btn-acao btn-success">
+                        Cadastrar Novo Produto
+                    </a>
+                    
+                    <a href="listar_produtos.php" class="btn-acao btn-success">
+                        Alterar Estoque / Preços
                     </a>
                 </div>
             </div>
