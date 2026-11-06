@@ -11,6 +11,28 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
 
 require_once 'php/conexao.php';
 
+$mensagem = '';
+$tipo_alerta = '';
+
+// Lógica de exclusão de produto, caso acionada via GET
+if (isset($_GET['acao']) && $_GET['acao'] === 'excluir' && isset($_GET['id'])) {
+    $id_excluir = intval($_GET['id']);
+    
+    $sql_del = "DELETE FROM produto WHERE id_produto = ?";
+    $stmt_d = mysqli_prepare($con, $sql_del);
+    if ($stmt_d) {
+        mysqli_stmt_bind_param($stmt_d, "i", $id_excluir);
+        if (mysqli_stmt_execute($stmt_d)) {
+            $mensagem = "Produto excluído com sucesso!";
+            $tipo_alerta = "sucesso";
+        } else {
+            $mensagem = "Erro ao excluir produto: " . mysqli_error($con);
+            $tipo_alerta = "erro";
+        }
+        mysqli_stmt_close($stmt_d);
+    }
+}
+
 // Busca os produtos fazendo JOIN com a tabela categoria para exibir o nome da categoria
 $sql = "SELECT p.id_produto, p.nome_produto, p.preco, p.qtd_estoque, c.nome_categoria 
         FROM produto p 
@@ -58,7 +80,7 @@ $resultado = mysqli_query($con, $sql);
             background-color: #c9302c;
         }
         .dashboard-container {
-            max-width: 900px;
+            max-width: 950px;
             margin: 40px auto;
             padding: 25px;
             background: #fff;
@@ -111,6 +133,32 @@ $resultado = mysqli_query($con, $sql);
             color: #d9534f;
             font-weight: bold;
         }
+        .acoes-link {
+            margin-right: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        .link-excluir { color: #d32f2f; }
+        .link-excluir:hover { text-decoration: underline; }
+        
+        .alerta {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        .alerta.sucesso {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alerta.erro {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
         .sem-registros {
             text-align: center;
             padding: 20px;
@@ -151,6 +199,10 @@ $resultado = mysqli_query($con, $sql);
 
             <a href="cadastrar_produto.php" class="btn-novo">+ Cadastrar Novo Produto</a>
 
+            <?php if (!empty($mensagem)): ?>
+                <div class="alerta <?= $tipo_alerta ?>"><?= htmlspecialchars($mensagem) ?></div>
+            <?php endif; ?>
+
             <table>
                 <thead>
                     <tr>
@@ -159,6 +211,7 @@ $resultado = mysqli_query($con, $sql);
                         <th>Categoria</th>
                         <th>Preço (R$)</th>
                         <th>Stock</th>
+                        <th style="text-align: right;">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -174,11 +227,14 @@ $resultado = mysqli_query($con, $sql);
                                         <?= $prod['qtd_estoque'] ?> un.
                                     </span>
                                 </td>
+                                <td style="text-align: right;">
+                                    <a href="listar_produtos.php?acao=excluir&id=<?= $prod['id_produto'] ?>" class="acoes-link link-excluir" onclick="return confirm('Tem certeza que deseja excluir este produto?');">Excluir</a>
+                                </td>
                             </tr>
                         <?php endwhile; ?>
                     <?php else: ?>
                         <tr>
-                            <td colspan="5" class="sem-registros">Nenhum produto cadastrado até ao momento.</td>
+                            <td colspan="6" class="sem-registros">Nenhum produto cadastrado até ao momento.</td>
                         </tr>
                     <?php endif; ?>
                 </tbody>
