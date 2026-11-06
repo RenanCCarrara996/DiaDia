@@ -233,7 +233,7 @@ $resultado = mysqli_query($con, $sql);
                                 </td>
                                 <td style="text-align: right;">
                                     <a href="editar_funcionario.php?id=<?= $func['id_usuario'] ?>" class="acoes-link link-editar">Editar</a>
-                                    <a href="listar_funcionarios.php?acao=excluir&id=<?= $func['id_usuario'] ?>" class="acoes-link link-excluir" onclick="return confirm('Tem certeza que deseja excluir este funcionário?');">Excluir</a>
+                                    <a href="listar_funcionario.php?acao=excluir&id=<?= $func['id_usuario'] ?>" class="acoes-link link-excluir" onclick="return confirm('Tem certeza que deseja excluir este funcionário?');">Excluir</a>
                                 </td>
                             </tr>
                         <?php endwhile; ?>
