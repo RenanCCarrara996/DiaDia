@@ -4,7 +4,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 // Puxa a conexão centralizada do projeto
-require 'conexao.php';
+require __DIR__ . '/php/conexao.php';
 
 // Exemplo simples de busca ou listagem de produtos
 $termo_busca = isset($_GET['busca']) ? $_GET['busca'] : '';
