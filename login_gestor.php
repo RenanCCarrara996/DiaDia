@@ -69,7 +69,8 @@ include 'header.php';
 
 <main>
     <div class="login-container">
-        <h1 class="title">ÁREA DO GESTOR</h1>
+        <!-- Título ajustado para a cor branca -->
+        <h1 class="title" style="color: #fff;">ÁREA DO GESTOR</h1>
 
         <?php if ($erro): ?>
             <div class="erro"><?= htmlspecialchars($erro) ?></div>
