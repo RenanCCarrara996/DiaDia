@@ -76,7 +76,7 @@ if (session_status() === PHP_SESSION_NONE) {
         }
 
         .header-middle-bottom button {
-            background-color: #0057b8;
+            background-color: #2e7d32;
             color: #fff;
             border: none;
             padding: 0.6rem 1.2rem;
@@ -88,7 +88,7 @@ if (session_status() === PHP_SESSION_NONE) {
         }
 
         .header-middle-bottom button:hover {
-            background-color: #00449e;
+            background-color: #1b5e20;
         }
 
         /* Estilização padrão para o formulário de login caso seja inserido aqui */
@@ -133,7 +133,7 @@ if (session_status() === PHP_SESSION_NONE) {
         }
 
         .login-button {
-            background-color: #0057b8;
+            background-color: #2e7d32;
             color: #fff;
             border: none;
             padding: 0.75rem;
@@ -146,7 +146,7 @@ if (session_status() === PHP_SESSION_NONE) {
         }
 
         .login-button:hover {
-            background-color: #00449e;
+            background-color: #1b5e20;
         }
 
         .erro {
@@ -162,10 +162,21 @@ if (session_status() === PHP_SESSION_NONE) {
 
         .footer {
             margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             font-size: 0.85rem;
             color: #777;
             text-align: center;
             padding-top: 2rem;
+            gap: 8px;
+        }
+
+        .footer-logo {
+            width: 40px;
+            height: auto;
+            border-radius: 50%;
+            object-fit: cover;
         }
     </style>
 </head>
@@ -193,6 +204,11 @@ if (session_status() === PHP_SESSION_NONE) {
             </div>
         </div>
     </header>
+
+    <footer class="footer">
+        <img src="assets/img/logo.jpg" alt="Logo Rodapé" class="footer-logo">
+        <p>Todos os direitos reservados. DiaDia-DevTeam &copy; 2026</p>
+    </footer>
 </body>
 
 </html>
