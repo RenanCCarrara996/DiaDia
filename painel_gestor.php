@@ -8,43 +8,130 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
     header("Location: login_gestor.php");
     exit;
 }
-
-$page_name = "Painel do Gestor";
-include 'header.php'; // Inclui o header padrão se ele apenas renderizar o topo/estilos, ou ajuste se necessário
 ?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Gestor - Supermercado Dia a Dia</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 0;
+        }
+        /* Topo personalizado apenas com o Logout alinhado à direita */
+        .admin-header {
+            display: flex;
+            justify-content: flex-end;
+            padding: 15px 30px;
+            background-color: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .btn-logout {
+            background-color: #d9534f;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .btn-logout:hover {
+            background-color: #c9302c;
+        }
+        .dashboard-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .title {
+            color: #0b4f26;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+        }
+        .card-secao {
+            background: #fafafa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .card-secao h3 {
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #0b4f26;
+            padding-bottom: 8px;
+        }
+        .btn-acao {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .btn-primary { background-color: #0b4f26; color: white; }
+        .btn-success { background-color: #2e7d32; color: white; }
+        .btn-secondary { background-color: #e0e0e0; color: #333; border: 1px solid #ccc; }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.85rem;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
 
-<main>
-    <div class="dashboard-container" style="max-width: 900px; margin: 40px auto; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-        <h1 style="color: #0b4f26; margin-bottom: 5px;">Painel do Gestor</h1>
-        <p style="color: #666; margin-bottom: 25px;">Bem-vindo(a), <?= htmlspecialchars($_SESSION['nome']) ?>! Gerencie a equipe e os acessos do Supermercado Dia a Dia.</p>
+    <!-- Topo limpo contendo apenas o botão de Logout na ponta direita -->
+    <header class="admin-header">
+        <a href="logout.php" class="btn-logout">Logout</a>
+    </header>
 
-        <!-- Bloco de Gestão de Funcionários -->
-        <div class="card-secao" style="background: #fafafa; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
-            <h3 style="color: #333; margin-top: 0; margin-bottom: 15px; border-bottom: 2px solid #0b4f26; padding-bottom: 8px;">Gestão de Funcionários</h3>
-            <p style="color: #555; margin-bottom: 20px; font-size: 0.95rem;">
-                Escolha abaixo a operação que deseja realizar com os colaboradores (Operadores e Entregadores):
-            </p>
+    <main>
+        <div class="dashboard-container">
+            <h1 class="title">Painel do Gestor</h1>
+            <p class="subtitle">Bem-vindo(a), <?= htmlspecialchars($_SESSION['nome']) ?>! Gerencie a equipe e os acessos do Supermercado Dia a Dia.</p>
 
-            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                <a href="listar_funcionarios.php" style="background-color: #0b4f26; color: white; padding: 10px 18px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.9rem;">
-                    Listar Funcionários
-                </a>
-                
-                <a href="cadastrar_funcionario.php" style="background-color: #2e7d32; color: white; padding: 10px 18px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.9rem;">
-                    Cadastrar Novo Funcionário
-                </a>
-                
-                <a href="listar_funcionarios.php" style="background-color: #e0e0e0; color: #333; border: 1px solid #ccc; padding: 10px 18px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.9rem;">
-                    Alterar Dados / Gerenciar
-                </a>
+            <!-- Bloco de Gestão de Funcionários -->
+            <div class="card-secao">
+                <h3>Gestão de Funcionários</h3>
+                <p style="color: #555; margin-bottom: 20px; font-size: 0.95rem;">
+                    Escolha abaixo a operação que deseja realizar com os colaboradores (Operadores e Entregadores):
+                </p>
+
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <a href="listar_funcionarios.php" class="btn-acao btn-primary">
+                        Listar Funcionários
+                    </a>
+                    
+                    <a href="cadastrar_funcionario.php" class="btn-acao btn-success">
+                        Cadastrar Novo Funcionário
+                    </a>
+                    
+                    <a href="listar_funcionarios.php" class="btn-acao btn-secondary">
+                        Alterar Dados / Gerenciar
+                    </a>
+                </div>
             </div>
         </div>
+    </main>
 
-        <!-- Botão de Logout Estilizado -->
-        <div style="margin-top: 30px; text-align: left;">
-            <a href="logout.php" style="background-color: #d32f2f; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.9rem; display: inline-block;">Logout</a>
-        </div>
-    </div>
-</main>
+    <footer>
+        Todos os direitos reservados. DiaDia-DevTeam &copy; 2026
+    </footer>
 
-<?php include 'footer.php'; ?>
+</body>
+</html>
