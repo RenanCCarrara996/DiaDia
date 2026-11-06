@@ -1,4 +1,5 @@
 <?php
+// A sessão PRECISA iniciar aqui em cima
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -83,7 +84,7 @@ $resultado = mysqli_stmt_get_result($stmt_b);
 if ($resultado && mysqli_num_rows($resultado) > 0) {
     $funcionario = mysqli_fetch_assoc($resultado);
 } else {
-    header("Location: listar_funcionarios.php");
+    header("Location: listar_funcionario.php");
     exit;
 }
 mysqli_stmt_close($stmt_b);
@@ -206,7 +207,7 @@ mysqli_stmt_close($stmt_b);
 <body>
 
     <header class="admin-header">
-        <a href="listar_funcionarios.php" class="btn-voltar">&larr; Voltar à Lista</a>
+        <a href="listar_funcionario.php" class="btn-voltar">&larr; Voltar à Lista</a>
         <a href="logout.php" class="btn-logout">Logout</a>
     </header>
 
