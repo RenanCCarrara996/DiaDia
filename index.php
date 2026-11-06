@@ -93,8 +93,8 @@ include 'header.php';
             
             <!-- Links de acesso rápido para funcionários conforme protótipo -->
             <div class="painel-links" style="margin-top: 25px; border-top: 1px solid #eee; padding-top: 15px; text-align: center; font-size: 0.85rem;">
-                <p style="color: #666; margin-bottom: 8px;">É funcionário?</p>
-                <a href="login.php" style="color: #0b4f26; text-decoration: none; font-weight: bold;">Acessar painel de Gestor, Operador ou Entregador</a>
+                <p style="color: #ffff; margin-bottom: 8px;">É funcionário?</p>
+                <a href="login.php" style="color: #ffff; text-decoration: none; font-weight: bold;">Acessar painel de Gestor, Operador ou Entregador</a>
             </div>
         </form>
     </div>
