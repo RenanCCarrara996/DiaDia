@@ -103,7 +103,8 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
 
     <header class="admin-header">
         <a href="painel_gestor.php" class="logo-header">Supermercado Dia a Dia</a>
-        <a href="logout.php" class="btn-logout">Logout</a>
+        <!-- Alterado para direcionar para a index/login inicial -->
+        <a href="logout.php" class="btn-logout">Sair / Logout</a>
     </header>
 
     <main>
