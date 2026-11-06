@@ -22,12 +22,14 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
             margin: 0;
             padding: 0;
         }
+        /* Topo agora com fundo verde */
         .admin-header {
             display: flex;
             justify-content: flex-end;
+            align-items: center;
             padding: 15px 30px;
-            background-color: #fff;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            background-color: #0b4f26;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
         .btn-logout {
             background-color: #d9534f;
@@ -37,6 +39,7 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
             text-decoration: none;
             font-weight: bold;
             font-size: 0.9rem;
+            transition: background-color 0.2s;
         }
         .btn-logout:hover {
             background-color: #c9302c;
