@@ -60,7 +60,7 @@ if (session_status() === PHP_SESSION_NONE) {
         .title {
             font-size: 1.8rem;
             font-weight: 600;
-            color: #ff7b00;
+            color: #0e7500;
             margin-bottom: 1.5rem;
             text-align: center;
         }
@@ -93,7 +93,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
         /* Estilização padrão para o formulário de login caso seja inserido aqui */
         .login-container {
-            background-color: #ff7b00;
+            background-color: #0e7500;
             padding: 2rem 3rem;
             border-radius: 8px;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
