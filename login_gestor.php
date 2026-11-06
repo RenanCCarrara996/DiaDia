@@ -1,94 +1,137 @@
 <?php
-// A sessão PRECISA iniciar aqui em cima
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once 'php/conexao.php'; // Conexão com o banco (variável $con)
-
-$erro = '';
-$email = '';
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
-    $email = trim($_POST['email'] ?? '');
-    $senha = trim($_POST['senha'] ?? '');
-
-    if (empty($email) || empty($senha)) {
-        $erro = "Preencha todos os campos!";
-    } else {
-        // Busca o usuário pelo e-mail
-        $sql = "SELECT * FROM usuario WHERE email = ?";
-        $stmt = mysqli_prepare($con, $sql);
-
-        if ($stmt) {
-            mysqli_stmt_bind_param($stmt, "s", $email);
-            mysqli_stmt_execute($stmt);
-            $result = mysqli_stmt_get_result($stmt);
-
-            if (mysqli_num_rows($result) > 0) {
-                $usuario = mysqli_fetch_assoc($result);
-
-                // Verifica a senha e SE O PERFIL É DE GESTOR/ADMIN
-                if (password_verify($senha, $usuario['senha_hash'])) {
-                    
-                    if ($usuario['perfil'] === 'gestor' || $usuario['perfil'] === 'admin') {
-                        // Salvando dados essenciais na Sessão
-                        $_SESSION['id_usuario'] = $usuario['id_usuario'];
-                        $_SESSION['email'] = $usuario['email'];
-                        $_SESSION['nome'] = $usuario['nome'];
-                        $_SESSION['perfil'] = $usuario['perfil'];
-
-                        header("Location: painel_gestor.php");
-                        exit;
-                    } else {
-                        // Se for cliente, operador ou entregador tentando logar na área do gestor
-                        $erro = "Acesso negado! Esta área é restrita para gestores.";
-                    }
-
-                } else {
-                    $erro = "Email ou senha incorretos!";
-                }
-
-            } else {
-                $erro = "Email ou senha incorretos!";
-            }
-
-            mysqli_stmt_close($stmt);
-
-        } else {
-            $erro = "Erro na preparação da consulta: " . mysqli_error($con);
-        }
-    }
+// Trava de segurança: Se não for gestor ou admin, expulsa para o login
+if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSION['perfil'] !== 'admin')) {
+    header("Location: login_gestor.php");
+    exit;
 }
 ?>
-<?php
-$page_name = "Login Gestor";
-include 'header.php';
-?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Gestor - Supermercado Dia a Dia</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 0;
+        }
+        /* Topo personalizado apenas com o Logout alinhado à direita */
+        .admin-header {
+            display: flex;
+            justify-content: flex-end;
+            padding: 15px 30px;
+            background-color: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .btn-logout {
+            background-color: #d9534f;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .btn-logout:hover {
+            background-color: #c9302c;
+        }
+        .dashboard-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .title {
+            color: #0b4f26;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+        }
+        .card-secao {
+            background: #fafafa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .card-secao h3 {
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #0b4f26;
+            padding-bottom: 8px;
+        }
+        .btn-acao {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .btn-primary { background-color: #0b4f26; color: white; }
+        .btn-success { background-color: #2e7d32; color: white; }
+        .btn-secondary { background-color: #e0e0e0; color: #333; border: 1px solid #ccc; }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.85rem;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
 
-<main>
-    <div class="login-container">
-        <h1 class="title">ÁREA DO GESTOR</h1>
+    <!-- Topo limpo contendo apenas o botão de Logout na ponta direita -->
+    <header class="admin-header">
+        <a href="logout.php" class="btn-logout">Logout</a>
+    </header>
 
-        <?php if ($erro): ?>
-            <div class="erro"><?= htmlspecialchars($erro) ?></div>
-        <?php endif; ?>
+    <main>
+        <div class="dashboard-container">
+            <h1 class="title">Painel do Gestor</h1>
+            <p class="subtitle">Bem-vindo(a), <?= htmlspecialchars($_SESSION['nome']) ?>! Gerencie a equipe e os acessos do Supermercado Dia a Dia.</p>
 
-        <form class="login-form" method="POST" action="">
-            <div class="input-group">
-                <input type="email" name="email" placeholder="E-mail do gestor..." value="<?= htmlspecialchars($email) ?>" required>
+            <!-- Bloco de Gestão de Funcionários -->
+            <div class="card-secao">
+                <h3>Gestão de Funcionários</h3>
+                <p style="color: #555; margin-bottom: 20px; font-size: 0.95rem;">
+                    Escolha abaixo a operação que deseja realizar com os colaboradores (Operadores e Entregadores):
+                </p>
+
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <a href="listar_funcionarios.php" class="btn-acao btn-primary">
+                        Listar Funcionários
+                    </a>
+                    
+                    <a href="cadastrar_funcionario.php" class="btn-acao btn-success">
+                        Cadastrar Novo Funcionário
+                    </a>
+                    
+                    <a href="listar_funcionarios.php" class="btn-acao btn-secondary">
+                        Alterar Dados / Gerenciar
+                    </a>
+                </div>
             </div>
-            <div class="input-group">
-                <input type="password" name="senha" placeholder="Senha..." required>
-            </div>
-            <button type="submit" class="login-button">ACESSAR PAINEL</button>
-            
-            <div style="margin-top: 20px; text-align: center; font-size: 0.85rem;">
-                <a href="login.php" style="color: #fff; text-decoration: underline;">Voltar para o login de clientes</a>
-            </div>
-        </form>
-    </div>
-</main>
+        </div>
+    </main>
 
-<?php include 'footer.php'; ?>
+    <footer>
+        Todos os direitos reservados. DiaDia-DevTeam &copy; 2026
+    </footer>
+
+</body>
+</html>
