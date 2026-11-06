@@ -40,13 +40,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                     // Redirecionamento dinâmico baseado no perfil do usuário
                     if ($usuario['perfil'] === 'gestor' || $usuario['perfil'] === 'admin') {
-                        header("Location: painel_gestor.php"); // Altere para o nome do arquivo do gestor se houver
+                        header("Location: painel_gestor.php");
                     } elseif ($usuario['perfil'] === 'operador') {
-                        header("Location: painel_operador.php"); // Painel de separação
+                        header("Location: painel_operador.php");
                     } elseif ($usuario['perfil'] === 'entregador') {
-                        header("Location: painel_entregador.php"); // Painel de entregas
+                        header("Location: painel_entregador.php");
                     } else {
-                        header("Location: home.php"); // Cliente padrão
+                        header("Location: home.php");
                     }
                     exit;
 
@@ -91,10 +91,10 @@ include 'header.php';
             
             <p style="margin-top: 15px;">Ainda não tem uma conta? <a href="cadastro_user.php">Cadastre-se</a></p>
             
-            <!-- Links de acesso rápido para funcionários conforme protótipo -->
+            <!-- Links de acesso rápido para funcionários com a cor visível corrigida -->
             <div class="painel-links" style="margin-top: 25px; border-top: 1px solid #eee; padding-top: 15px; text-align: center; font-size: 0.85rem;">
-                <p style="color: #ffff; margin-bottom: 8px;">É funcionário?</p>
-                <a href="login.php" style="color: #ffff; text-decoration: none; font-weight: bold;">Acessar painel de Gestor, Operador ou Entregador</a>
+                <p style="color: #666; margin-bottom: 8px;">É funcionário?</p>
+                <a href="login.php" style="color: #0b4f26; text-decoration: none; font-weight: bold;">Acessar painel de Gestor, Operador ou Entregador</a>
             </div>
         </form>
     </div>
