@@ -51,7 +51,7 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
         .title {
-            color: #0b4f26;
+            color: #ffff;
             margin-bottom: 5px;
         }
         .subtitle {
