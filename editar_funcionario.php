@@ -1,0 +1,256 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Trava de segurança: Apenas gestores ou admins podem acessar
+if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSION['perfil'] !== 'admin')) {
+    header("Location: login_gestor.php");
+    exit;
+}
+
+require_once 'php/conexao.php';
+
+$mensagem = '';
+$tipo_alerta = '';
+$funcionario = null;
+
+// Obtém o ID do funcionário via GET
+$id_usuario = intval($_GET['id'] ?? 0);
+
+if ($id_usuario <= 0) {
+    header("Location: listar_funcionarios.php");
+    exit;
+}
+
+// Processamento do formulário de atualização
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $nome = trim($_POST['nome'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $perfil = trim($_POST['perfil'] ?? '');
+    $nova_senha = trim($_POST['senha'] ?? '');
+
+    if (empty($nome) || empty($email) || empty($perfil)) {
+        $mensagem = "Preencha todos os campos obrigatórios!";
+        $tipo_alerta = "erro";
+    } elseif ($perfil !== 'operador' && $perfil !== 'entregador') {
+        $mensagem = "Perfil selecionado inválido!";
+        $tipo_alerta = "erro";
+    } else {
+        // Verifica se o e-mail já pertence a outro usuário
+        $sql_ver = "SELECT id_usuario FROM usuario WHERE email = ? AND id_usuario != ?";
+        $stmt_v = mysqli_prepare($con, $sql_ver);
+        mysqli_stmt_bind_param($stmt_v, "si", $email, $id_usuario);
+        mysqli_stmt_execute($stmt_v);
+        mysqli_stmt_store_result($stmt_v);
+
+        if (mysqli_stmt_num_rows($stmt_v) > 0) {
+            $mensagem = "Este e-mail já está em uso por outro utilizador!";
+            $tipo_alerta = "erro";
+        } else {
+            // Atualiza com ou sem alteração de senha
+            if (!empty($nova_senha)) {
+                $senha_hash = password_hash($nova_senha, PASSWORD_DEFAULT);
+                $sql_up = "UPDATE usuario SET nome = ?, email = ?, senha_hash = ?, perfil = ? WHERE id_usuario = ?";
+                $stmt_u = mysqli_prepare($con, $sql_up);
+                mysqli_stmt_bind_param($stmt_u, "ssssi", $nome, $email, $senha_hash, $perfil, $id_usuario);
+            } else {
+                $sql_up = "UPDATE usuario SET nome = ?, email = ?, perfil = ? WHERE id_usuario = ?";
+                $stmt_u = mysqli_prepare($con, $sql_up);
+                mysqli_stmt_bind_param($stmt_u, "sssi", $nome, $email, $perfil, $id_usuario);
+            }
+
+            if (mysqli_stmt_execute($stmt_u)) {
+                $mensagem = "Dados do funcionário atualizados com sucesso!";
+                $tipo_alerta = "sucesso";
+            } else {
+                $mensagem = "Erro ao atualizar dados: " . mysqli_error($con);
+                $tipo_alerta = "erro";
+            }
+            mysqli_stmt_close($stmt_u);
+        }
+        mysqli_stmt_close($stmt_v);
+    }
+}
+
+// Busca os dados atuais do funcionário para preencher o formulário
+$sql_busca = "SELECT id_usuario, nome, email, perfil FROM usuario WHERE id_usuario = ? AND perfil IN ('operador', 'entregador')";
+$stmt_b = mysqli_prepare($con, $sql_busca);
+mysqli_stmt_bind_param($stmt_b, "i", $id_usuario);
+mysqli_stmt_execute($stmt_b);
+$resultado = mysqli_stmt_get_result($stmt_b);
+
+if ($resultado && mysqli_num_rows($resultado) > 0) {
+    $funcionario = mysqli_fetch_assoc($resultado);
+} else {
+    header("Location: listar_funcionarios.php");
+    exit;
+}
+mysqli_stmt_close($stmt_b);
+?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Funcionário - Supermercado Dia a Dia</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 0;
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background-color: #0b4f26;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn-voltar {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .btn-logout {
+            background-color: #d9534f;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .btn-logout:hover {
+            background-color: #c9302c;
+        }
+        .dashboard-container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 25px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .title {
+            color: #0b4f26;
+            margin-bottom: 5px;
+            margin-top: 0;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+            font-size: 0.9rem;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+        }
+        .btn-submit {
+            background-color: #0b4f26;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+        }
+        .btn-submit:hover {
+            background-color: #08381c;
+        }
+        .alerta {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        .alerta.sucesso {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alerta.erro {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.85rem;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="admin-header">
+        <a href="listar_funcionarios.php" class="btn-voltar">&larr; Voltar à Lista</a>
+        <a href="logout.php" class="btn-logout">Logout</a>
+    </header>
+
+    <main>
+        <div class="dashboard-container">
+            <h1 class="title">Editar Funcionário</h1>
+            <p class="subtitle">Atualize as informações cadastrais do colaborador.</p>
+
+            <?php if (!empty($mensagem)): ?>
+                <div class="alerta <?= $tipo_alerta ?>"><?= htmlspecialchars($mensagem) ?></div>
+            <?php endif; ?>
+
+            <form method="POST" action="">
+                <div class="form-group">
+                    <label for="nome">Nome Completo:</label>
+                    <input type="text" id="nome" name="nome" value="<?= htmlspecialchars($funcionario['nome']) ?>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">E-mail de Acesso:</label>
+                    <input type="email" id="email" name="email" value="<?= htmlspecialchars($funcionario['email']) ?>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="senha">Nova Senha <span style="font-weight: normal; color: #666;">(Deixe em branco para manter a atual)</span>:</label>
+                    <input type="password" id="senha" name="senha" placeholder="Preencha apenas se desejar alterar...">
+                </div>
+
+                <div class="form-group">
+                    <label for="perfil">Cargo / Perfil:</label>
+                    <select id="perfil" name="perfil" required>
+                        <option value="operador" <?= ($funcionario['perfil'] === 'operador') ? 'selected' : '' ?>>Operador(a)</option>
+                        <option value="entregador" <?= ($funcionario['perfil'] === 'entregador') ? 'selected' : '' ?>>Entregador(a)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-submit">Salvar Alterações</button>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        Todos os direitos reservados. DiaDia-DevTeam &copy; 2026
+    </footer>
+
+</body>
+</html>
