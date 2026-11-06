@@ -3,6 +3,8 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+$_SESSION = array();
+session_destroy();
 
 require_once 'php/conexao.php'; // Conexão com o banco (variável $con)
 
@@ -88,15 +90,18 @@ include 'header.php';
                 <input type="password" name="senha" placeholder="Insira a senha..." required>
             </div>
             <button type="submit" class="login-button">ENTRAR</button>
-            
+
             <p style="margin-top: 15px;">Ainda não tem uma conta? <a href="cadastro_user.php">Cadastre-se</a></p>
-            
+
             <!-- Links separados para Funcionários e Gestor com texto em BRANCO -->
-            <div class="painel-links" style="margin-top: 25px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px; text-align: center; font-size: 0.85rem;">
+            <div class="painel-links"
+                style="margin-top: 25px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px; text-align: center; font-size: 0.85rem;">
                 <p style="color: #fff; margin-bottom: 8px;">Acesso Restrito:</p>
                 <div style="display: flex; justify-content: center; gap: 15px;">
-                    <a href="login_funcionario.php" style="color: #fff; text-decoration: underline; font-weight: bold;">Login Funcionários</a>
-                    <a href="login_gestor.php" style="color: #fff; text-decoration: underline; font-weight: bold;">Login Gestor</a>
+                    <a href="login_funcionario.php"
+                        style="color: #fff; text-decoration: underline; font-weight: bold;">Login Funcionários</a>
+                    <a href="login_gestor.php" style="color: #fff; text-decoration: underline; font-weight: bold;">Login
+                        Gestor</a>
                 </div>
             </div>
         </form>
