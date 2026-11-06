@@ -190,10 +190,10 @@ if (session_status() === PHP_SESSION_NONE) {
             <div class="header-middle-bottom" style="text-align: center;">
                 <?php
                 if (!isset($_SESSION["id_usuario"])) {
-                ?>
-                <a href="./index.php">
-                    <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia" class="logo">
-                    <div class="title">Dia a Dia!</div>
+                    ?>
+                    <a href="./index.php">
+                        <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia" class="logo">
+                        <div class="title">Dia a Dia!</div>
                     </a>
                 <?php } else { ?>
                     <ul>
@@ -202,7 +202,8 @@ if (session_status() === PHP_SESSION_NONE) {
                         <li><a href="pages/carrinho.php"><button type="button">Carrinho</button></a></li>
                         <li><a href="pages/pedidos.php"><button type="button">Pedidos</button></a></li>
                         <li><a href="pages/perfil.php"><button type="button">Perfil</button></a></li>
-                        <li><a href="php/logout.php"><button type="button" style="background-color: #d9534f;">Logout</button></a></li>
+                        <li><a href="php/logout.php"><button type="button"
+                                    style="background-color: #d9534f;">Logout</button></a></li>
                     </ul>
                 <?php } ?>
             </div>
