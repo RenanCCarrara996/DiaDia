@@ -172,7 +172,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <main>
         <div class="login-container">
             <h1 class="title">Área do Funcionário</h1>
-            <p class="subtitle">Insira as credenciais para aceder ao painel.</p>
+            <p class="subtitle">Insira as credenciais para acessar o painel.</p>
 
             <?php if (!empty($erro)): ?>
                 <div class="erro-msg"><?= htmlspecialchars($erro) ?></div>
@@ -185,7 +185,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 </div>
 
                 <div class="form-group">
-                    <label for="senha">Palavra-passe:</label>
+                    <label for="senha">Senha:</label>
                     <input type="password" id="senha" name="senha" placeholder="********" required>
                 </div>
 
