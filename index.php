@@ -91,10 +91,13 @@ include 'header.php';
             
             <p style="margin-top: 15px;">Ainda não tem uma conta? <a href="cadastro_user.php">Cadastre-se</a></p>
             
-            <!-- Links de acesso rápido para funcionários com a cor visível corrigida -->
-            <div class="painel-links" style="margin-top: 25px; border-top: 1px solid #eee; padding-top: 15px; text-align: center; font-size: 0.85rem;">
-                <p style="color: #666; margin-bottom: 8px;">É funcionário?</p>
-                <a href="login.php" style="color: #0b4f26; text-decoration: none; font-weight: bold;">Acessar painel de Gestor, Operador ou Entregador</a>
+            <!-- Links separados para Funcionários e Gestor com texto em BRANCO -->
+            <div class="painel-links" style="margin-top: 25px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px; text-align: center; font-size: 0.85rem;">
+                <p style="color: #fff; margin-bottom: 8px;">Acesso Restrito:</p>
+                <div style="display: flex; justify-content: center; gap: 15px;">
+                    <a href="login_funcionario.php" style="color: #fff; text-decoration: underline; font-weight: bold;">Login Funcionários</a>
+                    <a href="login_gestor.php" style="color: #fff; text-decoration: underline; font-weight: bold;">Login Gestor</a>
+                </div>
             </div>
         </form>
     </div>
