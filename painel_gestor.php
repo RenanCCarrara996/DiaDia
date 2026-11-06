@@ -22,7 +22,6 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
             margin: 0;
             padding: 0;
         }
-        /* Topo personalizado apenas com o Logout alinhado à direita */
         .admin-header {
             display: flex;
             justify-content: flex-end;
@@ -51,7 +50,7 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
         .title {
-            color: #ffff;
+            color: #0b4f26;
             margin-bottom: 5px;
         }
         .subtitle {
@@ -95,7 +94,6 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
 </head>
 <body>
 
-    <!-- Topo limpo contendo apenas o botão de Logout na ponta direita -->
     <header class="admin-header">
         <a href="logout.php" class="btn-logout">Logout</a>
     </header>
@@ -103,9 +101,8 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
     <main>
         <div class="dashboard-container">
             <h1 class="title">Painel do Gestor</h1>
-            <p class="subtitle">Bem-vindo(a), <?= htmlspecialchars($_SESSION['nome']) ?>! Gerencie a equipe e os acessos do Supermercado Dia a Dia.</p>
+            <p class="subtitle">Bem-vindo(a), <?= htmlspecialchars($_SESSION['nome'] ?? 'Gestor') ?>! Gerencie a equipe e os acessos do Supermercado Dia a Dia.</p>
 
-            <!-- Bloco de Gestão de Funcionários -->
             <div class="card-secao">
                 <h3>Gestão de Funcionários</h3>
                 <p style="color: #555; margin-bottom: 20px; font-size: 0.95rem;">
