@@ -15,38 +15,39 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $senha = trim($_POST['senha'] ?? '');
 
     if (empty($email) || empty($senha)) {
-        $erro = "Preencha todos os campos!"; // mantido por segurança extra
+        $erro = "Preencha todos os campos!";
     } else {
         // LOGIN EXCLUSIVO DA TABELA usuario
         $sql = "SELECT * FROM usuario WHERE email = ?";
 
-        // 1. Preparação da query no modo Procedural
         $stmt = mysqli_prepare($con, $sql);
 
         if ($stmt) {
-            // 2. Passa os parâmetros (s = string) no modo Procedural
             mysqli_stmt_bind_param($stmt, "s", $email);
-
-            // 3. Executa a query
             mysqli_stmt_execute($stmt);
-
-            // 4. Pega o resultado da execução
             $result = mysqli_stmt_get_result($stmt);
 
-            // 5. Verifica se o usuário existe
             if (mysqli_num_rows($result) > 0) {
-
-                // 6. Transforma o resultado num array associativo
                 $usuario = mysqli_fetch_assoc($result);
 
-                // 7. A senha no banco É UM HASH (você usou password_hash no cadastro_user.php)
-                // Portanto, PRECISA usar password_verify para comparar
                 if (password_verify($senha, $usuario['senha_hash'])) {
 
+                    // Salvando dados essenciais na Sessão
                     $_SESSION['id_usuario'] = $usuario['id_usuario'];
                     $_SESSION['email'] = $usuario['email'];
+                    $_SESSION['nome'] = $usuario['nome'];
+                    $_SESSION['perfil'] = $usuario['perfil']; // cliente, gestor, operador, entregador
 
-                    header("Location: home.php");
+                    // Redirecionamento dinâmico baseado no perfil do usuário
+                    if ($usuario['perfil'] === 'gestor' || $usuario['perfil'] === 'admin') {
+                        header("Location: painel_gestor.php"); // Altere para o nome do arquivo do gestor se houver
+                    } elseif ($usuario['perfil'] === 'operador') {
+                        header("Location: painel_operador.php"); // Painel de separação
+                    } elseif ($usuario['perfil'] === 'entregador') {
+                        header("Location: painel_entregador.php"); // Painel de entregas
+                    } else {
+                        header("Location: home.php"); // Cliente padrão
+                    }
                     exit;
 
                 } else {
@@ -57,11 +58,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $erro = "Email ou senha incorretos!";
             }
 
-            // 8. Fecha a declaração proceduralmente
             mysqli_stmt_close($stmt);
 
         } else {
-            // Tratamento de erro procedural
             $erro = "Erro na preparação da consulta: " . mysqli_error($con);
         }
     }
@@ -69,7 +68,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 ?>
 <?php
 $page_name = "Login";
-include './header.php';
+include 'header.php';
 ?>
 
 <main>
@@ -89,10 +88,16 @@ include './header.php';
                 <input type="password" name="senha" placeholder="Insira a senha..." required>
             </div>
             <button type="submit" class="login-button">ENTRAR</button>
-            <p>Ainda não tem uma conta? <a href="cadastro_user.php">Cadastre-se</a></p>
+            
+            <p style="margin-top: 15px;">Ainda não tem uma conta? <a href="cadastro_user.php">Cadastre-se</a></p>
+            
+            <!-- Links de acesso rápido para funcionários conforme protótipo -->
+            <div class="painel-links" style="margin-top: 25px; border-top: 1px solid #eee; padding-top: 15px; text-align: center; font-size: 0.85rem;">
+                <p style="color: #666; margin-bottom: 8px;">É funcionário?</p>
+                <a href="login.php" style="color: #0b4f26; text-decoration: none; font-weight: bold;">Acessar painel de Gestor, Operador ou Entregador</a>
+            </div>
         </form>
     </div>
-
 </main>
 
-<?php include './footer.php'; ?>
+<?php include 'footer.php'; ?>
