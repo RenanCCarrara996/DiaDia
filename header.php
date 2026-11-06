@@ -191,8 +191,10 @@ if (session_status() === PHP_SESSION_NONE) {
                 <?php
                 if (!isset($_SESSION["id_usuario"])) {
                 ?>
+                <a href="./index.php">
                     <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia" class="logo">
                     <div class="title">Dia a Dia!</div>
+                    </a>
                 <?php } else { ?>
                     <ul>
                         <li><a href="pages/home.php"><button type="button">Início</button></a></li>

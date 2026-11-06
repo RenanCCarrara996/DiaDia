@@ -86,7 +86,7 @@ include 'header.php';
             <button type="submit" class="login-button">ACESSAR PAINEL</button>
             
             <div style="margin-top: 20px; text-align: center; font-size: 0.85rem;">
-                <a href="login.php" style="color: #fff; text-decoration: underline;">Voltar para o login de clientes</a>
+                <a href="index.php" style="color: #fff; text-decoration: underline;">Voltar para o login de clientes</a>
             </div>
         </form>
     </div>
