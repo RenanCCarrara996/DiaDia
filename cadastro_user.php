@@ -10,8 +10,8 @@ require './php/conexao.php';
 $mensagem = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Verificamos se a conexão veio do arquivo externo
-    if (!isset($conexao) || $conexao->connect_error) {
+    // Verificamos se a conexão veio do arquivo externo - MENSAGEM ESTÁ SENDO EXIBIDA AO TENTAR CADASTRAR
+    if (!isset($con) || $con->connect_error) {
         die("Erro na conexão com o banco de dados.");
     }
 
@@ -24,37 +24,34 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $senha_hash = password_hash($senha_pura, PASSWORD_DEFAULT);
 
     $sql = "INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES (?, ?, ?, ?)";
-    $stmt = $conexao->prepare($sql);
-    
+    $stmt = $con->prepare($sql);
+
     if ($stmt) {
         $stmt->bind_param("ssss", $nome, $email, $senha_hash, $perfil);
-        
+
         if ($stmt->execute()) {
             $mensagem = "Cadastro realizado com sucesso!";
         } else {
             $mensagem = "Erro ao cadastrar: " . $stmt->error;
         }
-        
+
         $stmt->close();
     } else {
-        $mensagem = "Erro na preparação da query: " . $conexao->error;
+        $mensagem = "Erro na preparação da query: " . $con->error;
     }
 
-    $conexao->close();
+    $con->close();
 }
 ?>
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <title>Cadastro - Dia a Dia Supermercado</title>
-</head>
-<body>
+<?php $page_name = "Cadastro";
+include './header.php';
+?>
+<main>
     <h2>Cadastro de Usuário</h2>
 
-    <?php if (!empty($mensagem)) : ?>
+    <?php if (!empty($mensagem)) { ?>
         <p><strong><?php echo $mensagem; ?></strong></p>
-    <?php endif; ?>
+    <?php } ?>
 
     <form action="cadastro_user.php" method="POST">
         <label>Nome:</label><br>
@@ -73,18 +70,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </select><br><br>
 
         <button type="submit">Cadastrar</button>
+        <p>Já tem uma conta? <a href="index.php">Faça login</a></p>
     </form>
 
-    <!-- Widget do VLibras -->
-    <div vw class="enabled">
-      <div vw-access-button class="active"></div>
-      <div vw-plugin-wrapper>
-        <div class="vw-plugin-top-wrapper"></div>
-      </div>
-    </div>
-    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
-    <script>
-      new window.VLibras.Widget('https://vlibras.gov.br/app');
-    </script>
-</body>
-</html>
+</main>
+
+<?php include './footer.php'; ?>

@@ -1,8 +1,8 @@
-<footer>
+<footer class="footer">
     <div class="footer-content">
-        <img src="assets/img/logo.jpg" alt="logotipo da plataforma Dia a Dia!" id="logo-pequeno">
+        <img src="assets/img/logo.jpg" alt="logotipo da plataforma Dia a Dia!" id="logo-pequeno" width="5%">
         <span class="footer-text">
-           Todos os direitos reservados. DiaDia-DevTeam &copy; 2026 <br>
+            Todos os direitos reservados. DiaDia-DevTeam &copy; 2026 <br>
         </span>
     </div>
 </footer>

@@ -1,5 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
 
+/* Reset CSS */
 * {
   margin: 0;
   padding: 0;
@@ -9,10 +10,10 @@
 /* Variáveis */
 :root {
   --background-color: lightgray;
-  --text-color: white;
+  --text-color: #333;
   --primary-color: black;
-  --header-background: rgb(74, 74, 255);
-  --primary-font: "DM Sans", sans-serif;
+  --header-background: rgb(7, 109, 38);
+  --primary-font: "Roboto", "DM Sans", sans-serif;
 }
 
 body {
@@ -21,7 +22,9 @@ body {
   font-family: var(--primary-font);
   display: flex;
   flex-direction: column;
+  align-items: center;
   min-height: 100vh;
+  padding: 2rem;
 }
 
 /*Header Complete*/
@@ -43,16 +46,14 @@ body {
 }
 
 .logo {
-  width: 100px;
-  height: 100px;
-  border: 2px solid black;
+  width: 180px;
+  margin-bottom: 2rem;
 }
 
 .title {
-  font-size: 20px;
-  font-weight: bold;
-  color: var(--text-color);
-  margin-top: 5px;
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
 }
 
 /*Header central*/
@@ -114,13 +115,60 @@ body {
   gap: 10px;
   align-items: center;
 }
+/*Login*/
+.login-container {
+  background-color: #ff7b00;
+  padding: 2rem 3rem;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.08);
+  max-width: 400px;
+  width: 100%;
+  color: #fff;
+  text-align: center;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-button {
+  background-color: #0057b8;
+  color: #fff;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.login-button:hover {
+  background-color: #00449e;
+}
+
+.erro {
+  background-color: #fff;
+  color: red;
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.input-group {
+  margin-bottom: 1rem;
+}
 
 input {
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  font-size: 16px;
-  font-family: var(--primary-font);
+  width: 100%;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  background-color: #fff;
+  color: #333;
   transition: all 0.3s ease-in-out;
 }
 
@@ -148,96 +196,95 @@ button:hover {
 }
 
 /* Estilização do footer */
-footer {
-    text-align: center;
-    font-family: var(--primary-font);
-    padding: 10px;
-    margin-top: auto;
-    color: #121212;
+.footer {
+  margin-top: 2rem;
+  font-size: 0.85rem;
+  color: #777;
+  text-align: center;
 }
 
 .footer-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .footer-content img {
-    width: 70px;
-    height: auto;
+  width: 70px;
+  height: auto;
 }
 
 .footer-text {
-    font-size: 14px;
+  font-size: 14px;
 }
 
 /* Responsividade */
 @media (max-width: 1100px) {
-    .header {
-        flex-direction: column;
-        align-items: center;
-    }
+  .header {
+    flex-direction: column;
+    align-items: center;
+  }
 
-    .header-middle {
-        text-align: center;
-        align-items: center;
-        padding-right: 0;
-    }
+  .header-middle {
+    text-align: center;
+    align-items: center;
+    padding-right: 0;
+  }
 
-    .header-middle-bottom form {
-        flex-direction: column;
-        gap: 5px;
-    }
+  .header-middle-bottom form {
+    flex-direction: column;
+    gap: 5px;
+  }
 
-    .header-right {
-        visibility: hidden;
-    }
+  .header-right {
+    visibility: hidden;
+  }
 }
 
 @media (max-width: 768px) {
-    .header-middle h1 {
-        font-size: 20px;
-    }
+  .header-middle h1 {
+    font-size: 20px;
+  }
 
-    .header-middle h2 {
-        font-size: 16px;
-    }
+  .header-middle h2 {
+    font-size: 16px;
+  }
 
-    .logo {
-        width: 80px;
-        height: 80px;
-    }
+  .logo {
+    width: 80px;
+    height: 80px;
+  }
 
-    .footer-content img {
-        width: 50px;
-    }
+  .footer-content img {
+    width: 50px;
+  }
 }
 
 @media (max-width: 480px) {
-    .header {
-        padding: 5px;
-    }
+  .header {
+    padding: 5px;
+  }
 
-    .header-middle h1 {
-        font-size: 18px;
-    }
+  .header-middle h1 {
+    font-size: 18px;
+  }
 
-    .header-middle h2 {
-        font-size: 14px;
-    }
+  .header-middle h2 {
+    font-size: 14px;
+  }
 
-    input,
-    button {
-        font-size: 14px;
-        padding: 8px;
-    }
+  input,
+  button {
+    font-size: 14px;
+    padding: 8px;
+  }
 
-    .header-middle-bottom form {
-        flex-direction: column;
-    }
+  .header-middle-bottom form {
+    flex-direction: column;
+  }
 
-    .footer-content img {
-        width: 40px;
-    }
+  .footer-content img {
+    width: 40px;
+  }
 }
