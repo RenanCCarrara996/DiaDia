@@ -73,7 +73,7 @@ include 'header.php';
 
 <main>
     <div class="login-container">
-        <h1 class="title" color="#ffff">LOGIN</h1>
+        <h1 class="title" style="color: #fff;">LOGIN</h1>
 
         <?php if ($erro): ?>
             <div class="erro"><?= htmlspecialchars($erro) ?></div>
