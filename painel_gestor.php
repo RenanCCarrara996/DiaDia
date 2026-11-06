@@ -24,11 +24,17 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
         }
         .admin-header {
             display: flex;
-            justify-content: flex-end;
+            justify-content: space-between;
             align-items: center;
             padding: 15px 30px;
             background-color: #0b4f26;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .logo-header {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-decoration: none;
         }
         .btn-logout {
             background-color: #d9534f;
@@ -96,6 +102,7 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
 <body>
 
     <header class="admin-header">
+        <a href="painel_gestor.php" class="logo-header">Supermercado Dia a Dia</a>
         <a href="logout.php" class="btn-logout">Logout</a>
     </header>
 
