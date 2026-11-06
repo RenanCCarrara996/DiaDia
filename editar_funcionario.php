@@ -19,7 +19,7 @@ $funcionario = null;
 $id_usuario = intval($_GET['id'] ?? 0);
 
 if ($id_usuario <= 0) {
-    header("Location: listar_funcionarios.php");
+    header("Location: listar_funcionario.php");
     exit;
 }
 
