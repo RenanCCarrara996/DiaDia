@@ -127,10 +127,11 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
             <div class="card-secao">
                 <h3>Gestão de Clientes</h3>
                 <p style="color: #555; margin-bottom: 20px; font-size: 0.95rem;">
-                    Visualize os clientes registados na plataforma:
+                    Visualize e adicione clientes na plataforma:
                 </p>
                 <div style="display: flex; gap: 15px; flex-wrap: wrap;">
                     <a href="listar_cliente.php" class="btn-acao btn-primary">Listar Clientes</a>
+                    <a href="cadastrar_cliente.php" class="btn-acao btn-success">Cadastrar Novo Cliente</a>
                 </div>
             </div>
 
