@@ -33,12 +33,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     $_SESSION['perfil'] = $user['perfil'];
 
                     // Redireciona dependendo do perfil
+                    // Redireciona dependendo do perfil
                     if ($user['perfil'] === 'gestor' || $user['perfil'] === 'admin') {
                         header("Location: painel_gestor.php");
                         exit;
+                    } elseif ($user['perfil'] === 'operador') {
+                        header("Location: painel_operador.php");
+                        exit;
+                    } elseif ($user['perfil'] === 'entregador') {
+                        header("Location: painel_entregador.php");
+                        exit;
                     } else {
-                        // Exemplo para outros colaboradores ou mensagem padrão
-                        $erro = "Acesso restrito a gestores e administradores nesta área.";
+                        // Se o perfil for 'cliente', bloqueia o acesso por esta tela
+                        $erro = "Acesso restrito a funcionários. Clientes devem usar o login na página principal.";
+
+                        // Destrói a sessão que foi criada incorretamente para o cliente
+                        session_unset();
+                        session_destroy();
                     }
                 } else {
                     $erro = "E-mail ou palavra-passe incorretos.";
@@ -55,6 +66,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -66,43 +78,50 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             margin: 0;
             padding: 0;
         }
+
         .admin-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding: 15px 30px;
             background-color: #0b4f26;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
+
         .logo-header {
             color: white;
             font-size: 1.2rem;
             font-weight: bold;
             text-decoration: none;
         }
+
         .login-container {
             max-width: 400px;
             margin: 60px auto;
             padding: 30px;
             background: #fff;
             border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
+
         .title {
             color: #0b4f26;
             margin-top: 0;
             margin-bottom: 5px;
             text-align: center;
         }
+
         .subtitle {
             color: #666;
             margin-bottom: 25px;
             text-align: center;
             font-size: 0.9rem;
         }
+
         .form-group {
             margin-bottom: 20px;
         }
+
         .form-group label {
             display: block;
             margin-bottom: 8px;
@@ -110,6 +129,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             color: #333;
             font-size: 0.9rem;
         }
+
         .form-group input {
             width: 100%;
             padding: 10px;
@@ -118,6 +138,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             box-sizing: border-box;
             font-size: 0.95rem;
         }
+
         .btn-submit {
             background-color: #0b4f26;
             color: white;
@@ -129,9 +150,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             cursor: pointer;
             width: 100%;
         }
+
         .btn-submit:hover {
             background-color: #083b1d;
         }
+
         .erro-msg {
             background-color: #f8d7da;
             color: #721c24;
@@ -142,6 +165,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             text-align: center;
             border: 1px solid #f5c6cb;
         }
+
         .voltar-home {
             display: block;
             text-align: center;
@@ -151,9 +175,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             font-size: 0.9rem;
             font-weight: bold;
         }
+
         .voltar-home:hover {
             text-decoration: underline;
         }
+
         footer {
             text-align: center;
             padding: 20px;
@@ -163,6 +189,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
     </style>
 </head>
+
 <body>
 
     <header class="admin-header">
@@ -181,7 +208,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <form method="POST" action="">
                 <div class="form-group">
                     <label for="email">E-mail:</label>
-                    <input type="email" id="email" name="email" placeholder="seu.email@diadia.com" value="<?= htmlspecialchars($email ?? '') ?>" required>
+                    <input type="email" id="email" name="email" placeholder="seu.email@diadia.com"
+                        value="<?= htmlspecialchars($email ?? '') ?>" required>
                 </div>
 
                 <div class="form-group">
@@ -201,4 +229,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </footer>
 
 </body>
+
 </html>
