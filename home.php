@@ -222,7 +222,6 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Visitante';
     <div class="header">
         <div>
             <small>Olá, <?= htmlspecialchars($nome_usuario) ?></small>
-            <div style="font-weight: bold; font-size: 14px;">📍 Rua das Flores, 120</div>
         </div>
         <a href="php/logout.php">
             <button class="Btn">
