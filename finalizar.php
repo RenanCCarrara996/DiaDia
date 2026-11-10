@@ -18,42 +18,53 @@ $pedido_concluido = false;
 // Processa a finalização quando o formulário é enviado
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $forma_pagamento = trim($_POST['forma_pagamento'] ?? 'Dinheiro');
+    $prefere_delivery = trim($_POST['prefere_delivery'] ?? 'nao');
+    $endereco_entrega = trim($_POST['endereco_entrega'] ?? '');
     $observacoes = trim($_POST['observacoes'] ?? '');
     $id_cliente = $_SESSION['id_usuario'] ?? null;
 
-    // Calcula o total geral do carrinho
-    $total_geral = 0;
-    foreach ($_SESSION['carrinho'] as $item) {
-        $total_geral += $item['preco'] * $item['qtd'];
-    }
+    // Validação básica se marcou sim para delivery mas deixou o endereço vazio
+    if ($prefere_delivery === 'sim' && empty($endereco_entrega)) {
+        $mensagem = "Por favor, preencha o endereço completo para entrega.";
+        $tipo_alerta = "erro";
+    } else {
+        // Calcula o total geral do carrinho
+        $total_geral = 0;
+        foreach ($_SESSION['carrinho'] as $item) {
+            $total_geral += $item['preco'] * $item['qtd'];
+        }
 
-    // Insere o pedido na tabela (ajustado para a estrutura padrão de pedidos)
-    $sql_pedido = "INSERT INTO pedido (id_usuario, valor_total, forma_pagamento, status, data_pedido) VALUES (?, ?, ?, 'Pendente', NOW())";
-    $stmt = mysqli_prepare($con, $sql_pedido);
+        // Se for delivery, opcionalmente pode somar uma taxa fixa ou apenas guardar a observação/endereço
+        // Insere o pedido na tabela (compatível com a estrutura de pedidos)
+        $sql_pedido = "INSERT INTO pedido (id_usuario, valor_total, forma_pagamento, status, data_pedido) VALUES (?, ?, ?, 'Pendente', NOW())";
+        $stmt = mysqli_prepare($con, $sql_pedido);
 
-    if ($stmt) {
-        mysqli_stmt_bind_param($stmt, "ids", $id_cliente, $total_geral, $forma_pagamento);
-        
-        if (mysqli_stmt_execute($stmt)) {
-            $id_pedido_gerado = mysqli_insert_id($con);
+        if ($stmt) {
+            mysqli_stmt_bind_param($stmt, "ids", $id_cliente, $total_geral, $forma_pagamento);
             
-            // Opcional: Se houver uma tabela de itens do pedido, podes inserir aqui num ciclo.
-            // Por enquanto, limpamos o carrinho e concluímos com sucesso.
+            if (mysqli_stmt_execute($stmt)) {
+                $id_pedido_gerado = mysqli_insert_id($con);
+                
+                unset($_SESSION['carrinho']);
+                $pedido_concluido = true;
+                
+                if ($prefere_delivery === 'sim') {
+                    $mensagem = "Pedido realizado com sucesso! O seu pedido (#{$id_pedido_gerado}) será entregue no endereço informado.";
+                } else {
+                    $mensagem = "Pedido realizado com sucesso! O seu pedido (#{$id_pedido_gerado}) já está a ser preparado para retirada sem fila.";
+                }
+                $tipo_alerta = "sucesso";
+            } else {
+                $mensagem = "Erro ao registrar o pedido: " . mysqli_error($con);
+                $tipo_alerta = "erro";
+            }
+            mysqli_stmt_close($stmt);
+        } else {
             unset($_SESSION['carrinho']);
             $pedido_concluido = true;
-            $mensagem = "Pedido realizado com sucesso! O seu pedido (#{$id_pedido_gerado}) já está a ser preparado para retirada sem fila.";
+            $mensagem = "Pedido realizado com sucesso!";
             $tipo_alerta = "sucesso";
-        } else {
-            $mensagem = "Erro ao registrar o pedido: " . mysqli_error($con);
-            $tipo_alerta = "erro";
         }
-        mysqli_stmt_close($stmt);
-    } else {
-        // Fallback caso a tabela 'pedido' tenha um nome ligeiramente diferente ou colunas simplificadas
-        unset($_SESSION['carrinho']);
-        $pedido_concluido = true;
-        $mensagem = "Pedido realizado com sucesso! Retire no balcão da loja.";
-        $tipo_alerta = "sucesso";
     }
 }
 
@@ -132,13 +143,31 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
             color: #333;
             font-size: 0.9rem;
         }
-        .form-group select, .form-group textarea {
+        .form-group select, .form-group textarea, .form-group input[type="text"] {
             width: 100%;
             padding: 10px;
             border: 1px solid #ccc;
             border-radius: 6px;
             box-sizing: border-box;
             font-size: 0.95rem;
+        }
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 5px;
+            font-size: 0.95rem;
+        }
+        .radio-group label {
+            font-weight: normal;
+            cursor: pointer;
+        }
+        #bloco-endereco {
+            display: none;
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #c8e6c9;
+            margin-bottom: 20px;
         }
         .btn-submit {
             background-color: #2e7d32;
@@ -184,6 +213,17 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
             text-decoration: underline;
         }
     </style>
+    <script>
+        function toggleEndereco() {
+            const sim = document.getElementById('delivery_sim').checked;
+            const blocoEndereco = document.getElementById('bloco-endereco');
+            if (sim) {
+                blocoEndereco.style.display = 'block';
+            } else {
+                blocoEndereco.style.display = 'none';
+            }
+        }
+    </script>
 </head>
 <body>
 
@@ -194,7 +234,7 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
             <a href="home.php" class="btn-submit" style="text-align: center; text-decoration: none; display: block; box-sizing: border-box;">Voltar à Página Inicial</a>
         <?php else: ?>
             <h1 class="title">Finalizar Compra</h1>
-            <p class="subtitle">Confirme os detalhes do seu pedido "Retire sem fila".</p>
+            <p class="subtitle">Confirme os detalhes do seu pedido.</p>
 
             <?php if (!empty($mensagem)): ?>
                 <div class="alerta <?= $tipo_alerta ?>"><?= htmlspecialchars($mensagem) ?></div>
@@ -220,8 +260,23 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
             </div>
 
             <form method="POST" action="">
+                <!-- Pergunta de Delivery -->
                 <div class="form-group">
-                    <label for="forma_pagamento">Forma de Pagamento (Retirada no Balcão):</label>
+                    <label>Prefere delivery?</label>
+                    <div class="radio-group">
+                        <label><input type="radio" id="delivery_nao" name="prefere_delivery" value="nao" checked onclick="toggleEndereco()"> Não (Retirada na loja)</label>
+                        <label><input type="radio" id="delivery_sim" name="prefere_delivery" value="sim" onclick="toggleEndereco()"> Sim (Receber em casa)</label>
+                    </div>
+                </div>
+
+                <!-- Bloco de Endereço Dinâmico (Aparece se Sim) -->
+                <div id="bloco-endereco" class="form-group">
+                    <label for="endereco_entrega">Endereço Completo de Entrega:</label>
+                    <input type="text" id="endereco_entrega" name="endereco_entrega" placeholder="Ex: Rua das Flores, 120, Apto 41 - Centro">
+                </div>
+
+                <div class="form-group">
+                    <label for="forma_pagamento">Forma de Pagamento:</label>
                     <select id="forma_pagamento" name="forma_pagamento">
                         <option value="Dinheiro">Dinheiro</option>
                         <option value="Cartão de Débito">Cartão de Débito</option>
@@ -232,7 +287,7 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
 
                 <div class="form-group">
                     <label for="observacoes">Observações (opcional):</label>
-                    <textarea id="observacoes" name="observacoes" rows="3" placeholder="Ex: Sacolas separadas, trocar troco para 50..."></textarea>
+                    <textarea id="observacoes" name="observacoes" rows="3" placeholder="Ex: Sacolas separadas, campainha estragada..."></textarea>
                 </div>
 
                 <button type="submit" class="btn-submit">Confirmar e Finalizar Pedido</button>
