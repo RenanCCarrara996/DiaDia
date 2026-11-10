@@ -3,8 +3,6 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-$_SESSION = array();
-session_destroy();
 
 require_once 'php/conexao.php'; // Conexão com o banco (variável $con)
 
