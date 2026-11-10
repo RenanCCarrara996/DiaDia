@@ -34,17 +34,38 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $total_geral += $item['preco'] * $item['qtd'];
         }
 
-        // Se for delivery, opcionalmente pode somar uma taxa fixa ou apenas guardar a observação/endereço
-        // Insere o pedido na tabela (compatível com a estrutura de pedidos)
-        $sql_pedido = "INSERT INTO pedido (id_usuario, valor_total, forma_pagamento, status, data_pedido) VALUES (?, ?, ?, 'Pendente', NOW())";
+        $tipo_recebimento = ($prefere_delivery === 'sim') ? 'entrega' : 'retirada';
+
+        // 1. Se for delivery, podemos opcionalmente salvar/verificar o endereço na tabela 'endereco' do banco
+        if ($prefere_delivery === 'sim' && !empty($endereco_entrega) && $id_cliente) {
+            $sql_end = "INSERT INTO endereco (id_usuario, logradouro, cep) VALUES (?, ?, '00000-000')";
+            $stmt_end = mysqli_prepare($con, $sql_end);
+            if ($stmt_end) {
+                mysqli_stmt_bind_param($stmt_end, "is", $id_cliente, $endereco_entrega);
+                mysqli_stmt_execute($stmt_end);
+                mysqli_stmt_close($stmt_end);
+            }
+        }
+
+        // 2. Insere o pedido utilizando os nomes exatos das colunas da tabela 'pedido' (id_cliente, total, etc.)
+        $sql_pedido = "INSERT INTO pedido (id_cliente, id_operador, tipo_recebimento, status, total) VALUES (?, 1, ?, 'recebido', ?)";
         $stmt = mysqli_prepare($con, $sql_pedido);
 
         if ($stmt) {
-            mysqli_stmt_bind_param($stmt, "ids", $id_cliente, $total_geral, $forma_pagamento);
+            mysqli_stmt_bind_param($stmt, "isd", $id_cliente, $tipo_recebimento, $total_geral);
             
             if (mysqli_stmt_execute($stmt)) {
                 $id_pedido_gerado = mysqli_insert_id($con);
                 
+                // Opcional: Registra também na tabela historico_status conforme a documentação (CA15)[cite: 15]
+                $sql_hist = "INSERT INTO historico_status (id_pedido, id_usuario, status, data_hora) VALUES (?, ?, 'recebido', NOW())";
+                $stmt_hist = mysqli_prepare($con, $sql_hist);
+                if ($stmt_hist) {
+                    mysqli_stmt_bind_param($stmt_hist, "ii", $id_pedido_gerado, $id_cliente);
+                    mysqli_stmt_execute($stmt_hist);
+                    mysqli_stmt_close($stmt_hist);
+                }
+
                 unset($_SESSION['carrinho']);
                 $pedido_concluido = true;
                 
@@ -60,10 +81,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             }
             mysqli_stmt_close($stmt);
         } else {
-            unset($_SESSION['carrinho']);
-            $pedido_concluido = true;
-            $mensagem = "Pedido realizado com sucesso!";
-            $tipo_alerta = "sucesso";
+            $mensagem = "Erro na preparação da consulta: " . mysqli_error($con);
+            $tipo_alerta = "erro";
         }
     }
 }
