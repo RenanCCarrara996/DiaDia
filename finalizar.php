@@ -36,7 +36,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         $tipo_recebimento = ($prefere_delivery === 'sim') ? 'entrega' : 'retirada';
 
-        // 1. Se for delivery, podemos opcionalmente salvar/verificar o endereço na tabela 'endereco' do banco
+        // 1. Se for delivery, salva opcionalmente o endereço na tabela 'endereco'
         if ($prefere_delivery === 'sim' && !empty($endereco_entrega) && $id_cliente) {
             $sql_end = "INSERT INTO endereco (id_usuario, logradouro, cep) VALUES (?, ?, '00000-000')";
             $stmt_end = mysqli_prepare($con, $sql_end);
@@ -47,7 +47,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             }
         }
 
-        // 2. Insere o pedido utilizando os nomes exatos das colunas da tabela 'pedido' (id_cliente, total, etc.)
+        // 2. Insere o pedido na tabela 'pedido'
         $sql_pedido = "INSERT INTO pedido (id_cliente, id_operador, tipo_recebimento, status, total) VALUES (?, 1, ?, 'recebido', ?)";
         $stmt = mysqli_prepare($con, $sql_pedido);
 
@@ -57,11 +57,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (mysqli_stmt_execute($stmt)) {
                 $id_pedido_gerado = mysqli_insert_id($con);
                 
-                // Opcional: Registra também na tabela historico_status conforme a documentação (CA15)[cite: 15]
-                $sql_hist = "INSERT INTO historico_status (id_pedido, id_usuario, status, data_hora) VALUES (?, ?, 'recebido', NOW())";
+                // 3. Registra na tabela historico_status (sem id_usuario para respeitar a estrutura base)
+                $sql_hist = "INSERT INTO historico_status (id_pedido, status, data_hora) VALUES (?, 'recebido', NOW())";
                 $stmt_hist = mysqli_prepare($con, $sql_hist);
                 if ($stmt_hist) {
-                    mysqli_stmt_bind_param($stmt_hist, "ii", $id_pedido_gerado, $id_cliente);
+                    mysqli_stmt_bind_param($stmt_hist, "i", $id_pedido_gerado);
                     mysqli_stmt_execute($stmt_hist);
                     mysqli_stmt_close($stmt_hist);
                 }
