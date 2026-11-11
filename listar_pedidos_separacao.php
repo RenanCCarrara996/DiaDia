@@ -10,12 +10,12 @@ require_once 'php/conexao.php';
 
 $id_operador = $_SESSION['id_usuario'];
 
-// Busca pedidos 'recebidos' (livres) ou 'em separação' (assumidos por este operador)
+// Busca pedidos 'recebidos' (livres, com id_operador NULL) ou 'em separação' (assumidos por este operador)
 $sql = "SELECT p.id_pedido, p.tipo_recebimento, p.status, p.total, u.nome AS cliente_nome 
         FROM pedido p
         JOIN usuario u ON p.id_cliente = u.id_usuario
-        WHERE p.status = 'recebido' 
-           OR (p.status = 'em separação' AND p.id_separador = ?)
+        WHERE (p.status = 'recebido' AND p.id_operador IS NULL) 
+           OR (p.status = 'em separação' AND p.id_operador = ?)
         ORDER BY p.id_pedido ASC";
 
 $pedidos = [];
@@ -37,7 +37,6 @@ if ($stmt) {
     <meta charset="UTF-8">
     <title>Fila de Pedidos - Operador</title>
     <style>
-        /* Reutilize o CSS básico da tela anterior para padronizar */
         body {
             font-family: Arial, sans-serif;
             background-color: #f4f7f6;
@@ -111,6 +110,9 @@ if ($stmt) {
             font-size: 0.9rem;
             font-weight: bold;
         }
+        .btn-assumir:hover {
+            background-color: #08371b;
+        }
     </style>
 </head>
 
@@ -152,7 +154,7 @@ if ($stmt) {
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($pedidos))
-                    echo "<tr><td colspan='6'>Nenhum pedido na fila.</td></tr>"; ?>
+                    echo "<tr><td colspan='6' style='text-align: center; color: #777;'>Nenhum pedido na fila.</td></tr>"; ?>
             </tbody>
         </table>
     </div>
