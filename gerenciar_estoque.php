@@ -56,30 +56,7 @@ if ($stmt) {
 <head>
     <meta charset="UTF-8">
     <title>Controle de Estoque - Operador</title>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 0; }
-        .admin-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background-color: #0b4f26; }
-        .admin-header a { color: white; text-decoration: none; font-weight: bold; }
-        .container { max-width: 900px; margin: 30px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-        .barra-busca { display: flex; gap: 10px; margin-bottom: 20px; }
-        .barra-busca input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
-        .btn { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; color: white; font-weight: bold; text-decoration: none; }
-        .btn-busca { background-color: #0b4f26; }
-        .btn-salvar { background-color: #2e7d32; padding: 6px 12px; }
-        
-        /* Container com rolagem para a tabela */
-        .tabela-container {
-            max-height: 400px; /* Altura limite para gerar rolagem */
-            overflow-y: auto; 
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-        table { width: 100%; border-collapse: collapse; }
-        thead th { background-color: #f1f1f1; position: sticky; top: 0; padding: 12px; text-align: left; border-bottom: 2px solid #ccc; z-index: 1; }
-        tbody td { padding: 12px; border-bottom: 1px solid #eee; }
-        .input-qtd { width: 70px; padding: 5px; text-align: center; }
-        .msg { padding: 10px; background: #d4edda; color: #155724; border-radius: 4px; margin-bottom: 15px; }
-    </style>
+   
 </head>
 <body>
     <header class="admin-header">

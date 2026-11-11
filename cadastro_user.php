@@ -56,34 +56,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 include './header.php';
 ?>
 
-<style>
-    .login-container h2 {
-        margin-bottom: 1.5rem;
-        font-size: 1.4rem;
-    }
-
-    .login-container a {
-        color: #fff;
-        font-weight: 600;
-        text-decoration: underline;
-    }
-
-    .login-container p.link-extra {
-        margin-top: 1rem;
-        font-size: 0.9rem;
-    }
-
-    .sucesso {
-        background-color: #e6ffe9;
-        color: #1b5e20;
-        border-radius: 6px;
-        padding: 10px;
-        margin-bottom: 15px;
-        font-weight: 600;
-        font-size: 0.9rem;
-        border: 1px solid #b7e4c0;
-    }
-</style>
 
 <main class="login-container">
     <h2>Cadastro de Usuário</h2>
