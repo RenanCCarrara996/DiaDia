@@ -1,0 +1,1055 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap');
+
+/* ==========================================================================
+   1. RESET E VARIÁVEIS GLOBAIS
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --verde-escuro: #0b4f26;
+    --verde-escuro-hover: #083b1d;
+    --verde-primario: #0e7500;
+    --verde-secundario: #2e7d32;
+    --verde-secundario-hover: #245f27;
+    --verde-claro-bg: #e8f5e9;
+    --verde-borda: #c8e6c9;
+    --vermelho: #d9534f;
+    --vermelho-hover: #c9302c;
+    --azul: #0275d8;
+    --laranja: #f0ad4e;
+    --cinza-fundo: #f4f7f6;
+    --branco: #ffffff;
+    --texto-principal: #333333;
+    --texto-suave: #666666;
+    --borda-padrao: #dddddd;
+}
+
+body {
+    font-family: 'Roboto', Arial, sans-serif;
+    background-color: var(--cinza-fundo);
+    color: var(--texto-principal);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==========================================================================
+   2. LAYOUT PÚBLICO (INDEX, LOGIN GESTOR, CADASTRO USER - HEADER & FOOTER)
+   ========================================================================== */
+body.public-layout {
+    background-color: #fefefe;
+    align-items: center;
+    padding: 2rem;
+}
+
+.header {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2rem;
+}
+
+.header-middle {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.header-middle-bottom {
+    text-align: center;
+}
+
+.header-middle-bottom a {
+    text-decoration: none;
+}
+
+.logo {
+    width: 140px;
+    height: auto;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.header-middle-bottom ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    padding: 0;
+}
+
+.header-middle-bottom button {
+    background-color: var(--verde-secundario);
+    color: var(--branco);
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.header-middle-bottom button:hover {
+    background-color: #1b5e20;
+}
+
+/* Containers de Login / Cadastro Público */
+.login-container {
+    background-color: var(--verde-primario);
+    padding: 2rem 3rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    max-width: 400px;
+    width: 100%;
+    color: var(--branco);
+    text-align: center;
+}
+
+.login-container h2 {
+    margin-bottom: 1.5rem;
+    font-size: 1.4rem;
+}
+
+.login-container a {
+    color: var(--branco);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.login-container p.link-extra {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.login-button {
+    background-color: var(--verde-secundario);
+    color: var(--branco);
+    border: none;
+    padding: 0.75rem;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-top: 0.5rem;
+}
+
+.login-button:hover {
+    background-color: #1b5e20;
+}
+
+.painel-links {
+    margin-top: 25px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    padding-top: 15px;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+.painel-links p {
+    color: var(--branco);
+    margin-bottom: 8px;
+}
+
+.painel-links-row {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+/* ==========================================================================
+   3. LOGIN DE FUNCIONÁRIOS
+   ========================================================================== */
+.login-func-container {
+    max-width: 400px;
+    width: 100%;
+    margin: 60px auto;
+    padding: 30px;
+    background: var(--branco);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.login-func-container .title {
+    color: var(--verde-escuro);
+    margin-top: 0;
+    margin-bottom: 5px;
+    text-align: center;
+}
+
+.login-func-container .subtitle {
+    color: var(--texto-suave);
+    margin-bottom: 25px;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.voltar-home {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: var(--verde-escuro);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.voltar-home:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   4. CABEÇALHO ADMINISTRATIVO (PAINÉIS, GESTOR, OPERADOR)
+   ========================================================================== */
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background-color: var(--verde-escuro);
+    color: var(--branco);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.admin-header a,
+.logo-header,
+.btn-voltar {
+    color: var(--branco);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.logo-header {
+    font-size: 1.2rem;
+}
+
+.btn-voltar {
+    font-size: 0.9rem;
+}
+
+.btn-logout {
+    background-color: var(--vermelho);
+    color: var(--branco);
+    padding: 8px 16px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.9rem;
+    transition: background-color 0.2s;
+}
+
+.btn-logout:hover {
+    background-color: var(--vermelho-hover);
+}
+
+/* ==========================================================================
+   5. CONTAINERS E CARDS (DASHBOARD, LISTAGENS, FORMULÁRIOS)
+   ========================================================================== */
+.dashboard-container,
+.container {
+    max-width: 900px;
+    width: 95%;
+    margin: 40px auto;
+    padding: 25px;
+    background: var(--branco);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.container-md {
+    max-width: 750px;
+}
+
+.container-sm {
+    max-width: 600px;
+}
+
+.container-xs {
+    max-width: 500px;
+}
+
+.container-lg {
+    max-width: 950px;
+}
+
+.title {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--verde-escuro);
+    margin-top: 0;
+    margin-bottom: 5px;
+}
+
+.title-public {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--verde-primario);
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.title-white {
+    color: var(--branco);
+}
+
+.subtitle {
+    color: var(--texto-suave);
+    margin-bottom: 25px;
+    font-size: 0.95rem;
+}
+
+.top-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.card-secao {
+    background: #fafafa;
+    border: 1px solid var(--borda-padrao);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.card-secao h3 {
+    color: var(--texto-principal);
+    margin-top: 0;
+    margin-bottom: 15px;
+    border-bottom: 2px solid var(--verde-escuro);
+    padding-bottom: 8px;
+}
+
+.card-secao p {
+    color: #555555;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+}
+
+.acoes-flex {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   6. FORMULÁRIOS E INPUTS
+   ========================================================================== */
+.input-group,
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.input-group label,
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: var(--texto-principal);
+    font-size: 0.9rem;
+}
+
+.login-container .input-group label {
+    color: var(--branco);
+    font-weight: 500;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+select,
+textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background-color: var(--branco);
+    color: var(--texto-principal);
+    font-family: inherit;
+}
+
+.login-container input[type="text"],
+.login-container input[type="password"],
+.login-container input[type="email"] {
+    border: none;
+    padding: 0.75rem;
+    font-size: 1rem;
+}
+
+.form-hint {
+    color: var(--texto-suave);
+    display: block;
+    margin-top: 5px;
+    font-size: 0.85rem;
+}
+
+.radio-group {
+    display: flex;
+    gap: 20px;
+    margin-top: 5px;
+    font-size: 0.95rem;
+}
+
+.radio-group label {
+    font-weight: normal;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.radio-group input[type="radio"] {
+    width: auto;
+}
+
+#bloco-endereco {
+    display: none;
+    background: var(--verde-claro-bg);
+    padding: 15px;
+    border-radius: 6px;
+    border: 1px solid var(--verde-borda);
+    margin-bottom: 20px;
+}
+
+/* ==========================================================================
+   7. BOTÕES E LINKS DE AÇÃO
+   ========================================================================== */
+.btn,
+.btn-acao,
+.btn-novo,
+.btn-submit {
+    display: inline-block;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.95rem;
+    cursor: pointer;
+    color: var(--branco);
+    transition: background-color 0.2s;
+    text-align: center;
+}
+
+.btn-primary,
+.btn-busca {
+    background-color: var(--verde-escuro);
+}
+
+.btn-primary:hover,
+.btn-busca:hover {
+    background-color: var(--verde-escuro-hover);
+}
+
+.btn-success,
+.btn-novo,
+.btn-salvar-verde,
+.btn-finalizar {
+    background-color: var(--verde-secundario);
+}
+
+.btn-success:hover,
+.btn-novo:hover,
+.btn-salvar-verde:hover,
+.btn-finalizar:hover {
+    background-color: var(--verde-secundario-hover);
+}
+
+.btn-novo {
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+}
+
+.btn-submit {
+    background-color: var(--verde-secundario);
+    padding: 12px 20px;
+    font-size: 1rem;
+    width: 100%;
+}
+
+.btn-submit:hover {
+    background-color: var(--verde-secundario-hover);
+}
+
+.btn-submit-dark {
+    background-color: var(--verde-escuro);
+}
+
+.btn-submit-dark:hover {
+    background-color: var(--verde-escuro-hover);
+}
+
+.btn-salvar {
+    background-color: var(--azul);
+}
+
+.btn-salvar:hover {
+    background-color: #025aa5;
+}
+
+.btn-cinza {
+    background-color: #6c757d;
+}
+
+.btn-cinza:hover {
+    background-color: #5a6268;
+}
+
+.btn-assumir {
+    background-color: var(--verde-escuro);
+    color: var(--branco);
+    padding: 8px 12px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.btn-assumir:hover {
+    background-color: #08371b;
+}
+
+.btn-voltar-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: var(--verde-escuro);
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.btn-voltar-link:hover {
+    text-decoration: underline;
+}
+
+.btn-voltar-center {
+    display: block;
+    text-align: center;
+    margin-top: 15px;
+    color: var(--verde-escuro);
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.btn-voltar-center:hover {
+    text-decoration: underline;
+}
+
+/* Links de Tabela */
+.acoes-link {
+    margin-right: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.85rem;
+}
+
+.link-editar {
+    color: var(--verde-escuro);
+}
+
+.link-editar:hover {
+    text-decoration: underline;
+}
+
+.link-excluir,
+.link-remover {
+    color: #d32f2f;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.85rem;
+}
+
+.link-excluir:hover,
+.link-remover:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   8. TABELAS E BADGES
+   ========================================================================== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    margin-bottom: 20px;
+}
+
+th,
+td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--borda-padrao);
+    font-size: 0.95rem;
+}
+
+th {
+    background-color: var(--verde-escuro);
+    color: var(--branco);
+}
+
+table.table-light th {
+    background-color: #f1f1f1;
+    color: var(--texto-principal);
+}
+
+tr:hover {
+    background-color: #f9f9f9;
+}
+
+.estoque-baixo {
+    color: var(--vermelho);
+    font-weight: bold;
+}
+
+.sem-registros,
+.vazio {
+    text-align: center;
+    padding: 25px;
+    color: var(--texto-suave);
+    font-style: italic;
+}
+
+/* Badges */
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.badge-operador {
+    background-color: #e3f2fd;
+    color: #0d47a1;
+}
+
+.badge-entregador {
+    background-color: #fff3e0;
+    color: #e65100;
+}
+
+.bg-recebido {
+    background-color: var(--laranja);
+    color: var(--branco);
+}
+
+.bg-separando {
+    background-color: var(--azul);
+    color: var(--branco);
+}
+
+/* Estoque e Checklist */
+.barra-busca {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.barra-busca input {
+    flex: 1;
+}
+
+.tabela-container {
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid var(--borda-padrao);
+    border-radius: 4px;
+}
+
+.tabela-container thead th {
+    background-color: #f1f1f1;
+    color: var(--texto-principal);
+    position: sticky;
+    top: 0;
+    border-bottom: 2px solid #cccccc;
+    z-index: 1;
+}
+
+.input-qtd {
+    width: 75px !important;
+    padding: 6px !important;
+    text-align: center;
+}
+
+.checkbox-item {
+    transform: scale(1.5);
+    cursor: pointer;
+}
+
+.item-separado {
+    text-decoration: line-through;
+    color: #888888;
+}
+
+.header-pedido {
+    border-bottom: 2px solid var(--borda-padrao);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.header-pedido h2 {
+    margin: 0;
+    color: var(--verde-escuro);
+}
+
+.header-pedido p {
+    margin: 5px 0 0 0;
+    color: #555555;
+    font-size: 0.95rem;
+}
+
+.botoes-checklist {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* ==========================================================================
+   9. ALERTAS E MENSAGENS DE FEEDBACK
+   ========================================================================== */
+.alerta,
+.msg,
+.erro,
+.erro-msg,
+.sucesso {
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    text-align: center;
+    font-weight: 600;
+}
+
+.alerta.sucesso,
+.msg-sucesso,
+.sucesso {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alerta.erro,
+.msg-erro,
+.erro,
+.erro-msg {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* ==========================================================================
+   10. LOJA DO CLIENTE (HOME, CARRINHO, FINALIZAR)
+   ========================================================================== */
+body.store-layout {
+    background-color: #fefefe;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+.store-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-bar {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+}
+
+.banner {
+    background-color: var(--verde-primario);
+    color: var(--branco);
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.categories {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+}
+
+.cat-btn {
+    background-color: var(--verde-claro-bg);
+    color: var(--verde-secundario);
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.cat-btn.active {
+    background-color: var(--verde-secundario);
+    color: var(--branco);
+}
+
+.store-layout h3 {
+    margin-bottom: 0.75rem;
+}
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.product-card {
+    position: relative;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 0.75rem;
+    padding-bottom: 40px;
+}
+
+.product-img-placeholder {
+    font-size: 12px;
+    color: #888888;
+    margin-bottom: 4px;
+}
+
+.product-title {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.price {
+    color: var(--verde-primario);
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.add-btn {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--verde-secundario);
+    color: var(--branco);
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.add-btn:hover {
+    background-color: #1b5e20;
+}
+
+.btn-carrinho-topo {
+    background-color: var(--verde-secundario);
+    color: var(--branco);
+    padding: 8px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+.btn-carrinho-topo:hover {
+    background-color: var(--verde-secundario-hover);
+}
+
+/* Botão animado de Sair (Home) */
+.Btn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition-duration: 0.3s;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+    background-color: rgb(255, 65, 65);
+}
+
+.Btn .sign {
+    width: 100%;
+    transition-duration: 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.Btn .sign svg {
+    width: 15px;
+}
+
+.Btn .sign svg path {
+    fill: var(--branco);
+}
+
+.Btn .text {
+    position: absolute;
+    right: 0%;
+    width: 0%;
+    opacity: 0;
+    color: var(--branco);
+    font-size: 1rem;
+    font-weight: 600;
+    transition-duration: 0.3s;
+}
+
+.Btn:hover {
+    width: 110px;
+    border-radius: 40px;
+}
+
+.Btn:hover .sign {
+    width: 30%;
+    padding-left: 15px;
+}
+
+.Btn:hover .text {
+    opacity: 1;
+    width: 70%;
+    padding-right: 10px;
+}
+
+.Btn:active {
+    transform: translate(2px, 2px);
+}
+
+/* Carrinho e Finalizar */
+.header-carrinho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--verde-escuro);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.total-section {
+    font-size: 1.2rem;
+    font-weight: bold;
+    text-align: right;
+    margin-bottom: 20px;
+    color: var(--verde-escuro);
+}
+
+.resumo-box {
+    background: #f9f9f9;
+    border: 1px solid var(--borda-padrao);
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.resumo-box h3 {
+    margin-top: 0;
+    color: var(--texto-principal);
+    font-size: 1rem;
+    border-bottom: 1px solid var(--borda-padrao);
+    padding-bottom: 8px;
+}
+
+.item-linha {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    color: #555555;
+}
+
+.total-linha {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: var(--verde-escuro);
+    border-top: 1px solid var(--borda-padrao);
+    padding-top: 10px;
+    margin-top: 10px;
+}
+
+/* ==========================================================================
+   11. RODAPÉS
+   ========================================================================== */
+footer.admin-footer {
+    text-align: center;
+    padding: 20px;
+    color: #777777;
+    font-size: 0.85rem;
+    margin-top: auto;
+}
+
+.footer {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    color: #777777;
+    text-align: center;
+    padding-top: 2rem;
+    gap: 8px;
+}
+
+.footer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+#logo-pequeno {
+    width: 48px;
+    height: auto;
+    border-radius: 50%;
+    object-fit: cover;
+}
