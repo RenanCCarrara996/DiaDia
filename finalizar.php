@@ -47,8 +47,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             }
         }
 
-        // 2. Insere o pedido na tabela 'pedido'
-        $sql_pedido = "INSERT INTO pedido (id_cliente, id_operador, tipo_recebimento, status, total) VALUES (?, 1, ?, 'recebido', ?)";
+        // 2. Insere o pedido com id_operador como NULL para que o operador possa assumir depois
+        $sql_pedido = "INSERT INTO pedido (id_cliente, id_operador, tipo_recebimento, status, total) VALUES (?, NULL, ?, 'recebido', ?)";
         $stmt = mysqli_prepare($con, $sql_pedido);
 
         if ($stmt) {
@@ -57,7 +57,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (mysqli_stmt_execute($stmt)) {
                 $id_pedido_gerado = mysqli_insert_id($con);
                 
-                // 3. Registra na tabela historico_status (sem id_usuario para respeitar a estrutura base)
+                // 3. Registra na tabela historico_status
                 $sql_hist = "INSERT INTO historico_status (id_pedido, status, data_hora) VALUES (?, 'recebido', NOW())";
                 $stmt_hist = mysqli_prepare($con, $sql_hist);
                 if ($stmt_hist) {
