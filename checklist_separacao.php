@@ -32,19 +32,19 @@ if (!$pedido) {
     die("Pedido não encontrado.");
 }
 
-// 2. ASSUMIR O PEDIDO AUTOMATICAMENTE (UC09)
+// 2. ASSUMIR O PEDIDO AUTOMATICAMENTE (UC09) - Usando id_operador
 if ($pedido['status'] === 'recebido') {
-    // Muda o status e vincula o operador
-    $sql_assumir = "UPDATE pedido SET status = 'em separação', id_separador = ? WHERE id_pedido = ?";
+    // Muda o status e vincula o operador na coluna correta (id_operador)
+    $sql_assumir = "UPDATE pedido SET status = 'em separação', id_operador = ? WHERE id_pedido = ?";
     $stmt_assumir = mysqli_prepare($con, $sql_assumir);
     mysqli_stmt_bind_param($stmt_assumir, "ii", $id_operador, $id_pedido);
     mysqli_stmt_execute($stmt_assumir);
     mysqli_stmt_close($stmt_assumir);
 
-    // Grava no Histórico de Status
-    $sql_hist = "INSERT INTO historico_status (id_pedido, id_usuario, status, data_hora) VALUES (?, ?, 'em separação', NOW())";
+    // Grava no Histórico de Status (tabela historico_status não leva id_usuario diretamente conforme a estrutura base)
+    $sql_hist = "INSERT INTO historico_status (id_pedido, status, data_hora) VALUES (?, 'em separação', NOW())";
     $stmt_hist = mysqli_prepare($con, $sql_hist);
-    mysqli_stmt_bind_param($stmt_hist, "ii", $id_pedido, $id_operador);
+    mysqli_stmt_bind_param($stmt_hist, "i", $id_pedido);
     mysqli_stmt_execute($stmt_hist);
     mysqli_stmt_close($stmt_hist);
 
@@ -98,9 +98,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             mysqli_stmt_close($stmt_pronto);
 
             // Grava no Histórico de Status
-            $sql_hist_pronto = "INSERT INTO historico_status (id_pedido, id_usuario, status, data_hora) VALUES (?, ?, 'pronto', NOW())";
+            $sql_hist_pronto = "INSERT INTO historico_status (id_pedido, status, data_hora) VALUES (?, 'pronto', NOW())";
             $stmt_hist_pronto = mysqli_prepare($con, $sql_hist_pronto);
-            mysqli_stmt_bind_param($stmt_hist_pronto, "ii", $id_pedido, $id_operador);
+            mysqli_stmt_bind_param($stmt_hist_pronto, "i", $id_pedido);
             mysqli_stmt_execute($stmt_hist_pronto);
             mysqli_stmt_close($stmt_hist_pronto);
 
@@ -114,8 +114,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 
-// 4. BUSCA A LISTA DE ITENS PARA EXIBIR NA TELA
-$sql_itens = "SELECT ip.id_produto, ip.quantidade, ip.separado, pr.nome, pr.codigo_barras 
+// 4. BUSCA A LISTA DE ITENS PARA EXIBIR NA TELA (com nome_produto correto)
+$sql_itens = "SELECT ip.id_produto, ip.quantidade, ip.separado, pr.nome_produto, pr.codigo_barras 
               FROM item_pedido ip
               JOIN produto pr ON ip.id_produto = pr.id_produto
               WHERE ip.id_pedido = ?";
@@ -134,9 +134,7 @@ mysqli_stmt_close($stmt_itens);
 
 <head>
     <meta charset="UTF-8">
-    <title>Checklist de Separação - Pedido #
-        <?= $id_pedido ?>
-    </title>
+    <title>Checklist de Separação - Pedido #<?= $id_pedido ?></title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -272,25 +270,17 @@ mysqli_stmt_close($stmt_itens);
 
     <div class="container">
         <div class="header-pedido">
-            <h2>Pedido #
-                <?= $id_pedido ?>
-            </h2>
+            <h2>Pedido #<?= $id_pedido ?></h2>
             <p><strong>Status:</strong> EM SEPARAÇÃO</p>
-            <p><strong>Tipo de Recebimento:</strong>
-                <?= strtoupper($pedido['tipo_recebimento']) ?>
-            </p>
+            <p><strong>Tipo de Recebimento:</strong> <?= strtoupper($pedido['tipo_recebimento']) ?></p>
         </div>
 
         <?php if ($mensagem): ?>
-            <div class="msg msg-sucesso">
-                <?= htmlspecialchars($mensagem) ?>
-            </div>
+            <div class="msg msg-sucesso"><?= htmlspecialchars($mensagem) ?></div>
         <?php endif; ?>
 
         <?php if ($erro): ?>
-            <div class="msg msg-erro">
-                <?= htmlspecialchars($erro) ?>
-            </div>
+            <div class="msg msg-erro"><?= htmlspecialchars($erro) ?></div>
         <?php endif; ?>
 
         <form method="POST">
@@ -317,7 +307,7 @@ mysqli_stmt_close($stmt_itens);
                                 <?= htmlspecialchars($item['codigo_barras']) ?>
                             </td>
                             <td>
-                                <?= htmlspecialchars($item['nome']) ?>
+                                <?= htmlspecialchars($item['nome_produto']) ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -329,10 +319,8 @@ mysqli_stmt_close($stmt_itens);
 
                 <div style="display: flex; gap: 10px;">
                     <button type="submit" name="salvar_progresso" class="btn btn-salvar">Salvar Progresso</button>
-                    <!-- O botão finalizar só deve funcionar se tudo estiver checado. O PHP faz a validação por segurança. -->
                     <button type="submit" name="finalizar_pedido" class="btn btn-finalizar"
-                        onclick="return confirm('Deseja realmente finalizar a separação? Verifique se pegou todos os itens.');">Finalizar
-                        Separação</button>
+                        onclick="return confirm('Deseja realmente finalizar a separação? Verifique se pegou todos os itens.');">Finalizar Separação</button>
                 </div>
             </div>
         </form>
