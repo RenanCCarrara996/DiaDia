@@ -228,7 +228,7 @@ $page_name = "Carrinho de Compras";
             <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
             Dia a Dia!
         </a>
-        <a href="index.php" class="btn-voltar">&larr; Voltar à Loja</a>
+        <a href="home.php" class="btn-voltar">&larr; Voltar à Loja</a>
     </header>
 
     <main>
