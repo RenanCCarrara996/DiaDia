@@ -93,7 +93,7 @@ $page_name = "Login";
             min-height: 100vh;
         }
 
-        /* FORÇANDO O HEADER A FICAR BRANCO E VERDE */
+        /* FORÇANDO O HEADER A FICAR BRANCO E "DIA A DIA" EM VERDE ESCURO */
         header, .admin-header, .header {
             background-color: #ffffff !important;
             color: #1e4620 !important;
@@ -106,7 +106,7 @@ $page_name = "Login";
         }
 
         header a, .logo-header, .header-middle-bottom a {
-            color: #1e4620 !important;
+            color: #1e4620 !important; /* Verde escuro */
             text-decoration: none;
             font-weight: bold;
             display: flex;
