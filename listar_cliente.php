@@ -14,35 +14,42 @@ require_once 'php/conexao.php';
 $mensagem = '';
 $tipo_alerta = '';
 
-// Lógica de exclusão de cliente e seus dependentes (endereços) para evitar erro de FK
+// Lógica de exclusão segura do cliente e dependências (endereços e pedidos)
 if (isset($_GET['acao']) && $_GET['acao'] === 'excluir' && isset($_GET['id'])) {
     $id_excluir = intval($_GET['id']);
     
-    // Inicia transação para garantir que ambos sejam apagados com segurança
+    // Inicia transação para garantir a integridade de todas as tabelas envolvidas
     mysqli_begin_transaction($con);
 
     try {
-        // 1. Remove os endereços vinculados ao usuário primeiro
+        // 1. Remove os registros da tabela pedido vinculados ao cliente
+        $sql_del_ped = "DELETE FROM pedido WHERE id_cliente = ?";
+        $stmt_ped = mysqli_prepare($con, $sql_del_ped);
+        mysqli_stmt_bind_param($stmt_ped, "i", $id_excluir);
+        mysqli_stmt_execute($stmt_ped);
+        mysqli_stmt_close($stmt_ped);
+
+        // 2. Remove os endereços vinculados ao usuário
         $sql_del_end = "DELETE FROM endereco WHERE id_usuario = ?";
         $stmt_end = mysqli_prepare($con, $sql_del_end);
         mysqli_stmt_bind_param($stmt_end, "i", $id_excluir);
         mysqli_stmt_execute($stmt_end);
         mysqli_stmt_close($stmt_end);
 
-        // 2. Remove o usuário cliente
+        // 3. Remove o usuário cliente
         $sql_del_user = "DELETE FROM usuario WHERE id_usuario = ? AND perfil = 'cliente'";
         $stmt_user = mysqli_prepare($con, $sql_del_user);
         mysqli_stmt_bind_param($stmt_user, "i", $id_excluir);
         mysqli_stmt_execute($stmt_user);
         mysqli_stmt_close($stmt_user);
 
-        // Confirma a transação
+        // Confirma a transação com sucesso
         mysqli_commit($con);
         
-        $mensagem = "Cliente e registros associados excluídos com sucesso!";
+        $mensagem = "Cliente, pedidos e endereços associados excluídos com sucesso!";
         $tipo_alerta = "sucesso";
     } catch (Exception $e) {
-        // Desfaz em caso de erro
+        // Desfaz todas as operações em caso de erro
         mysqli_rollback($con);
         $mensagem = "Erro ao excluir cliente: " . $e->getMessage();
         $tipo_alerta = "erro";
@@ -278,7 +285,7 @@ $page_name = "Listar Clientes";
                                 <td><?= htmlspecialchars($cli['nome']) ?></td>
                                 <td><?= htmlspecialchars($cli['email']) ?></td>
                                 <td style="text-align: right;">
-                                    <a href="listar_cliente.php?acao=excluir&id=<?= $cli['id_usuario'] ?>" class="acoes-link link-excluir" onclick="return confirm('Tem certeza que deseja excluir este cliente e seus endereços vinculados?');">Excluir</a>
+                                    <a href="listar_cliente.php?acao=excluir&id=<?= $cli['id_usuario'] ?>" class="acoes-link link-excluir" onclick="return confirm('Tem certeza que deseja excluir este cliente, seus pedidos e endereços?');">Excluir</a>
                                 </td>
                             </tr>
                         <?php endwhile; ?>
