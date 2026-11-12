@@ -68,6 +68,9 @@ include 'header.php';
 ?>
 
 <main>
+    <head>
+        <link rel="stylesheet" href="assets/css/style.css">
+    </head>
     <div class="login-container">
         <!-- Título ajustado para a cor branca -->
         <h1 class="title" style="color: #fff;">ÁREA DO GESTOR</h1>

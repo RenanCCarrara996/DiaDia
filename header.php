@@ -16,6 +16,7 @@ if (session_status() === PHP_SESSION_NONE) {
     <!-- <link rel="stylesheet" href="assets/css/style.css"> -->
     <link rel="icon" href="logo.jpg" type="image/x-icon">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
 <body>

@@ -15,7 +15,7 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'operador' && $_SESS
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel do Operador - Supermercado Dia a Dia</title>
-    
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 

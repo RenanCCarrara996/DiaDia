@@ -95,6 +95,7 @@ mysqli_stmt_close($stmt_b);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editar Funcionário - Supermercado Dia a Dia</title>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 

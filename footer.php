@@ -1,3 +1,4 @@
+<head><link rel="stylesheet" href="assets/css/style.css"></head>
 <footer class="footer">
     <div class="footer-content">
         <img src="assets/img/logo.jpg" alt="logotipo da plataforma Dia a Dia!" id="logo-pequeno" width="5%">

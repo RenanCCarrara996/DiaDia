@@ -106,6 +106,7 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
             }
         }
     </script>
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 

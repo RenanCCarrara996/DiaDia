@@ -56,7 +56,7 @@ if ($stmt) {
 <head>
     <meta charset="UTF-8">
     <title>Controle de Estoque - Operador</title>
-   
+   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
     <header class="admin-header">

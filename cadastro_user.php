@@ -58,6 +58,7 @@ include './header.php';
 
 
 <main class="login-container">
+    <head><link rel="stylesheet" href="assets/css/style.css"></head>
     <h2>Cadastro de Usuário</h2>
 
     <?php if (!empty($mensagem)) { ?>

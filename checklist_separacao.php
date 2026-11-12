@@ -135,7 +135,7 @@ mysqli_stmt_close($stmt_itens);
 <head>
     <meta charset="UTF-8">
     <title>Checklist de Separação - Pedido #<?= $id_pedido ?></title>
-   
+   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 
 <body>

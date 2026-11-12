@@ -72,6 +72,7 @@ include 'header.php';
 ?>
 
 <main>
+    <head><link rel="stylesheet" href="assets/css/style.css"></head>
     <div class="login-container">
         <h1 class="title" style="color: #fff;">LOGIN</h1>
 
