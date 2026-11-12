@@ -57,11 +57,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (mysqli_stmt_execute($stmt)) {
                 $id_pedido_gerado = mysqli_insert_id($con);
                 
-                // 3. Registra na tabela historico_status
-                $sql_hist = "INSERT INTO historico_status (id_pedido, status, data_hora) VALUES (?, 'recebido', NOW())";
+                // 3. Registra na tabela historico_status (incluindo id_usuario para atender à chave estrangeira)
+                $sql_hist = "INSERT INTO historico_status (id_pedido, id_usuario, status, data_hora) VALUES (?, ?, 'recebido', NOW())";
                 $stmt_hist = mysqli_prepare($con, $sql_hist);
                 if ($stmt_hist) {
-                    mysqli_stmt_bind_param($stmt_hist, "i", $id_pedido_gerado);
+                    mysqli_stmt_bind_param($stmt_hist, "ii", $id_pedido_gerado, $id_cliente);
                     mysqli_stmt_execute($stmt_hist);
                     mysqli_stmt_close($stmt_hist);
                 }
@@ -176,7 +176,7 @@ $page_name = "Finalizar Pedido";
         }
 
         .container {
-            background: #1e4620; /* Bloco container em verde escuro */
+            background: #1e4620;
             padding: 35px;
             border-radius: 8px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.15);
