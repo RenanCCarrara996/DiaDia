@@ -86,26 +86,37 @@ $page_name = "Login Gestor";
             min-height: 100vh;
         }
 
-        /* HEADER BRANCO COM TEXTO/LOGO EM VERDE ESCURO */
-        header, .admin-header, .header {
-            background-color: #ffffff !important;
-            color: #1e4620 !important;
+        /* HEADER PADRONIZADO (Branco com texto/logo em Verde Escuro) */
+        .admin-header {
+            background-color: #ffffff;
+            color: #1e4620;
             padding: 15px 30px;
             display: flex;
             justify-content: center;
             align-items: center;
-            width: 100%;
             box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: 100%;
         }
 
-        header a, .logo-header, .header-middle-bottom a, .header-middle-bottom .title {
-            color: #1e4620 !important;
+        .logo-header {
+            color: #1e4620;
             text-decoration: none;
+            font-size: 1.3rem;
             font-weight: bold;
             display: flex;
             align-items: center;
             gap: 10px;
-            justify-content: center;
+        }
+
+        .logo-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .logo-header:hover {
+            color: #2e7d32;
         }
 
         main {
@@ -171,7 +182,7 @@ $page_name = "Login Gestor";
 
         .login-button {
             width: 100%;
-            background-color: #28a745;
+            background-color: #2e7d32;
             color: white;
             padding: 12px;
             border: none;
@@ -184,7 +195,7 @@ $page_name = "Login Gestor";
         }
 
         .login-button:hover {
-            background-color: #218838;
+            background-color: #1b5e20;
         }
 
         /* FOOTER PERFEITAMENTE CENTRALIZADO */
@@ -205,32 +216,41 @@ $page_name = "Login Gestor";
 </head>
 
 <body>
-<?php include 'header.php'; ?>
 
-<main>
-    <div class="login-container">
-        <h1 class="title">ÁREA DO GESTOR</h1>
+    <header class="admin-header">
+        <a href="index.php" class="logo-header">
+            <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
+            Dia a Dia!
+        </a>
+    </header>
 
-        <?php if ($erro): ?>
-            <div class="erro"><?= htmlspecialchars($erro) ?></div>
-        <?php endif; ?>
+    <main>
+        <div class="login-container">
+            <h1 class="title">ÁREA DO GESTOR</h1>
 
-        <form class="login-form" method="POST" action="">
-            <div class="input-group">
-                <input type="email" name="email" placeholder="E-mail do gestor..." value="<?= htmlspecialchars($email) ?>" required>
-            </div>
-            <div class="input-group">
-                <input type="password" name="senha" placeholder="Senha..." required>
-            </div>
-            <button type="submit" class="login-button">ACESSAR PAINEL</button>
-            
-            <div style="margin-top: 20px; text-align: center; font-size: 0.85rem;">
-                <a href="index.php" style="color: #a5d6a7; text-decoration: underline;">Voltar para o login de clientes</a>
-            </div>
-        </form>
-    </div>
-</main>
+            <?php if ($erro): ?>
+                <div class="erro"><?= htmlspecialchars($erro) ?></div>
+            <?php endif; ?>
 
-<?php include 'footer.php'; ?>
+            <form class="login-form" method="POST" action="">
+                <div class="input-group">
+                    <input type="email" name="email" placeholder="E-mail do gestor..." value="<?= htmlspecialchars($email) ?>" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" name="senha" placeholder="Senha..." required>
+                </div>
+                <button type="submit" class="login-button">ACESSAR PAINEL</button>
+                
+                <div style="margin-top: 20px; text-align: center; font-size: 0.85rem;">
+                    <a href="index.php" style="color: #a5d6a7; text-decoration: underline;">Voltar para o login de clientes</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        Todos os direitos reservados. DiaDia-DevTeam &copy; 2026
+    </footer>
+
 </body>
 </html>
