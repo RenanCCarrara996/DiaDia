@@ -93,7 +93,7 @@ $page_name = "Login";
             min-height: 100vh;
         }
 
-        /* FORÇANDO O HEADER A FICAR BRANCO E "DIA A DIA" EM VERDE ESCURO */
+        /* SOBRESCREVENDO O HEADER PARA BRANCO E VERDE ESCURO */
         header, .admin-header, .header {
             background-color: #ffffff !important;
             color: #1e4620 !important;
@@ -105,8 +105,8 @@ $page_name = "Login";
             box-shadow: 0 2px 5px rgba(0,0,0,0.05);
         }
 
-        header a, .logo-header, .header-middle-bottom a {
-            color: #1e4620 !important; /* Verde escuro */
+        header a, .logo-header, .header-middle-bottom a, .header-middle-bottom .title {
+            color: #1e4620 !important; /* Verde escuro bem visível */
             text-decoration: none;
             font-weight: bold;
             display: flex;
@@ -239,7 +239,7 @@ $page_name = "Login";
             color: #a5d6a7;
         }
 
-        /* FORÇANDO O FOOTER CENTRALIZADO */
+        /* FOOTER PERFEITAMENTE CENTRALIZADO */
         footer {
             text-align: center !important;
             padding: 15px;
