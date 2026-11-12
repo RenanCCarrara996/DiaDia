@@ -93,26 +93,37 @@ $page_name = "Login";
             min-height: 100vh;
         }
 
-        /* SOBRESCREVENDO O HEADER PARA BRANCO E VERDE ESCURO */
-        header, .admin-header, .header {
-            background-color: #ffffff !important;
-            color: #1e4620 !important;
+        /* HEADER PADRONIZADO (Branco com texto/logo em Verde Escuro) */
+        .admin-header {
+            background-color: #ffffff;
+            color: #1e4620;
             padding: 15px 30px;
             display: flex;
             justify-content: center;
             align-items: center;
-            width: 100%;
             box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: 100%;
         }
 
-        header a, .logo-header, .header-middle-bottom a, .header-middle-bottom .title {
-            color: #1e4620 !important; /* Verde escuro bem visível */
+        .logo-header {
+            color: #1e4620;
             text-decoration: none;
+            font-size: 1.3rem;
             font-weight: bold;
             display: flex;
             align-items: center;
             gap: 10px;
-            justify-content: center;
+        }
+
+        .logo-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .logo-header:hover {
+            color: #2e7d32;
         }
 
         main {
@@ -125,7 +136,7 @@ $page_name = "Login";
         }
 
         .login-container {
-            background: #1e4620; /* Bloco verde escuro */
+            background: #1e4620; /* Bloco verde escuro oficial */
             padding: 35px;
             border-radius: 8px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.15);
@@ -230,13 +241,14 @@ $page_name = "Login";
         }
 
         .painel-links a {
-            color: #fff;
-            text-decoration: underline;
+            color: #a5d6a7;
+            text-decoration: none;
             font-weight: bold;
         }
 
         .painel-links a:hover {
-            color: #a5d6a7;
+            text-decoration: underline;
+            color: #ffffff;
         }
 
         /* FOOTER PERFEITAMENTE CENTRALIZADO */
@@ -250,46 +262,53 @@ $page_name = "Login";
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 10px;
             border-top: 1px solid #eaeaea;
         }
     </style>
 </head>
 <body>
 
-<?php include 'header.php'; ?>
+    <header class="admin-header">
+        <a href="index.php" class="logo-header">
+            <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
+            Dia a Dia!
+        </a>
+    </header>
 
-<main>
-    <div class="login-container">
-        <h1 class="title">LOGIN</h1>
+    <main>
+        <div class="login-container">
+            <h1 class="title">LOGIN</h1>
 
-        <?php if ($erro): ?>
-            <div class="erro"><?= htmlspecialchars($erro) ?></div>
-        <?php endif; ?>
+            <?php if ($erro): ?>
+                <div class="erro"><?= htmlspecialchars($erro) ?></div>
+            <?php endif; ?>
 
-        <form class="login-form" method="POST" action="">
-            <div class="input-group">
-                <input type="email" name="email" placeholder="Insira o email..." value="<?= htmlspecialchars($email) ?>"
-                    required>
-            </div>
-            <div class="input-group">
-                <input type="password" name="senha" placeholder="Insira a senha..." required>
-            </div>
-            <button type="submit" class="login-button">ENTRAR</button>
-
-            <p style="margin-top: 15px;">Ainda não tem uma conta? <a href="cadastro_user.php">Cadastre-se</a></p>
-
-            <div class="painel-links">
-                <p>Acesso Restrito:</p>
-                <div>
-                    <a href="login_funcionario.php">Login Funcionários</a>
-                    <a href="login_gestor.php">Login Gestor</a>
+            <form class="login-form" method="POST" action="">
+                <div class="input-group">
+                    <input type="email" name="email" placeholder="Insira o email..." value="<?= htmlspecialchars($email) ?>"
+                        required>
                 </div>
-            </div>
-        </form>
-    </div>
-</main>
+                <div class="input-group">
+                    <input type="password" name="senha" placeholder="Insira a senha..." required>
+                </div>
+                <button type="submit" class="login-button">ENTRAR</button>
 
-<?php include 'footer.php'; ?>
+                <p style="margin-top: 15px;">Ainda não tem uma conta? <a href="cadastro_user.php">Cadastre-se</a></p>
+
+                <div class="painel-links">
+                    <p>Acesso Restrito:</p>
+                    <div>
+                        <a href="login_funcionario.php">Login Funcionários</a>
+                        <a href="login_gestor.php">Login Gestor</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        Todos os direitos reservados. DiaDia-DevTeam &copy; 2026
+    </footer>
+
 </body>
 </html>
