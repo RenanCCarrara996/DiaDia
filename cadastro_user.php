@@ -58,6 +58,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $con->close();
     }
 }
+
+$page_name = "Cadastro";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -74,11 +76,44 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         body {
-            background-color: #f4f6f9;
+            background-color: #ffffff;
             color: #333;
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+        }
+
+        /* HEADER BRANCO COM LOGO E TEXTO EM VERDE ESCURO */
+        .admin-header {
+            background-color: #ffffff;
+            color: #1e4620;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: 100%;
+        }
+
+        .logo-header {
+            color: #1e4620;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .logo-header:hover {
+            color: #2e7d32;
         }
 
         main.login-container {
@@ -88,21 +123,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             justify-content: center;
             align-items: center;
             padding: 40px 20px;
-        }
-
-        main.login-container h2 {
-            font-size: 1.5rem;
-            color: #004080;
-            margin-bottom: 20px;
+            background-color: #ffffff;
         }
 
         .login-form {
-            background: white;
-            padding: 30px;
+            background: #1e4620; /* Bloco de cadastro em verde escuro */
+            padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
+        }
+
+        main.login-container h2 {
+            font-size: 1.6rem;
+            color: #ffffff;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
         }
 
         .input-group {
@@ -114,26 +152,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             margin-bottom: 8px;
             font-weight: 600;
             font-size: 0.9rem;
-            color: #444;
+            color: #ffffff;
         }
 
         .input-group input {
             width: 100%;
-            padding: 10px 12px;
+            padding: 12px;
             border: 1px solid #ccc;
             border-radius: 4px;
             font-size: 1rem;
+            outline: none;
+            background-color: white;
             transition: border-color 0.2s;
         }
 
         .input-group input:focus {
-            outline: none;
-            border-color: #004080;
+            border-color: #2e7d32;
         }
 
         .login-button {
             width: 100%;
-            background-color: #004080;
+            background-color: #2e7d32;
             color: white;
             padding: 12px;
             border: none;
@@ -146,22 +185,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         .login-button:hover {
-            background-color: #003060;
+            background-color: #1b5e20;
         }
 
         .link-extra {
             text-align: center;
             font-size: 0.9rem;
-            color: #666;
+            color: #ffffff;
         }
 
         .link-extra a {
-            color: #004080;
+            color: #a5d6a7;
             text-decoration: none;
+            font-weight: bold;
         }
 
         .link-extra a:hover {
             text-decoration: underline;
+            color: #ffffff;
         }
 
         .sucesso {
@@ -174,7 +215,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             color: #155724;
             border: 1px solid #c3e6cb;
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
         }
 
         .erro {
@@ -187,23 +228,33 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             color: #721c24;
             border: 1px solid #f5c6cb;
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
         }
 
         footer {
-            text-align: center;
+            text-align: center !important;
             padding: 15px;
-            background-color: #e9ecef;
+            background-color: #ffffff;
             color: #666;
             font-size: 0.85rem;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid #eaeaea;
         }
     </style>
 </head>
 <body>
 
-<main class="login-container">
-    <h2>Cadastro de Usuário</h2>
+<header class="admin-header">
+    <a href="index.php" class="logo-header">
+        <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
+        Dia a Dia!
+    </a>
+</header>
 
+<main class="login-container">
     <?php if (!empty($mensagem)) { ?>
         <div class="<?php echo $sucesso ? 'sucesso' : 'erro'; ?>">
             <?php echo htmlspecialchars($mensagem); ?>
@@ -211,6 +262,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <?php } ?>
 
     <form action="cadastro_user.php" method="POST" class="login-form">
+        <h2>Cadastro de Usuário</h2>
+
         <div class="input-group">
             <label for="nome">Nome:</label>
             <input type="text" id="nome" name="nome" placeholder="Insira o nome..." value="<?php echo htmlspecialchars($nome); ?>" required>
