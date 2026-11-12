@@ -93,6 +93,28 @@ $page_name = "Login";
             min-height: 100vh;
         }
 
+        /* FORÇANDO O HEADER A FICAR BRANCO E VERDE */
+        header, .admin-header, .header {
+            background-color: #ffffff !important;
+            color: #1e4620 !important;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        header a, .logo-header, .header-middle-bottom a {
+            color: #1e4620 !important;
+            text-decoration: none;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
         main {
             flex: 1;
             display: flex;
@@ -103,7 +125,7 @@ $page_name = "Login";
         }
 
         .login-container {
-            background: #1e4620; /* Verde escuro */
+            background: #1e4620; /* Bloco verde escuro */
             padding: 35px;
             border-radius: 8px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.15);
@@ -215,6 +237,21 @@ $page_name = "Login";
 
         .painel-links a:hover {
             color: #a5d6a7;
+        }
+
+        /* FORÇANDO O FOOTER CENTRALIZADO */
+        footer {
+            text-align: center !important;
+            padding: 15px;
+            background-color: #ffffff;
+            color: #666;
+            font-size: 0.85rem;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid #eaeaea;
         }
     </style>
 </head>
