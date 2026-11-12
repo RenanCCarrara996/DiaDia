@@ -8,7 +8,7 @@ if (session_status() === PHP_SESSION_NONE) {
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-// Puxa a conexão centralizada do projeto (a variável criada lá se chama $con)
+// Puxa a conexão centralizada do projeto
 require __DIR__ . '/php/conexao.php';
 
 $erro = '';
@@ -24,7 +24,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } else {
         // LOGIN EXCLUSIVO DA TABELA usuario
         $sql = "SELECT * FROM usuario WHERE email = ?";
-
         $stmt = mysqli_prepare($con, $sql);
 
         if ($stmt) {
@@ -36,12 +35,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $usuario = mysqli_fetch_assoc($result);
 
                 if (password_verify($senha, $usuario['senha_hash'])) {
-
                     // Salvando dados essenciais na Sessão
                     $_SESSION['id_usuario'] = $usuario['id_usuario'];
                     $_SESSION['email'] = $usuario['email'];
                     $_SESSION['nome'] = $usuario['nome'];
-                    $_SESSION['perfil'] = $usuario['perfil']; // cliente, gestor, operador, entregador
+                    $_SESSION['perfil'] = $usuario['perfil'];
 
                     // Redirecionamento dinâmico baseado no perfil do usuário
                     if ($usuario['perfil'] === 'gestor' || $usuario['perfil'] === 'admin') {
@@ -70,10 +68,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
     }
 }
-?>
-<?php
+
 $page_name = "Login";
-include 'header.php';
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -224,6 +220,8 @@ include 'header.php';
 </head>
 <body>
 
+<?php include 'header.php'; ?>
+
 <main>
     <div class="login-container">
         <h1 class="title">LOGIN</h1>
@@ -244,7 +242,6 @@ include 'header.php';
 
             <p style="margin-top: 15px;">Ainda não tem uma conta? <a href="cadastro_user.php">Cadastre-se</a></p>
 
-            <!-- Links de acesso restrito -->
             <div class="painel-links">
                 <p>Acesso Restrito:</p>
                 <div>
