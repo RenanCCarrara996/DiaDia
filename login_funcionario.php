@@ -79,7 +79,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         body {
-            background-color: #f4f6f9;
+            background-color: #ffffff;
             color: #333;
             display: flex;
             flex-direction: column;
@@ -87,20 +87,25 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         .admin-header {
-            background-color: #004080;
-            color: white;
+            background-color: #ffffff;
+            color: #1e4620;
             padding: 15px 30px;
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: 100%;
         }
 
         .logo-header {
-            color: white;
+            color: #1e4620;
             text-decoration: none;
             font-size: 1.2rem;
             font-weight: bold;
+        }
+
+        .logo-header:hover {
+            color: #2e7d32;
         }
 
         main {
@@ -109,27 +114,30 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             justify-content: center;
             align-items: center;
             padding: 40px 20px;
+            background-color: #ffffff;
         }
 
         .login-container {
-            background: white;
+            background: #1e4620;
             padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             width: 100%;
             max-width: 420px;
         }
 
         .title {
             font-size: 1.5rem;
-            color: #004080;
+            color: #ffffff;
             margin-bottom: 5px;
+            text-align: center;
         }
 
         .subtitle {
             font-size: 0.95rem;
-            color: #666;
+            color: #a5d6a7;
             margin-bottom: 25px;
+            text-align: center;
         }
 
         .erro-msg {
@@ -152,7 +160,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             margin-bottom: 8px;
             font-weight: 600;
             font-size: 0.9rem;
-            color: #444;
+            color: #ffffff;
         }
 
         .form-group input {
@@ -167,12 +175,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         .form-group input:focus {
-            border-color: #004080;
+            border-color: #2e7d32;
         }
 
         .btn-submit {
             width: 100%;
-            background-color: #004080;
+            background-color: #2e7d32;
             color: white;
             padding: 12px;
             border: none;
@@ -185,12 +193,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         .btn-submit:hover {
-            background-color: #003060;
+            background-color: #1b5e20;
         }
 
         .voltar-home {
-            display: inline-block;
-            color: #004080;
+            display: block;
+            text-align: center;
+            color: #a5d6a7;
             text-decoration: none;
             font-size: 0.9rem;
             font-weight: 600;
@@ -198,14 +207,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         .voltar-home:hover {
             text-decoration: underline;
+            color: #ffffff;
         }
 
         footer {
-            text-align: center;
+            text-align: center !important;
             padding: 15px;
-            background-color: #e9ecef;
+            background-color: #ffffff;
             color: #666;
             font-size: 0.85rem;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid #eaeaea;
         }
     </style>
 </head>
