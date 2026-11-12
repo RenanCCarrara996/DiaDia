@@ -264,7 +264,7 @@ $page_name = "Listar Produtos";
     <main>
         <div class="dashboard-container">
             <h1 class="title">Inventário de Produtos</h1>
-            <p class="subtitle">Consulte o catálogo de produtos e os níveis atuais de stock.</p>
+            <p class="subtitle">Consulte o catálogo de produtos e os níveis atuais de estoque.</p>
 
             <a href="cadastrar_produto.php" class="btn-novo">+ Cadastrar Novo Produto</a>
 
