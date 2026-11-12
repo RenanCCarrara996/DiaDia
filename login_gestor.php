@@ -79,11 +79,33 @@ $page_name = "Login Gestor";
         }
 
         body {
-            background-color: #f4f6f9;
+            background-color: #ffffff;
             color: #333;
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+        }
+
+        /* HEADER BRANCO COM TEXTO/LOGO EM VERDE ESCURO */
+        header, .admin-header, .header {
+            background-color: #ffffff !important;
+            color: #1e4620 !important;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        header a, .logo-header, .header-middle-bottom a, .header-middle-bottom .title {
+            color: #1e4620 !important;
+            text-decoration: none;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
         }
 
         main {
@@ -92,14 +114,14 @@ $page_name = "Login Gestor";
             justify-content: center;
             align-items: center;
             padding: 40px 20px;
-            background-color: #004080;
+            background-color: #ffffff;
         }
 
         .login-container {
-            background: #003366;
+            background: #1e4620; /* Bloco de login em verde escuro */
             padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             width: 100%;
             max-width: 420px;
         }
@@ -144,7 +166,7 @@ $page_name = "Login Gestor";
         }
 
         .input-group input:focus {
-            border-color: #0056b3;
+            border-color: #2e7d32;
         }
 
         .login-button {
@@ -163,6 +185,21 @@ $page_name = "Login Gestor";
 
         .login-button:hover {
             background-color: #218838;
+        }
+
+        /* FOOTER PERFEITAMENTE CENTRALIZADO */
+        footer {
+            text-align: center !important;
+            padding: 15px;
+            background-color: #ffffff;
+            color: #666;
+            font-size: 0.85rem;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid #eaeaea;
         }
     </style>
 </head>
@@ -188,7 +225,7 @@ $page_name = "Login Gestor";
             <button type="submit" class="login-button">ACESSAR PAINEL</button>
             
             <div style="margin-top: 20px; text-align: center; font-size: 0.85rem;">
-                <a href="index.php" style="color: #fff; text-decoration: underline;">Voltar para o login de clientes</a>
+                <a href="index.php" style="color: #a5d6a7; text-decoration: underline;">Voltar para o login de clientes</a>
             </div>
         </form>
     </div>
