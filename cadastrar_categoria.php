@@ -44,6 +44,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
     }
 }
+$page_name = "Cadastrar Categoria";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -60,7 +61,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         body {
-            background-color: #f4f6f9;
+            background-color: #ffffff;
             color: #333;
             display: flex;
             flex-direction: column;
@@ -68,34 +69,50 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         .admin-header {
-            background-color: #004080;
-            color: white;
+            background-color: #ffffff;
+            color: #1e4620;
             padding: 15px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: 100%;
         }
 
         .logo-header {
-            color: white;
+            color: #1e4620;
             text-decoration: none;
             font-size: 1.2rem;
             font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .logo-header:hover {
+            color: #2e7d32;
         }
 
         .btn-logout {
-            background-color: #dc3545;
+            background-color: #d9534f;
             color: white;
             padding: 8px 15px;
             border-radius: 4px;
             text-decoration: none;
             font-size: 0.9rem;
             transition: background 0.2s;
+            font-weight: bold;
         }
 
         .btn-logout:hover {
-            background-color: #b52a37;
+            background-color: #c9302c;
         }
 
         main {
@@ -104,27 +121,30 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             justify-content: center;
             align-items: center;
             padding: 40px 20px;
+            background-color: #ffffff;
         }
 
         .dashboard-container {
-            background: white;
-            padding: 30px;
+            background: #1e4620; /* Container em verde escuro */
+            padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             width: 100%;
             max-width: 500px;
         }
 
         .title {
-            font-size: 1.5rem;
-            color: #004080;
+            font-size: 1.6rem;
+            color: #ffffff;
             margin-bottom: 5px;
+            text-align: center;
         }
 
         .subtitle {
             font-size: 0.95rem;
-            color: #666;
+            color: #a5d6a7;
             margin-bottom: 25px;
+            text-align: center;
         }
 
         .alerta {
@@ -156,7 +176,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             margin-bottom: 8px;
             font-weight: 600;
             font-size: 0.9rem;
-            color: #444;
+            color: #ffffff;
         }
 
         .form-group input {
@@ -166,16 +186,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             border-radius: 4px;
             font-size: 1rem;
             transition: border-color 0.2s;
+            background-color: white;
+            outline: none;
         }
 
         .form-group input:focus {
-            outline: none;
-            border-color: #004080;
+            border-color: #2e7d32;
         }
 
         .btn-submit {
             width: 100%;
-            background-color: #004080;
+            background-color: #2e7d32;
             color: white;
             padding: 12px;
             border: none;
@@ -188,34 +209,44 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         .btn-submit:hover {
-            background-color: #003060;
+            background-color: #1b5e20;
         }
 
         .btn-voltar-link {
-            color: #004080;
+            color: #a5d6a7;
             text-decoration: none;
             font-size: 0.9rem;
             display: inline-block;
-            margin-top: 10px;
+            margin-top: 5px;
+            font-weight: 600;
         }
 
         .btn-voltar-link:hover {
             text-decoration: underline;
+            color: #ffffff;
         }
 
         footer {
-            text-align: center;
+            text-align: center !important;
             padding: 15px;
-            background-color: #e9ecef;
+            background-color: #ffffff;
             color: #666;
             font-size: 0.85rem;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid #eaeaea;
         }
     </style>
 </head>
 <body>
 
     <header class="admin-header">
-        <a href="painel_gestor.php" class="logo-header">Supermercado Dia a Dia</a>
+        <a href="painel_gestor.php" class="logo-header">
+            <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
+            Dia a Dia!
+        </a>
         <a href="logout.php" class="btn-logout">Logout</a>
     </header>
 
