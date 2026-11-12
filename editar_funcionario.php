@@ -1,5 +1,5 @@
 <?php
-// A sessão PRECISA iniciar aqui em cima
+// A sessão precisa começar ANTES de qualquer saída (eco, aviso, espaço em branco).
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -88,6 +88,7 @@ if ($resultado && mysqli_num_rows($resultado) > 0) {
     exit;
 }
 mysqli_stmt_close($stmt_b);
+$page_name = "Editar Funcionário";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -104,7 +105,7 @@ mysqli_stmt_close($stmt_b);
         }
 
         body {
-            background-color: #f4f6f9;
+            background-color: #ffffff;
             color: #333;
             display: flex;
             flex-direction: column;
@@ -112,17 +113,39 @@ mysqli_stmt_close($stmt_b);
         }
 
         .admin-header {
-            background-color: #004080;
-            color: white;
+            background-color: #ffffff;
+            color: #1e4620;
             padding: 15px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: 100%;
+        }
+
+        .logo-header {
+            color: #1e4620;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .logo-header:hover {
+            color: #2e7d32;
         }
 
         .btn-voltar {
-            color: white;
+            color: #1e4620;
             text-decoration: none;
             font-size: 0.95rem;
             font-weight: 600;
@@ -133,17 +156,18 @@ mysqli_stmt_close($stmt_b);
         }
 
         .btn-logout {
-            background-color: #dc3545;
+            background-color: #d9534f;
             color: white;
             padding: 8px 15px;
             border-radius: 4px;
             text-decoration: none;
             font-size: 0.9rem;
             transition: background 0.2s;
+            font-weight: bold;
         }
 
         .btn-logout:hover {
-            background-color: #b52a37;
+            background-color: #c9302c;
         }
 
         main {
@@ -152,27 +176,30 @@ mysqli_stmt_close($stmt_b);
             justify-content: center;
             align-items: center;
             padding: 40px 20px;
+            background-color: #ffffff;
         }
 
         .dashboard-container {
-            background: white;
-            padding: 30px;
+            background: #1e4620; /* Container em verde escuro */
+            padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             width: 100%;
             max-width: 500px;
         }
 
         .title {
-            font-size: 1.5rem;
-            color: #004080;
+            font-size: 1.6rem;
+            color: #ffffff;
             margin-bottom: 5px;
+            text-align: center;
         }
 
         .subtitle {
             font-size: 0.95rem;
-            color: #666;
+            color: #a5d6a7;
             margin-bottom: 25px;
+            text-align: center;
         }
 
         .alerta {
@@ -204,7 +231,7 @@ mysqli_stmt_close($stmt_b);
             margin-bottom: 8px;
             font-weight: 600;
             font-size: 0.9rem;
-            color: #444;
+            color: #ffffff;
         }
 
         .form-group input,
@@ -216,17 +243,17 @@ mysqli_stmt_close($stmt_b);
             font-size: 1rem;
             transition: border-color 0.2s;
             background-color: white;
+            outline: none;
         }
 
         .form-group input:focus,
         .form-group select:focus {
-            outline: none;
-            border-color: #004080;
+            border-color: #2e7d32;
         }
 
         .btn-submit {
             width: 100%;
-            background-color: #004080;
+            background-color: #2e7d32;
             color: white;
             padding: 12px;
             border: none;
@@ -239,23 +266,34 @@ mysqli_stmt_close($stmt_b);
         }
 
         .btn-submit:hover {
-            background-color: #003060;
+            background-color: #1b5e20;
         }
 
         footer {
-            text-align: center;
+            text-align: center !important;
             padding: 15px;
-            background-color: #e9ecef;
+            background-color: #ffffff;
             color: #666;
             font-size: 0.85rem;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid #eaeaea;
         }
     </style>
 </head>
 <body>
 
     <header class="admin-header">
-        <a href="listar_funcionario.php" class="btn-voltar">&larr; Voltar à Lista</a>
-        <a href="logout.php" class="btn-logout">Logout</a>
+        <a href="listar_funcionario.php" class="logo-header">
+            <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
+            Dia a Dia!
+        </a>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <a href="listar_funcionario.php" class="btn-voltar">&larr; Voltar à Lista</a>
+            <a href="logout.php" class="btn-logout">Logout</a>
+        </div>
     </header>
 
     <main>
@@ -279,7 +317,7 @@ mysqli_stmt_close($stmt_b);
                 </div>
 
                 <div class="form-group">
-                    <label for="senha">Nova Senha <span style="font-weight: normal; color: #666;">(Deixe em branco para manter a atual)</span>:</label>
+                    <label for="senha">Nova Senha <span style="font-weight: normal; color: #a5d6a7;">(Deixe em branco para manter a atual)</span>:</label>
                     <input type="password" id="senha" name="senha" placeholder="Preencha apenas se desejar alterar...">
                 </div>
 
