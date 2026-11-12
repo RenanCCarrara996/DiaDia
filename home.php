@@ -32,6 +32,7 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Visitante';
 
 // Conta quantos itens diferentes estão no carrinho para exibir um badge opcional
 $qtd_carrinho = isset($_SESSION['carrinho']) ? count($_SESSION['carrinho']) : 0;
+$page_name = "Início - Supermercado";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -50,29 +51,43 @@ $qtd_carrinho = isset($_SESSION['carrinho']) ? count($_SESSION['carrinho']) : 0;
         }
 
         body {
-            background-color: #f4f6f9;
+            background-color: #ffffff;
             color: #333;
-            padding: 20px;
-            max-width: 800px;
-            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
         }
 
-        .header {
-            background-color: #004080;
-            color: white;
-            padding: 15px 20px;
-            border-radius: 8px;
+        .admin-header {
+            background-color: #ffffff;
+            color: #1e4620;
+            padding: 15px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: 100%;
         }
 
-        .header small {
-            display: block;
-            font-size: 0.85rem;
-            color: #e2e8f0;
+        .logo-header {
+            color: #1e4620;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .logo-header:hover {
+            color: #2e7d32;
         }
 
         .header-actions {
@@ -82,18 +97,18 @@ $qtd_carrinho = isset($_SESSION['carrinho']) ? count($_SESSION['carrinho']) : 0;
         }
 
         .btn-carrinho-topo {
-            background-color: #28a745;
+            background-color: #2e7d32;
             color: white;
-            padding: 8px 12px;
+            padding: 8px 15px;
             border-radius: 4px;
             text-decoration: none;
             font-size: 0.9rem;
-            font-weight: 500;
+            font-weight: bold;
             transition: background 0.2s;
         }
 
         .btn-carrinho-topo:hover {
-            background-color: #218838;
+            background-color: #1b5e20;
         }
 
         /* Botão de Logout customizado mantendo a estrutura original */
@@ -110,7 +125,7 @@ $qtd_carrinho = isset($_SESSION['carrinho']) ? count($_SESSION['carrinho']) : 0;
             overflow: hidden;
             transition-duration: .3s;
             box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
-            background-color: #dc3545;
+            background-color: #d9534f;
         }
 
         .Btn .sign {
@@ -136,7 +151,7 @@ $qtd_carrinho = isset($_SESSION['carrinho']) ? count($_SESSION['carrinho']) : 0;
             opacity: 0;
             color: white;
             font-size: 0.8rem;
-            font-weight: 650;
+            font-weight: bold;
             transition-duration: .3s;
             overflow: hidden;
             white-space: nowrap;
@@ -165,6 +180,23 @@ $qtd_carrinho = isset($_SESSION['carrinho']) ? count($_SESSION['carrinho']) : 0;
             transform: translate(2px, 2px);
         }
 
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            background-color: #ffffff;
+        }
+
+        .container-principal {
+            width: 100%;
+            max-width: 800px;
+            background: #1e4620; /* Bloco container em verde escuro */
+            padding: 35px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
         .search-bar {
             width: 100%;
             padding: 12px 15px;
@@ -178,16 +210,16 @@ $qtd_carrinho = isset($_SESSION['carrinho']) ? count($_SESSION['carrinho']) : 0;
         }
 
         .search-bar:focus {
-            border-color: #004080;
+            border-color: #2e7d32;
         }
 
         .banner {
-            background-color: #e7f1ff;
-            border-left: 4px solid #004080;
+            background-color: #f1f8f1;
+            border-left: 4px solid #2e7d32;
             padding: 15px;
             border-radius: 0 6px 6px 0;
             margin-bottom: 20px;
-            color: #004080;
+            color: #1e4620;
         }
 
         .categories {
@@ -212,14 +244,14 @@ $qtd_carrinho = isset($_SESSION['carrinho']) ? count($_SESSION['carrinho']) : 0;
         }
 
         .cat-btn.active, .cat-btn:hover {
-            background-color: #004080;
+            background-color: #2e7d32;
             color: white;
-            border-color: #004080;
+            border-color: #2e7d32;
         }
 
         h3 {
-            font-size: 1.2rem;
-            color: #004080;
+            font-size: 1.3rem;
+            color: #ffffff;
             margin-bottom: 15px;
         }
 
@@ -243,12 +275,12 @@ $qtd_carrinho = isset($_SESSION['carrinho']) ? count($_SESSION['carrinho']) : 0;
         .price {
             font-size: 1.05rem;
             font-weight: bold;
-            color: #28a745;
+            color: #2e7d32;
             margin: 10px 0;
         }
 
         .add-btn {
-            background-color: #004080;
+            background-color: #2e7d32;
             color: white;
             text-align: center;
             padding: 8px;
@@ -257,21 +289,39 @@ $qtd_carrinho = isset($_SESSION['carrinho']) ? count($_SESSION['carrinho']) : 0;
             font-weight: bold;
             font-size: 1.1rem;
             transition: background 0.2s;
+            display: block;
         }
 
         .add-btn:hover {
-            background-color: #003060;
+            background-color: #1b5e20;
+        }
+
+        footer {
+            text-align: center !important;
+            padding: 15px;
+            background-color: #ffffff;
+            color: #666;
+            font-size: 0.85rem;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid #eaeaea;
         }
     </style>
 </head>
 
 <body>
 
-    <!-- Cabeçalho (Puxa o nome do utilizador logado) -->
-    <div class="header">
-        <div>
-            <small>Olá, <?= htmlspecialchars($nome_usuario) ?></small>
-            <div style="font-weight: bold; font-size: 14px;">📍 Rua das Flores, 120</div>
+    <!-- Cabeçalho padronizado -->
+    <header class="admin-header">
+        <a href="index.php" class="logo-header">
+            <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
+            Dia a Dia!
+        </a>
+        <div style="display: flex; flex-direction: column; align-items: flex-end;">
+            <small style="font-size: 0.85rem; color: #555;">Olá, <strong><?= htmlspecialchars($nome_usuario) ?></strong></small>
+            <span style="font-size: 0.85rem; color: #666;">📍 Rua das Flores, 120</span>
         </div>
         <div class="header-actions">
             <a href="carrinho.php" class="btn-carrinho-topo">🛒 Carrinho (<?= $qtd_carrinho ?>)</a>
@@ -286,49 +336,57 @@ $qtd_carrinho = isset($_SESSION['carrinho']) ? count($_SESSION['carrinho']) : 0;
                 </button>
             </a>
         </div>
-    </div>
+    </header>
 
-    <!-- Barra de Pesquisa -->
-    <form method="GET" action="">
-        <input type="text" name="busca" class="search-bar" placeholder="Buscar arroz, leite, frutas..."
-            value="<?php echo htmlspecialchars($termo_busca); ?>">
-    </form>
+    <main>
+        <div class="container-principal">
+            <!-- Barra de Pesquisa -->
+            <form method="GET" action="">
+                <input type="text" name="busca" class="search-bar" placeholder="Buscar arroz, leite, frutas..."
+                    value="<?php echo htmlspecialchars($termo_busca); ?>">
+            </form>
 
-    <!-- Banner "Retire sem fila" -->
-    <div class="banner">
-        <strong>Retire sem fila</strong>
-        <p style="margin: 5px 0 0 0; font-size: 13px;">Peça pelo app e retire no balcão da loja</p>
-    </div>
+            <!-- Banner "Retire sem fila" -->
+            <div class="banner">
+                <strong>Retire sem fila</strong>
+                <p style="margin: 5px 0 0 0; font-size: 13px;">Peça pelo app e retire no balcão da loja</p>
+            </div>
 
-    <!-- Filtros por Categoria -->
-    <div class="categories">
-        <button class="cat-btn active" type="button">Todos</button>
-        <button class="cat-btn" type="button">Hortifrúti</button>
-        <button class="cat-btn" type="button">Padaria</button>
-        <button class="cat-btn" type="button">Bebidas</button>
-    </div>
+            <!-- Filtros por Categoria -->
+            <div class="categories">
+                <button class="cat-btn active" type="button">Todos</button>
+                <button class="cat-btn" type="button">Hortifrúti</button>
+                <button class="cat-btn" type="button">Padaria</button>
+                <button class="cat-btn" type="button">Bebidas</button>
+            </div>
 
-    <!-- Seção: Mais comprados / Produtos -->
-    <h3>Mais comprados</h3>
-    <div class="products-grid">
-        <?php if ($resultado && $resultado->num_rows > 0): ?>
-            <?php while ($produto = $resultado->fetch_assoc()): ?>
-                <div class="product-card">
-                    <div>
-                        <div style="font-size: 12px; color: #888; margin-bottom: 4px;">[foto]</div>
-                        <div style="font-size: 14px; font-weight: bold;"><?php echo htmlspecialchars($produto['nome_produto']); ?></div>
-                    </div>
-                    <div>
-                        <div class="price">R$ <?php echo number_format($produto['preco'], 2, ',', '.'); ?></div>
-                        <!-- Botão + que adiciona o produto ao carrinho -->
-                        <a href="carrinho_acao.php?id=<?php echo $produto['id_produto']; ?>" class="add-btn">+</a>
-                    </div>
-                </div>
-            <?php endwhile; ?>
-        <?php else: ?>
-            <p style="color: #666; grid-column: 1 / -1; text-align: center; padding: 20px;">Nenhum produto encontrado.</p>
-        <?php endif; ?>
-    </div>
+            <!-- Seção: Mais comprados / Produtos -->
+            <h3>Mais comprados</h3>
+            <div class="products-grid">
+                <?php if ($resultado && $resultado->num_rows > 0): ?>
+                    <?php while ($produto = $resultado->fetch_assoc()): ?>
+                        <div class="product-card">
+                            <div>
+                                <div style="font-size: 12px; color: #888; margin-bottom: 4px;">[foto]</div>
+                                <div style="font-size: 14px; font-weight: bold; color: #333;"><?php echo htmlspecialchars($produto['nome_produto']); ?></div>
+                            </div>
+                            <div>
+                                <div class="price">R$ <?php echo number_format($produto['preco'], 2, ',', '.'); ?></div>
+                                <!-- Botão + que adiciona o produto ao carrinho -->
+                                <a href="carrinho_acao.php?id=<?php echo $produto['id_produto']; ?>" class="add-btn">+</a>
+                            </div>
+                        </div>
+                    <?php endwhile; ?>
+                <?php else: ?>
+                    <p style="color: #666; grid-column: 1 / -1; text-align: center; padding: 20px; background: white; border-radius: 6px;">Nenhum produto encontrado.</p>
+                <?php endif; ?>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Todos os direitos reservados. DiaDia-DevTeam &copy; 2026
+    </footer>
 
 </body>
 
