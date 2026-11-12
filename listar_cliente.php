@@ -36,6 +36,7 @@ if (isset($_GET['acao']) && $_GET['acao'] === 'excluir' && isset($_GET['id'])) {
 // Busca apenas os usuários com perfil de cliente
 $sql = "SELECT id_usuario, nome, email FROM usuario WHERE perfil = 'cliente' ORDER BY nome ASC";
 $resultado = mysqli_query($con, $sql);
+$page_name = "Listar Clientes";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -52,7 +53,7 @@ $resultado = mysqli_query($con, $sql);
         }
 
         body {
-            background-color: #f4f6f9;
+            background-color: #ffffff;
             color: #333;
             display: flex;
             flex-direction: column;
@@ -60,61 +61,79 @@ $resultado = mysqli_query($con, $sql);
         }
 
         .admin-header {
-            background-color: #004080;
-            color: white;
+            background-color: #ffffff;
+            color: #1e4620;
             padding: 15px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: 100%;
         }
 
         .logo-header {
-            color: white;
+            color: #1e4620;
             text-decoration: none;
             font-size: 1.2rem;
             font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .logo-header:hover {
+            color: #2e7d32;
         }
 
         .btn-logout {
-            background-color: #dc3545;
+            background-color: #d9534f;
             color: white;
             padding: 8px 15px;
             border-radius: 4px;
             text-decoration: none;
             font-size: 0.9rem;
             transition: background 0.2s;
+            font-weight: bold;
         }
 
         .btn-logout:hover {
-            background-color: #b52a37;
+            background-color: #c9302c;
         }
 
         main {
             flex: 1;
             display: flex;
             justify-content: center;
+            align-items: center;
             padding: 40px 20px;
+            background-color: #ffffff;
         }
 
         .dashboard-container {
-            background: white;
-            padding: 30px;
+            background: #1e4620; /* Container em verde escuro */
+            padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             width: 100%;
             max-width: 900px;
         }
 
         .title {
-            font-size: 1.5rem;
-            color: #004080;
+            font-size: 1.6rem;
+            color: #ffffff;
             margin-bottom: 5px;
         }
 
         .subtitle {
             font-size: 0.95rem;
-            color: #666;
+            color: #a5d6a7;
             margin-bottom: 25px;
         }
 
@@ -142,18 +161,21 @@ $resultado = mysqli_query($con, $sql);
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 25px;
+            background-color: #ffffff;
+            border-radius: 6px;
+            overflow: hidden;
         }
 
         th, td {
-            padding: 12px;
+            padding: 12px 15px;
             text-align: left;
             border-bottom: 1px solid #ddd;
             font-size: 0.95rem;
         }
 
         th {
-            background-color: #f8f9fa;
-            color: #444;
+            background-color: #f1f8f1;
+            color: #1e4620;
             font-weight: 600;
         }
 
@@ -164,7 +186,7 @@ $resultado = mysqli_query($con, $sql);
         }
 
         .link-excluir {
-            color: #dc3545;
+            color: #d9534f;
         }
 
         .link-excluir:hover {
@@ -178,7 +200,7 @@ $resultado = mysqli_query($con, $sql);
         }
 
         .btn-voltar-link {
-            color: #004080;
+            color: #a5d6a7;
             text-decoration: none;
             font-size: 0.9rem;
             display: inline-block;
@@ -187,21 +209,30 @@ $resultado = mysqli_query($con, $sql);
 
         .btn-voltar-link:hover {
             text-decoration: underline;
+            color: #ffffff;
         }
 
         footer {
-            text-align: center;
+            text-align: center !important;
             padding: 15px;
-            background-color: #e9ecef;
+            background-color: #ffffff;
             color: #666;
             font-size: 0.85rem;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid #eaeaea;
         }
     </style>
 </head>
 <body>
 
     <header class="admin-header">
-        <a href="painel_gestor.php" class="logo-header">Supermercado Dia a Dia</a>
+        <a href="painel_gestor.php" class="logo-header">
+            <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
+            Dia a Dia!
+        </a>
         <a href="logout.php" class="btn-logout">Logout</a>
     </header>
 
