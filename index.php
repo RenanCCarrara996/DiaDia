@@ -90,7 +90,7 @@ include 'header.php';
         }
 
         body {
-            background-color: #f4f6f9;
+            background-color: #ffffff; /* Fundo branco alterado */
             color: #333;
             display: flex;
             flex-direction: column;
@@ -103,14 +103,14 @@ include 'header.php';
             justify-content: center;
             align-items: center;
             padding: 40px 20px;
-            background-color: #004080;
+            background-color: #ffffff; /* Fundo branco alterado */
         }
 
         .login-container {
-            background: #003366;
+            background: #1e4620; /* Verde escuro alterado */
             padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             width: 100%;
             max-width: 420px;
         }
@@ -155,12 +155,12 @@ include 'header.php';
         }
 
         .input-group input:focus {
-            border-color: #0056b3;
+            border-color: #2e7d32;
         }
 
         .login-button {
             width: 100%;
-            background-color: #28a745;
+            background-color: #2e7d32;
             color: white;
             padding: 12px;
             border: none;
@@ -173,7 +173,7 @@ include 'header.php';
         }
 
         .login-button:hover {
-            background-color: #218838;
+            background-color: #1b5e20;
         }
 
         .login-form p {
@@ -183,7 +183,7 @@ include 'header.php';
         }
 
         .login-form p a {
-            color: #ffc107;
+            color: #a5d6a7;
             text-decoration: none;
             font-weight: bold;
         }
@@ -218,7 +218,7 @@ include 'header.php';
         }
 
         .painel-links a:hover {
-            color: #ffc107;
+            color: #a5d6a7;
         }
     </style>
 </head>
@@ -244,7 +244,7 @@ include 'header.php';
 
             <p style="margin-top: 15px;">Ainda não tem uma conta? <a href="cadastro_user.php">Cadastre-se</a></p>
 
-            <!-- Links separados para Funcionários e Gestor com texto em BRANCO -->
+            <!-- Links de acesso restrito -->
             <div class="painel-links">
                 <p>Acesso Restrito:</p>
                 <div>
