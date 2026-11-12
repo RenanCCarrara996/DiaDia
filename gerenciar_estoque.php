@@ -9,6 +9,7 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'operador' && $_SESS
 require_once 'php/conexao.php';
 
 $mensagem = '';
+$tipo_alerta = '';
 
 // Processa a atualização do estoque via POST
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['atualizar_estoque'])) {
@@ -22,18 +23,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['atualizar_estoque'])) 
             mysqli_stmt_bind_param($stmt_upd, "ii", $nova_qtd, $id_produto);
             mysqli_stmt_execute($stmt_upd);
             $mensagem = "Estoque atualizado com sucesso!";
+            $tipo_alerta = "sucesso";
             mysqli_stmt_close($stmt_upd);
         }
     } else {
         $mensagem = "A quantidade não pode ser negativa.";
+        $tipo_alerta = "erro";
     }
 }
 
-// Filtro de busca via GET
+// Filtro de busca via GET (Corrigido de 'nome' para 'nome_produto')
 $busca = trim($_GET['busca'] ?? '');
-$sql_busca = "SELECT id_produto, codigo_barras, nome, qtd_estoque, preco FROM produto";
+$sql_busca = "SELECT id_produto, codigo_barras, nome_produto, qtd_estoque, preco FROM produto";
 if ($busca !== '') {
-    $sql_busca .= " WHERE nome LIKE ? OR codigo_barras = ?";
+    $sql_busca .= " WHERE nome_produto LIKE ? OR codigo_barras = ?";
 }
 
 $produtos = [];
@@ -50,12 +53,14 @@ if ($stmt) {
     }
     mysqli_stmt_close($stmt);
 }
+$page_name = "Controle de Estoque";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Controle de Estoque - Operador</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Estoque - Supermercado Dia a Dia</title>
     <style>
         * {
             margin: 0;
@@ -65,7 +70,7 @@ if ($stmt) {
         }
 
         body {
-            background-color: #f4f6f9;
+            background-color: #ffffff;
             color: #333;
             display: flex;
             flex-direction: column;
@@ -73,56 +78,88 @@ if ($stmt) {
         }
 
         .admin-header {
-            background-color: #004080;
-            color: white;
+            background-color: #ffffff;
+            color: #1e4620;
             padding: 15px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: 100%;
         }
 
-        .admin-header a {
-            color: white;
+        .logo-header {
+            color: #1e4620;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .logo-header:hover {
+            color: #2e7d32;
+        }
+
+        .btn-voltar {
+            color: #1e4620;
             text-decoration: none;
             font-size: 0.95rem;
             font-weight: 600;
         }
 
-        .admin-header a:hover {
+        .btn-voltar:hover {
             text-decoration: underline;
-        }
-
-        .admin-header span {
-            font-size: 1rem;
-            font-weight: bold;
         }
 
         .container {
             width: 100%;
             max-width: 1000px;
-            margin: 30px auto;
-            background: white;
-            padding: 30px;
+            margin: 40px auto;
+            background: #1e4620; /* Bloco container em verde escuro */
+            padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
         }
 
         .container h2 {
-            font-size: 1.5rem;
-            color: #004080;
-            margin-bottom: 20px;
+            font-size: 1.6rem;
+            color: #ffffff;
+            margin-bottom: 5px;
         }
 
-        .msg {
+        .subtitle {
+            font-size: 0.95rem;
+            color: #a5d6a7;
+            margin-bottom: 25px;
+        }
+
+        .alerta {
             padding: 12px;
             border-radius: 4px;
             margin-bottom: 20px;
             font-size: 0.9rem;
             text-align: center;
+        }
+
+        .alerta.sucesso {
             background-color: #d4edda;
             color: #155724;
             border: 1px solid #c3e6cb;
+        }
+
+        .alerta.erro {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
         }
 
         .barra-busca {
@@ -138,11 +175,12 @@ if ($stmt) {
             border-radius: 4px;
             font-size: 1rem;
             outline: none;
+            background-color: white;
             transition: border-color 0.2s;
         }
 
         .barra-busca input[type="text"]:focus {
-            border-color: #004080;
+            border-color: #2e7d32;
         }
 
         .btn {
@@ -160,34 +198,45 @@ if ($stmt) {
         }
 
         .btn-busca {
-            background-color: #004080;
+            background-color: #2e7d32;
             color: white;
         }
 
         .btn-busca:hover {
-            background-color: #003060;
+            background-color: #1b5e20;
+        }
+
+        .btn-limpar {
+            background-color: #666;
+            color: white;
+        }
+
+        .btn-limpar:hover {
+            background-color: #555;
         }
 
         .tabela-container {
             overflow-x: auto;
+            background-color: white;
+            border-radius: 6px;
+            overflow: hidden;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 10px;
         }
 
         th, td {
-            padding: 12px;
+            padding: 12px 15px;
             text-align: left;
             border-bottom: 1px solid #ddd;
             font-size: 0.95rem;
         }
 
         th {
-            background-color: #f8f9fa;
-            color: #444;
+            background-color: #f1f8f1;
+            color: #1e4620;
             font-weight: 600;
         }
 
@@ -201,70 +250,95 @@ if ($stmt) {
         }
 
         .input-qtd:focus {
-            border-color: #004080;
+            border-color: #2e7d32;
         }
 
         .btn-salvar {
-            background-color: #28a745;
+            background-color: #2e7d32;
             color: white;
             padding: 6px 12px;
             font-size: 0.9rem;
         }
 
         .btn-salvar:hover {
-            background-color: #218838;
+            background-color: #1b5e20;
+        }
+
+        footer {
+            text-align: center !important;
+            padding: 15px;
+            background-color: #ffffff;
+            color: #666;
+            font-size: 0.85rem;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid #eaeaea;
         }
     </style>
 </head>
 <body>
     <header class="admin-header">
-        <a href="painel_operador.php">Voltar ao Painel</a>
-        <span>Gestão de Estoque</span>
+        <a href="painel_operador.php" class="logo-header">
+            <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
+            Dia a Dia!
+        </a>
+        <a href="painel_operador.php" class="btn-voltar">&larr; Voltar ao Painel</a>
     </header>
-    <div class="container">
-        <h2>Atualizar Quantidades</h2>
-        
-        <?php if ($mensagem) echo "<div class='msg'>$mensagem</div>"; ?>
 
-        <form method="GET" class="barra-busca">
-            <input type="text" name="busca" placeholder="Buscar por nome ou código de barras..." value="<?= htmlspecialchars($busca) ?>">
-            <button type="submit" class="btn btn-busca">Buscar</button>
-            <a href="gerenciar_estoque.php" class="btn" style="background: #666; color: white;">Limpar</a>
-        </form>
+    <main style="flex: 1; display: flex; justify-content: center; align-items: center; padding: 40px 20px;">
+        <div class="container">
+            <h2>Controle de Estoque</h2>
+            <p class="subtitle">Atualize rapidamente as quantidades disponíveis no inventário.</p>
+            
+            <?php if (!empty($mensagem)): ?>
+                <div class="alerta <?= $tipo_alerta ?>"><?= htmlspecialchars($mensagem) ?></div>
+            <?php endif; ?>
 
-        <div class="tabela-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Código</th>
-                        <th>Produto</th>
-                        <th>Preço</th>
-                        <th>Estoque Atual</th>
-                        <th>Ação</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($produtos as $p): ?>
-                    <tr>
-                        <td><?= htmlspecialchars($p['codigo_barras']) ?></td>
-                        <td><?= htmlspecialchars($p['nome']) ?></td>
-                        <td>R$ <?= number_format($p['preco'], 2, ',', '.') ?></td>
-                        <td>
-                            <!-- Formulário individual por linha para salvar rápido -->
-                            <form method="POST" style="display:flex; gap:10px; align-items:center; margin:0;">
-                                <input type="hidden" name="id_produto" value="<?= $p['id_produto'] ?>">
-                                <input type="hidden" name="atualizar_estoque" value="1">
-                                <input type="number" name="qtd_estoque" class="input-qtd" value="<?= $p['qtd_estoque'] ?>" min="0" required>
-                                <button type="submit" class="btn btn-salvar">Salvar</button>
-                            </form>
-                        </td>
-                        <td></td>
-                    </tr>
-                    <?php endforeach; ?>
-                    <?php if (empty($produtos)) echo "<tr><td colspan='5' style='text-align: center; color: #666;'>Nenhum produto encontrado.</td></tr>"; ?>
-                </tbody>
-            </table>
+            <form method="GET" class="barra-busca">
+                <input type="text" name="busca" placeholder="Buscar por nome ou código de barras..." value="<?= htmlspecialchars($busca) ?>">
+                <button type="submit" class="btn btn-busca">Buscar</button>
+                <a href="gerenciar_estoque.php" class="btn btn-limpar">Limpar</a>
+            </form>
+
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Produto</th>
+                            <th>Preço</th>
+                            <th>Estoque Atual</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($produtos as $p): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($p['codigo_barras'] ?? 'N/D') ?></td>
+                            <td><?= htmlspecialchars($p['nome_produto']) ?></td>
+                            <td>R$ <?= number_format($p['preco'], 2, ',', '.') ?></td>
+                            <td>
+                                <form method="POST" style="display:flex; gap:10px; align-items:center; margin:0;">
+                                    <input type="hidden" name="id_produto" value="<?= $p['id_produto'] ?>">
+                                    <input type="hidden" name="atualizar_estoque" value="1">
+                                    <input type="number" name="qtd_estoque" class="input-qtd" value="<?= $p['qtd_estoque'] ?>" min="0" required>
+                                    <button type="submit" class="btn btn-salvar">Salvar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                        <?php if (empty($produtos)): ?>
+                            <tr><td colspan='4' style='text-align: center; color: #666; padding: 20px; background: #fff;'>Nenhum produto encontrado.</td></tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
+    </main>
+
+    <footer>
+        Todos os direitos reservados. DiaDia-DevTeam &copy; 2026
+    </footer>
 </body>
 </html>
