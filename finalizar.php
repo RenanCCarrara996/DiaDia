@@ -7,7 +7,7 @@ require_once 'php/conexao.php';
 
 // Trava de segurança: se o carrinho estiver vazio, redireciona de volta para a home
 if (empty($_SESSION['carrinho'])) {
-    header("Location: home.php");
+    header("Location: index.php");
     exit;
 }
 
@@ -88,6 +88,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 }
 
 $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
+$page_name = "Finalizar Pedido";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -115,31 +116,83 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
         }
 
         body {
-            background-color: #f4f6f9;
+            background-color: #ffffff;
             color: #333;
             display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            background-color: #ffffff;
+            color: #1e4620;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: 100%;
+        }
+
+        .logo-header {
+            color: #1e4620;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .logo-header:hover {
+            color: #2e7d32;
+        }
+
+        .btn-voltar-header {
+            color: #1e4620;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .btn-voltar-header:hover {
+            text-decoration: underline;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
             justify-content: center;
+            align-items: center;
             padding: 40px 20px;
+            background-color: #ffffff;
         }
 
         .container {
-            background: white;
-            padding: 30px;
+            background: #1e4620; /* Bloco container em verde escuro */
+            padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             width: 100%;
             max-width: 600px;
         }
 
         .title {
-            font-size: 1.5rem;
-            color: #004080;
+            font-size: 1.6rem;
+            color: #ffffff;
             margin-bottom: 5px;
         }
 
         .subtitle {
             font-size: 0.95rem;
-            color: #666;
+            color: #a5d6a7;
             margin-bottom: 25px;
         }
 
@@ -164,18 +217,18 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
         }
 
         .resumo-box {
-            background-color: #f8f9fa;
+            background-color: #ffffff;
             border: 1px solid #ddd;
             border-radius: 6px;
-            padding: 15px;
+            padding: 20px;
             margin-bottom: 25px;
         }
 
         .resumo-box h3 {
             font-size: 1.1rem;
-            color: #004080;
+            color: #1e4620;
             margin-bottom: 12px;
-            border-bottom: 1px solid #ddd;
+            border-bottom: 2px solid #2e7d32;
             padding-bottom: 8px;
         }
 
@@ -190,9 +243,9 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
         .total-linha {
             display: flex;
             justify-content: space-between;
-            font-size: 1.05rem;
+            font-size: 1.1rem;
             font-weight: bold;
-            color: #004080;
+            color: #1e4620;
             border-top: 1px solid #ddd;
             padding-top: 10px;
             margin-top: 10px;
@@ -207,7 +260,7 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
             margin-bottom: 8px;
             font-weight: 600;
             font-size: 0.9rem;
-            color: #444;
+            color: #ffffff;
         }
 
         .radio-group {
@@ -222,6 +275,7 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
             display: flex;
             align-items: center;
             gap: 6px;
+            color: #ffffff;
         }
 
         #bloco-endereco {
@@ -238,18 +292,18 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
             font-size: 1rem;
             transition: border-color 0.2s;
             background-color: white;
+            outline: none;
         }
 
         .form-group input:focus,
         .form-group select:focus,
         .form-group textarea:focus {
-            outline: none;
-            border-color: #004080;
+            border-color: #2e7d32;
         }
 
         .btn-submit {
             width: 100%;
-            background-color: #004080;
+            background-color: #2e7d32;
             color: white;
             padding: 12px;
             border: none;
@@ -262,94 +316,125 @@ $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
         }
 
         .btn-submit:hover {
-            background-color: #003060;
+            background-color: #1b5e20;
         }
 
         .btn-voltar {
-            color: #004080;
+            color: #a5d6a7;
             text-decoration: none;
             font-size: 0.9rem;
             display: inline-block;
-            margin-top: 10px;
+            margin-top: 5px;
             font-weight: 600;
         }
 
         .btn-voltar:hover {
             text-decoration: underline;
+            color: #ffffff;
+        }
+
+        footer {
+            text-align: center !important;
+            padding: 15px;
+            background-color: #ffffff;
+            color: #666;
+            font-size: 0.85rem;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid #eaeaea;
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <?php if ($pedido_concluido): ?>
-            <h1 class="title">Estado do Pedido</h1>
-            <div class="alerta sucesso"><?= htmlspecialchars($mensagem) ?></div>
-            <a href="home.php" class="btn-submit" style="text-align: center; text-decoration: none; display: block; box-sizing: border-box;">Voltar à Página Inicial</a>
-        <?php else: ?>
-            <h1 class="title">Finalizar Compra</h1>
-            <p class="subtitle">Confirme os detalhes do seu pedido.</p>
+    <header class="admin-header">
+        <a href="index.php" class="logo-header">
+            <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
+            Dia a Dia!
+        </a>
+        <a href="carrinho.php" class="btn-voltar-header">&larr; Voltar ao Carrinho</a>
+    </header>
 
-            <?php if (!empty($mensagem)): ?>
-                <div class="alerta <?= $tipo_alerta ?>"><?= htmlspecialchars($mensagem) ?></div>
+    <main>
+        <div class="container">
+            <?php if ($pedido_concluido): ?>
+                <h1 class="title">Estado do Pedido</h1>
+                <p class="subtitle">Acompanhe o andamento da sua compra.</p>
+                <div class="alerta sucesso"><?= htmlspecialchars($mensagem) ?></div>
+                <a href="index.php" class="btn-submit" style="text-align: center; text-decoration: none; display: block; box-sizing: border-box;">Voltar à Página Inicial</a>
+            <?php else: ?>
+                <h1 class="title">Finalizar Compra</h1>
+                <p class="subtitle">Confirme os detalhes do seu pedido.</p>
+
+                <?php if (!empty($mensagem)): ?>
+                    <div class="alerta <?= $tipo_alerta ?>"><?= htmlspecialchars($mensagem) ?></div>
+                <?php endif; ?>
+
+                <div class="resumo-box">
+                    <h3>Resumo do Carrinho</h3>
+                    <?php 
+                    $total_geral = 0;
+                    foreach ($_SESSION['carrinho'] as $item): 
+                        $subtotal = $item['preco'] * $item['qtd'];
+                        $total_geral += $subtotal;
+                    ?>
+                        <div class="item-linha">
+                            <span><?= $item['qtd'] ?>x <?= htmlspecialchars($item['nome']) ?></span>
+                            <span>R$ <?= number_format($subtotal, 2, ',', '.') ?></span>
+                        </div>
+                    <?php endforeach; ?>
+                    <div class="total-linha">
+                        <span>Total a Pagar:</span>
+                        <span>R$ <?= number_format($total_geral, 2, ',', '.') ?></span>
+                    </div>
+                </div>
+
+                <form method="POST" action="">
+                    <!-- Pergunta de Delivery -->
+                    <div class="form-group">
+                        <label>Prefere delivery?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" id="delivery_nao" name="prefere_delivery" value="nao" checked onclick="toggleEndereco()"> Não (Retirada na loja)</label>
+                            <label><input type="radio" id="delivery_sim" name="prefere_delivery" value="sim" onclick="toggleEndereco()"> Sim (Receber em casa)</label>
+                        </div>
+                    </div>
+
+                    <!-- Bloco de Endereço Dinâmico (Aparece se Sim) -->
+                    <div id="bloco-endereco" class="form-group">
+                        <label for="endereco_entrega">Endereço Completo de Entrega:</label>
+                        <input type="text" id="endereco_entrega" name="endereco_entrega" placeholder="Ex: Rua das Flores, 120, Apto 41 - Centro">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="forma_pagamento">Forma de Pagamento:</label>
+                        <select id="forma_pagamento" name="forma_pagamento">
+                            <option value="Dinheiro">Dinheiro</option>
+                            <option value="Cartão de Débito">Cartão de Débito</option>
+                            <option value="Cartão de Crédito">Cartão de Crédito</option>
+                            <option value="PIX">PIX</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="observacoes">Observações (opcional):</label>
+                        <textarea id="observacoes" name="observacoes" rows="3" placeholder="Ex: Sacolas separadas, campainha estragada..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-submit">Confirmar e Finalizar Pedido</button>
+                </form>
+
+                <div>
+                    <a href="carrinho.php" class="btn-voltar">&larr; Voltar ao Carrinho</a>
+                </div>
             <?php endif; ?>
+        </div>
+    </main>
 
-            <div class="resumo-box">
-                <h3>Resumo do Carrinho</h3>
-                <?php 
-                $total_geral = 0;
-                foreach ($_SESSION['carrinho'] as $item): 
-                    $subtotal = $item['preco'] * $item['qtd'];
-                    $total_geral += $subtotal;
-                ?>
-                    <div class="item-linha">
-                        <span><?= $item['qtd'] ?>x <?= htmlspecialchars($item['nome']) ?></span>
-                        <span>R$ <?= number_format($subtotal, 2, ',', '.') ?></span>
-                    </div>
-                <?php endforeach; ?>
-                <div class="total-linha">
-                    <span>Total a Pagar:</span>
-                    <span>R$ <?= number_format($total_geral, 2, ',', '.') ?></span>
-                </div>
-            </div>
-
-            <form method="POST" action="">
-                <!-- Pergunta de Delivery -->
-                <div class="form-group">
-                    <label>Prefere delivery?</label>
-                    <div class="radio-group">
-                        <label><input type="radio" id="delivery_nao" name="prefere_delivery" value="nao" checked onclick="toggleEndereco()"> Não (Retirada na loja)</label>
-                        <label><input type="radio" id="delivery_sim" name="prefere_delivery" value="sim" onclick="toggleEndereco()"> Sim (Receber em casa)</label>
-                    </div>
-                </div>
-
-                <!-- Bloco de Endereço Dinâmico (Aparece se Sim) -->
-                <div id="bloco-endereco" class="form-group">
-                    <label for="endereco_entrega">Endereço Completo de Entrega:</label>
-                    <input type="text" id="endereco_entrega" name="endereco_entrega" placeholder="Ex: Rua das Flores, 120, Apto 41 - Centro">
-                </div>
-
-                <div class="form-group">
-                    <label for="forma_pagamento">Forma de Pagamento:</label>
-                    <select id="forma_pagamento" name="forma_pagamento">
-                        <option value="Dinheiro">Dinheiro</option>
-                        <option value="Cartão de Débito">Cartão de Débito</option>
-                        <option value="Cartão de Crédito">Cartão de Crédito</option>
-                        <option value="PIX">PIX</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="observacoes">Observações (opcional):</label>
-                    <textarea id="observacoes" name="observacoes" rows="3" placeholder="Ex: Sacolas separadas, campainha estragada..."></textarea>
-                </div>
-
-                <button type="submit" class="btn-submit">Confirmar e Finalizar Pedido</button>
-            </form>
-
-            <a href="carrinho.php" class="btn-voltar">&larr; Voltar ao Carrinho</a>
-        <?php endif; ?>
-    </div>
+    <footer>
+        Todos os direitos reservados. DiaDia-DevTeam &copy; 2026
+    </footer>
 
 </body>
 </html>
