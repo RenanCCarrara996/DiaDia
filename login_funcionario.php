@@ -102,6 +102,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             text-decoration: none;
             font-size: 1.2rem;
             font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
         }
 
         .logo-header:hover {
@@ -228,7 +238,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <body>
 
     <header class="admin-header">
-        <a href="index.php" class="logo-header">Supermercado Dia a Dia</a>
+        <a href="index.php" class="logo-header">
+            <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
+            Dia a Dia!
+        </a>
     </header>
 
     <main>
