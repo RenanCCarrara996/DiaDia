@@ -3,11 +3,12 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Trava de segurança: Se não for operador (ou gestor/admin que também queira acessar), expulsa para o login
+// Trava de segurança: Se não for operador (ou gestor/admin), expulsa para o login
 if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'operador' && $_SESSION['perfil'] !== 'gestor' && $_SESSION['perfil'] !== 'admin')) {
     header("Location: login_funcionario.php");
     exit;
 }
+$page_name = "Painel do Operador";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -24,7 +25,7 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'operador' && $_SESS
         }
 
         body {
-            background-color: #f4f6f9;
+            background-color: #ffffff;
             color: #333;
             display: flex;
             flex-direction: column;
@@ -32,123 +33,157 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'operador' && $_SESS
         }
 
         .admin-header {
-            background-color: #004080;
-            color: white;
+            background-color: #ffffff;
+            color: #1e4620;
             padding: 15px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: 100%;
         }
 
         .logo-header {
-            color: white;
+            color: #1e4620;
             text-decoration: none;
             font-size: 1.2rem;
             font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
         }
 
         .logo-header:hover {
-            text-decoration: underline;
+            color: #2e7d32;
         }
 
         .btn-logout {
-            background-color: #dc3545;
+            background-color: #d9534f;
             color: white;
             padding: 8px 15px;
             border-radius: 4px;
             text-decoration: none;
             font-size: 0.9rem;
             transition: background 0.2s;
+            font-weight: bold;
         }
 
         .btn-logout:hover {
-            background-color: #b52a37;
+            background-color: #c9302c;
         }
 
         main {
             flex: 1;
             display: flex;
             justify-content: center;
+            align-items: center;
             padding: 40px 20px;
+            background-color: #ffffff;
         }
 
         .dashboard-container {
-            background: white;
-            padding: 30px;
+            background: #1e4620; /* Bloco container em verde escuro */
+            padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             width: 100%;
             max-width: 900px;
         }
 
         .title {
-            font-size: 1.5rem;
-            color: #004080;
+            font-size: 1.8rem;
+            color: #ffffff;
             margin-bottom: 5px;
+            text-align: center;
         }
 
         .subtitle {
             font-size: 0.95rem;
-            color: #666;
+            color: #a5d6a7;
             margin-bottom: 30px;
             line-height: 1.5;
+            text-align: center;
         }
 
         .card-secao {
-            background-color: #f8f9fa;
-            border: 1px solid #e9ecef;
-            border-radius: 6px;
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
             padding: 20px;
             margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
         }
 
         .card-secao h3 {
-            font-size: 1.1rem;
-            color: #004080;
-            margin-bottom: 10px;
+            font-size: 1.2rem;
+            color: #1e4620;
+            margin-top: 0;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #2e7d32;
+            padding-bottom: 8px;
+        }
+
+        .card-secao p {
+            color: #555;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
         }
 
         .btn-acao {
             display: inline-block;
-            padding: 10px 20px;
-            border-radius: 4px;
+            padding: 10px 18px;
+            border-radius: 6px;
             text-decoration: none;
             font-weight: bold;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             transition: background 0.2s;
             color: white;
         }
 
         .btn-primary {
-            background-color: #004080;
+            background-color: #1e4620;
         }
 
         .btn-primary:hover {
-            background-color: #003060;
+            background-color: #153216;
         }
 
         .btn-success {
-            background-color: #28a745;
+            background-color: #2e7d32;
         }
 
         .btn-success:hover {
-            background-color: #218838;
+            background-color: #1b5e20;
         }
 
         footer {
-            text-align: center;
+            text-align: center !important;
             padding: 15px;
-            background-color: #e9ecef;
+            background-color: #ffffff;
             color: #666;
             font-size: 0.85rem;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid #eaeaea;
         }
     </style>
 </head>
 <body>
 
     <header class="admin-header">
-        <a href="painel_operador.php" class="logo-header">Supermercado Dia a Dia</a>
+        <a href="painel_operador.php" class="logo-header">
+            <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
+            Dia a Dia!
+        </a>
         <!-- Redireciona para o arquivo de logout que fizemos na pasta php -->
         <a href="php/logout.php" class="btn-logout">Sair / Logout</a>
     </header>
@@ -161,7 +196,7 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'operador' && $_SESS
             <!-- Seção de Separação de Pedidos (UC09) -->
             <div class="card-secao">
                 <h3>Separação de Pedidos</h3>
-                <p style="color: #555; margin-bottom: 20px; font-size: 0.95rem;">
+                <p>
                     Acesse a fila de pedidos pendentes para assumir a separação, marcar os itens recolhidos e liberar o pedido para entrega ou retirada.
                 </p>
 
@@ -175,7 +210,7 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'operador' && $_SESS
             <!-- Seção de Controle de Estoque (UC08) -->
             <div class="card-secao">
                 <h3>Controle de Estoque</h3>
-                <p style="color: #555; margin-bottom: 20px; font-size: 0.95rem;">
+                <p>
                     Localize produtos no catálogo para atualizar rapidamente as quantidades disponíveis, evitando vendas de itens em falta.
                 </p>
 

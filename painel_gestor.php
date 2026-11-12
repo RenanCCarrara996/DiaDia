@@ -8,7 +8,6 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
     header("Location: login_gestor.php");
     exit;
 }
-$page_name = "Painel do Gestor";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
