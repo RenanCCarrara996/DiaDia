@@ -1,5 +1,5 @@
 <?php
-// A sessão começa antes de qualquer saída
+// A sessão começa antes de چه saída
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -320,7 +320,7 @@ $page_name = "Início - Supermercado";
             Dia a Dia!
         </a>
         <div style="display: flex; flex-direction: column; align-items: flex-end;">
-            <small style="font-size: 0.85rem; color: #555;">Olá, <strong><?= htmlspecialchars($nome) ?></strong></small>
+            <small style="font-size: 0.85rem; color: #555;">Olá, <strong><?= htmlspecialchars($nome_usuario) ?></strong></small>
         </div>
         <div class="header-actions">
             <a href="carrinho.php" class="btn-carrinho-topo">🛒 Carrinho (<?= $qtd_carrinho ?>)</a>
