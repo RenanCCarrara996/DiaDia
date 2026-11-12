@@ -320,8 +320,7 @@ $page_name = "Início - Supermercado";
             Dia a Dia!
         </a>
         <div style="display: flex; flex-direction: column; align-items: flex-end;">
-            <small style="font-size: 0.85rem; color: #555;">Olá, <strong><?= htmlspecialchars($nome_usuario) ?></strong></small>
-            <span style="font-size: 0.85rem; color: #666;">📍 Rua das Flores, 120</span>
+            <small style="font-size: 0.85rem; color: #555;">Olá, <strong><?= htmlspecialchars($nome) ?></strong></small>
         </div>
         <div class="header-actions">
             <a href="carrinho.php" class="btn-carrinho-topo">🛒 Carrinho (<?= $qtd_carrinho ?>)</a>
