@@ -56,7 +56,165 @@ if ($stmt) {
 <head>
     <meta charset="UTF-8">
     <title>Controle de Estoque - Operador</title>
-   <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            background-color: #004080;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .admin-header a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .admin-header a:hover {
+            text-decoration: underline;
+        }
+
+        .admin-header span {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .container h2 {
+            font-size: 1.5rem;
+            color: #004080;
+            margin-bottom: 20px;
+        }
+
+        .msg {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            text-align: center;
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .barra-busca {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .barra-busca input[type="text"] {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .barra-busca input[type="text"]:focus {
+            border-color: #004080;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-busca {
+            background-color: #004080;
+            color: white;
+        }
+
+        .btn-busca:hover {
+            background-color: #003060;
+        }
+
+        .tabela-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #444;
+            font-weight: 600;
+        }
+
+        .input-qtd {
+            width: 80px;
+            padding: 6px 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .input-qtd:focus {
+            border-color: #004080;
+        }
+
+        .btn-salvar {
+            background-color: #28a745;
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.9rem;
+        }
+
+        .btn-salvar:hover {
+            background-color: #218838;
+        }
+    </style>
 </head>
 <body>
     <header class="admin-header">
@@ -71,7 +229,7 @@ if ($stmt) {
         <form method="GET" class="barra-busca">
             <input type="text" name="busca" placeholder="Buscar por nome ou código de barras..." value="<?= htmlspecialchars($busca) ?>">
             <button type="submit" class="btn btn-busca">Buscar</button>
-            <a href="gerenciar_estoque.php" class="btn" style="background: #666;">Limpar</a>
+            <a href="gerenciar_estoque.php" class="btn" style="background: #666; color: white;">Limpar</a>
         </form>
 
         <div class="tabela-container">
@@ -103,7 +261,7 @@ if ($stmt) {
                         <td></td>
                     </tr>
                     <?php endforeach; ?>
-                    <?php if (empty($produtos)) echo "<tr><td colspan='5'>Nenhum produto encontrado.</td></tr>"; ?>
+                    <?php if (empty($produtos)) echo "<tr><td colspan='5' style='text-align: center; color: #666;'>Nenhum produto encontrado.</td></tr>"; ?>
                 </tbody>
             </table>
         </div>

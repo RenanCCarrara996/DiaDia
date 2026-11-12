@@ -6,6 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once 'php/conexao.php';
 
 $erro = '';
+$email = '';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $email = trim($_POST['email'] ?? '');
@@ -27,12 +28,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 // Verifica a senha hash
                 if (password_verify($senha, $user['senha_hash'])) {
                     // Verifica se o usuário tem permissão de funcionário/gestor/admin
-                    // Ajuste os perfis conforme o seu sistema (ex: operador, entregador, gestor, admin)
                     $_SESSION['id_usuario'] = $user['id_usuario'];
                     $_SESSION['nome'] = $user['nome'];
                     $_SESSION['perfil'] = $user['perfil'];
 
-                    // Redireciona dependendo do perfil
                     // Redireciona dependendo do perfil
                     if ($user['perfil'] === 'gestor' || $user['perfil'] === 'admin') {
                         header("Location: painel_gestor.php");
@@ -71,7 +70,144 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login de Funcionários - Supermercado Dia a Dia</title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            background-color: #004080;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .logo-header {
+            color: white;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .login-container {
+            background: white;
+            padding: 35px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .title {
+            font-size: 1.5rem;
+            color: #004080;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .erro-msg {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            text-align: center;
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #444;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+            background-color: white;
+        }
+
+        .form-group input:focus {
+            border-color: #004080;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: #004080;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 20px;
+        }
+
+        .btn-submit:hover {
+            background-color: #003060;
+        }
+
+        .voltar-home {
+            display: inline-block;
+            color: #004080;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .voltar-home:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            background-color: #e9ecef;
+            color: #666;
+            font-size: 0.85rem;
+        }
+    </style>
 </head>
 
 <body>

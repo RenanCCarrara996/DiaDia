@@ -41,7 +41,7 @@ if ($pedido['status'] === 'recebido') {
     mysqli_stmt_execute($stmt_assumir);
     mysqli_stmt_close($stmt_assumir);
 
-    // Grava no Histórico de Status (tabela historico_status não leva id_usuario diretamente conforme a estrutura base)
+    // Grava no Histórico de Status
     $sql_hist = "INSERT INTO historico_status (id_pedido, status, data_hora) VALUES (?, 'em separação', NOW())";
     $stmt_hist = mysqli_prepare($con, $sql_hist);
     mysqli_stmt_bind_param($stmt_hist, "i", $id_pedido);
@@ -114,7 +114,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 
-// 4. BUSCA A LISTA DE ITENS PARA EXIBIR NA TELA (com nome_produto correto)
+// 4. BUSCA A LISTA DE ITENS PARA EXIBIR NA TELA
 $sql_itens = "SELECT ip.id_produto, ip.quantidade, ip.separado, pr.nome_produto, pr.codigo_barras 
               FROM item_pedido ip
               JOIN produto pr ON ip.id_produto = pr.id_produto
@@ -135,7 +135,171 @@ mysqli_stmt_close($stmt_itens);
 <head>
     <meta charset="UTF-8">
     <title>Checklist de Separação - Pedido #<?= $id_pedido ?></title>
-   <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            background-color: #004080;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .admin-header a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .admin-header a:hover {
+            text-decoration: underline;
+        }
+
+        .admin-header span {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .header-pedido {
+            margin-bottom: 25px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .header-pedido h2 {
+            font-size: 1.5rem;
+            color: #004080;
+            margin-bottom: 5px;
+        }
+
+        .header-pedido p {
+            font-size: 0.95rem;
+            color: #555;
+            margin-top: 3px;
+        }
+
+        .msg {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .msg-sucesso {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .msg-erro {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #444;
+            font-weight: 600;
+        }
+
+        .item-separado {
+            background-color: #e2f0d9;
+        }
+
+        .checkbox-item {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .botoes {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .btn-voltar {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-voltar:hover {
+            background-color: #5a6268;
+        }
+
+        .btn-salvar {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .btn-salvar:hover {
+            background-color: #e0a800;
+        }
+
+        .btn-finalizar {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-finalizar:hover {
+            background-color: #218838;
+        }
+    </style>
 </head>
 
 <body>

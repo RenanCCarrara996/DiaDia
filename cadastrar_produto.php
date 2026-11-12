@@ -13,6 +13,10 @@ require_once 'php/conexao.php';
 
 $mensagem = '';
 $tipo_alerta = '';
+$nome_produto = '';
+$preco = '';
+$id_categoria = 0;
+$qtd_estoque = 0;
 
 // Processamento do formulário de cadastro de produto
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -60,7 +64,161 @@ $resultado_cat = mysqli_query($con, $sql_cat);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastrar Produto - Supermercado Dia a Dia</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            background-color: #004080;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn-voltar {
+            color: white;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .btn-voltar:hover {
+            text-decoration: underline;
+        }
+
+        .btn-logout {
+            background-color: #dc3545;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .btn-logout:hover {
+            background-color: #b52a37;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .dashboard-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .title {
+            font-size: 1.5rem;
+            color: #004080;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .alerta {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .alerta.sucesso {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alerta.erro {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #444;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            background-color: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #004080;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: #004080;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 15px;
+        }
+
+        .btn-submit:hover {
+            background-color: #003060;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            background-color: #e9ecef;
+            color: #666;
+            font-size: 0.85rem;
+        }
+    </style>
 </head>
 <body>
 
@@ -81,7 +239,7 @@ $resultado_cat = mysqli_query($con, $sql_cat);
             <form method="POST" action="">
                 <div class="form-group">
                     <label for="nome_produto">Nome do Produto:</label>
-                    <input type="text" id="nome_produto" name="nome_produto" placeholder="Ex: Arroz Branco 5kg" value="<?= htmlspecialchars($nome_produto ?? '') ?>" required>
+                    <input type="text" id="nome_produto" name="nome_produto" placeholder="Ex: Arroz Branco 5kg" value="<?= htmlspecialchars($nome_produto) ?>" required>
                 </div>
 
                 <div class="form-group">
@@ -90,7 +248,7 @@ $resultado_cat = mysqli_query($con, $sql_cat);
                         <option value="">Selecione a categoria...</option>
                         <?php if ($resultado_cat && mysqli_num_rows($resultado_cat) > 0): ?>
                             <?php while ($cat = mysqli_fetch_assoc($resultado_cat)): ?>
-                                <option value="<?= $cat['id_categoria'] ?>" <?= (isset($id_categoria) && $id_categoria == $cat['id_categoria']) ? 'selected' : '' ?>>
+                                <option value="<?= $cat['id_categoria'] ?>" <?= ($id_categoria == $cat['id_categoria']) ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($cat['nome_categoria']) ?>
                                 </option>
                             <?php endwhile; ?>
@@ -103,12 +261,12 @@ $resultado_cat = mysqli_query($con, $sql_cat);
 
                 <div class="form-group">
                     <label for="preco">Preço Unitário (R$):</label>
-                    <input type="text" id="preco" name="preco" placeholder="Ex: 24.90" value="<?= htmlspecialchars($preco ?? '') ?>" required>
+                    <input type="text" id="preco" name="preco" placeholder="Ex: 24.90" value="<?= htmlspecialchars($preco) ?>" required>
                 </div>
 
                 <div class="form-group">
                     <label for="qtd_estoque">Quantidade em Estoque:</label>
-                    <input type="number" id="qtd_estoque" name="qtd_estoque" min="0" placeholder="Ex: 50" value="<?= htmlspecialchars($qtd_estoque ?? 0) ?>" required>
+                    <input type="number" id="qtd_estoque" name="qtd_estoque" min="0" placeholder="Ex: 50" value="<?= htmlspecialchars($qtd_estoque) ?>" required>
                 </div>
 
                 <button type="submit" class="btn-submit">Cadastrar Produto</button>

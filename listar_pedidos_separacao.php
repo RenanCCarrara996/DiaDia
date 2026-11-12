@@ -36,7 +36,118 @@ if ($stmt) {
 <head>
     <meta charset="UTF-8">
     <title>Fila de Pedidos - Operador</title>
-<link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            background-color: #004080;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .admin-header a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .admin-header a:hover {
+            text-decoration: underline;
+        }
+
+        .admin-header span {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .container h2 {
+            font-size: 1.5rem;
+            color: #004080;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #444;
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .bg-recebido {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .bg-separando {
+            background-color: #cce5ff;
+            color: #004080;
+        }
+
+        .btn-assumir {
+            display: inline-block;
+            background-color: #004080;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn-assumir:hover {
+            background-color: #003060;
+        }
+    </style>
 </head>
 
 <body>
@@ -77,7 +188,7 @@ if ($stmt) {
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($pedidos))
-                    echo "<tr><td colspan='6' style='text-align: center; color: #777;'>Nenhum pedido na fila.</td></tr>"; ?>
+                    echo "<tr><td colspan='6' style='text-align: center; color: #666; padding: 20px;'>Nenhum pedido na fila.</td></tr>"; ?>
             </tbody>
         </table>
     </div>

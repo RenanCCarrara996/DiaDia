@@ -1,10 +1,15 @@
 <?php
-// A sessão PRECISA iniciar aqui em cima antes de tentar salvar dados nela
+// A sessão começa antes de qualquer saída
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once 'php/conexao.php'; // Conexão com o banco (variável $con)
+// Ativa exibição de erros para debug se precisar
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// Puxa a conexão centralizada do projeto (a variável criada lá se chama $con)
+require __DIR__ . '/php/conexao.php';
 
 $erro = '';
 $email = '';
@@ -70,11 +75,158 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 $page_name = "Login";
 include 'header.php';
 ?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Supermercado Dia a Dia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            background-color: #004080;
+        }
+
+        .login-container {
+            background: #003366;
+            padding: 35px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .title {
+            font-size: 1.6rem;
+            color: #fff;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .erro {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            text-align: center;
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            outline: none;
+            background-color: white;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: #0056b3;
+        }
+
+        .login-button {
+            width: 100%;
+            background-color: #28a745;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 5px;
+        }
+
+        .login-button:hover {
+            background-color: #218838;
+        }
+
+        .login-form p {
+            color: #fff;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .login-form p a {
+            color: #ffc107;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .login-form p a:hover {
+            text-decoration: underline;
+        }
+
+        .painel-links {
+            margin-top: 25px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 15px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .painel-links p {
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .painel-links div {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .painel-links a {
+            color: #fff;
+            text-decoration: underline;
+            font-weight: bold;
+        }
+
+        .painel-links a:hover {
+            color: #ffc107;
+        }
+    </style>
+</head>
+<body>
 
 <main>
-    <head><link rel="stylesheet" href="assets/css/style.css"></head>
     <div class="login-container">
-        <h1 class="title" style="color: #fff;">LOGIN</h1>
+        <h1 class="title">LOGIN</h1>
 
         <?php if ($erro): ?>
             <div class="erro"><?= htmlspecialchars($erro) ?></div>
@@ -93,14 +245,11 @@ include 'header.php';
             <p style="margin-top: 15px;">Ainda não tem uma conta? <a href="cadastro_user.php">Cadastre-se</a></p>
 
             <!-- Links separados para Funcionários e Gestor com texto em BRANCO -->
-            <div class="painel-links"
-                style="margin-top: 25px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px; text-align: center; font-size: 0.85rem;">
-                <p style="color: #fff; margin-bottom: 8px;">Acesso Restrito:</p>
-                <div style="display: flex; justify-content: center; gap: 15px;">
-                    <a href="login_funcionario.php"
-                        style="color: #fff; text-decoration: underline; font-weight: bold;">Login Funcionários</a>
-                    <a href="login_gestor.php" style="color: #fff; text-decoration: underline; font-weight: bold;">Login
-                        Gestor</a>
+            <div class="painel-links">
+                <p>Acesso Restrito:</p>
+                <div>
+                    <a href="login_funcionario.php">Login Funcionários</a>
+                    <a href="login_gestor.php">Login Gestor</a>
                 </div>
             </div>
         </form>
@@ -108,3 +257,5 @@ include 'header.php';
 </main>
 
 <?php include 'footer.php'; ?>
+</body>
+</html>
