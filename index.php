@@ -1,26 +1,92 @@
 <?php
-require_once('./php/conexao.php');
-
-// Só inicia a sessão se ela já não estiver iniciada por outra página
+// A sessão começa antes de qualquer saída
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
+// Ativa exibição de erros para debug se precisar
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// Puxa a conexão centralizada do projeto (a variável criada lá se chama $con)
+require __DIR__ . '/php/conexao.php';
+
+$erro = '';
+$email = '';
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+    $email = trim($_POST['email'] ?? '');
+    $senha = trim($_POST['senha'] ?? '');
+
+    if (empty($email) || empty($senha)) {
+        $erro = "Preencha todos os campos!";
+    } else {
+        // LOGIN EXCLUSIVO DA TABELA usuario
+        $sql = "SELECT * FROM usuario WHERE email = ?";
+
+        $stmt = mysqli_prepare($con, $sql);
+
+        if ($stmt) {
+            mysqli_stmt_bind_param($stmt, "s", $email);
+            mysqli_stmt_execute($stmt);
+            $result = mysqli_stmt_get_result($stmt);
+
+            if (mysqli_num_rows($result) > 0) {
+                $usuario = mysqli_fetch_assoc($result);
+
+                if (password_verify($senha, $usuario['senha_hash'])) {
+
+                    // Salvando dados essenciais na Sessão
+                    $_SESSION['id_usuario'] = $usuario['id_usuario'];
+                    $_SESSION['email'] = $usuario['email'];
+                    $_SESSION['nome'] = $usuario['nome'];
+                    $_SESSION['perfil'] = $usuario['perfil']; // cliente, gestor, operador, entregador
+
+                    // Redirecionamento dinâmico baseado no perfil do usuário
+                    if ($usuario['perfil'] === 'gestor' || $usuario['perfil'] === 'admin') {
+                        header("Location: painel_gestor.php");
+                    } elseif ($usuario['perfil'] === 'operador') {
+                        header("Location: painel_operador.php");
+                    } elseif ($usuario['perfil'] === 'entregador') {
+                        header("Location: painel_entregador.php");
+                    } else {
+                        header("Location: home.php");
+                    }
+                    exit;
+
+                } else {
+                    $erro = "Email ou senha incorretos!";
+                }
+
+            } else {
+                $erro = "Email ou senha incorretos!";
+            }
+
+            mysqli_stmt_close($stmt);
+
+        } else {
+            $erro = "Erro na preparação da consulta: " . mysqli_error($con);
+        }
+    }
+}
+?>
+<?php
+$page_name = "Login";
+include 'header.php';
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo isset($page_name) ? $page_name : "Página"; ?> | Dia a Dia!</title>
-    <link rel="icon" href="logo.jpg" type="image/x-icon">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+    <title>Login - Supermercado Dia a Dia</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         body {
@@ -31,109 +97,165 @@ if (session_status() === PHP_SESSION_NONE) {
             min-height: 100vh;
         }
 
-        .header {
-            background-color: #ffffff; /* Header branco */
-            color: #1e4620; /* Texto verde */
-            padding: 15px 30px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            background-color: #ffffff;
+        }
+
+        .login-container {
+            background: #1e4620; /* Verde escuro */
+            padding: 35px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             width: 100%;
+            max-width: 420px;
         }
 
-        .header-middle {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .header-middle-bottom a {
-            color: #1e4620; /* Texto verde */
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .header-middle-bottom .logo {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .header-middle-bottom .title {
-            font-size: 1.4rem;
+        .title {
+            font-size: 1.6rem;
+            color: #fff;
+            margin-bottom: 20px;
+            text-align: center;
             font-weight: bold;
-            color: #1e4620; /* "Dia a Dia" em verde */
         }
 
-        .header-middle-bottom ul {
-            list-style: none;
-            display: flex;
-            gap: 15px;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .header-middle-bottom ul button {
-            background-color: #2e7d32; /* Botões em verde */
-            color: white;
-            border: none;
-            padding: 8px 16px;
+        .erro {
+            padding: 12px;
             border-radius: 4px;
-            font-size: 0.95rem;
-            font-weight: 500;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            text-align: center;
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            outline: none;
+            background-color: white;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: #2e7d32;
+        }
+
+        .login-button {
+            width: 100%;
+            background-color: #2e7d32;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: bold;
             cursor: pointer;
             transition: background 0.2s;
+            margin-top: 5px;
         }
 
-        .header-middle-bottom ul button:hover {
+        .login-button:hover {
             background-color: #1b5e20;
         }
 
-        .header-middle-bottom ul li a button[style*="background-color: #d9534f;"]:hover {
-            background-color: #c9302c !important;
+        .login-form p {
+            color: #fff;
+            text-align: center;
+            font-size: 0.9rem;
         }
 
-        /* Footer centralizado */
-        footer {
+        .login-form p a {
+            color: #a5d6a7;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .login-form p a:hover {
+            text-decoration: underline;
+        }
+
+        .painel-links {
+            margin-top: 25px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 15px;
             text-align: center;
-            padding: 15px;
-            background-color: #f8f9fa;
-            color: #666;
             font-size: 0.85rem;
-            margin-top: auto;
-            width: 100%;
+        }
+
+        .painel-links p {
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .painel-links div {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .painel-links a {
+            color: #fff;
+            text-decoration: underline;
+            font-weight: bold;
+        }
+
+        .painel-links a:hover {
+            color: #a5d6a7;
         }
     </style>
 </head>
-
 <body>
-    <header class="header">
-        <div class="header-left"></div>
-        <div class="header-middle">
-            <div class="header-middle-bottom" style="text-align: center;">
-                <?php
-                if (!isset($_SESSION["id_usuario"])) {
-                    ?>
-                    <a href="./index.php">
-                        <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia" class="logo">
-                        <div class="title">Dia a Dia!</div>
-                    </a>
-                <?php } else { ?>
-                    <ul>
-                        <li><a href="pages/home.php"><button type="button">Início</button></a></li>
-                        <li><a href="pages/buscar.php"><button type="button">Buscar</button></a></li>
-                        <li><a href="pages/carrinho.php"><button type="button">Carrinho</button></a></li>
-                        <li><a href="pages/pedidos.php"><button type="button">Pedidos</button></a></li>
-                        <li><a href="pages/perfil.php"><button type="button">Perfil</button></a></li>
-                        <li><a href="php/logout.php"><button type="button"
-                                        style="background-color: #d9534f;">Logout</button></a></li>
-                    </ul>
-                <?php } ?>
-            </div>
-        </div>
-    </header>
-</body>
 
+<main>
+    <div class="login-container">
+        <h1 class="title">LOGIN</h1>
+
+        <?php if ($erro): ?>
+            <div class="erro"><?= htmlspecialchars($erro) ?></div>
+        <?php endif; ?>
+
+        <form class="login-form" method="POST" action="">
+            <div class="input-group">
+                <input type="email" name="email" placeholder="Insira o email..." value="<?= htmlspecialchars($email) ?>"
+                    required>
+            </div>
+            <div class="input-group">
+                <input type="password" name="senha" placeholder="Insira a senha..." required>
+            </div>
+            <button type="submit" class="login-button">ENTRAR</button>
+
+            <p style="margin-top: 15px;">Ainda não tem uma conta? <a href="cadastro_user.php">Cadastre-se</a></p>
+
+            <!-- Links de acesso restrito -->
+            <div class="painel-links">
+                <p>Acesso Restrito:</p>
+                <div>
+                    <a href="login_funcionario.php">Login Funcionários</a>
+                    <a href="login_gestor.php">Login Gestor</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</main>
+
+<?php include 'footer.php'; ?>
+</body>
 </html>
