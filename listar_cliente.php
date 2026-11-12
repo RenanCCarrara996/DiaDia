@@ -14,22 +14,38 @@ require_once 'php/conexao.php';
 $mensagem = '';
 $tipo_alerta = '';
 
-// Lógica de exclusão de cliente, caso acionada via GET
+// Lógica de exclusão de cliente e seus dependentes (endereços) para evitar erro de FK
 if (isset($_GET['acao']) && $_GET['acao'] === 'excluir' && isset($_GET['id'])) {
     $id_excluir = intval($_GET['id']);
     
-    $sql_del = "DELETE FROM usuario WHERE id_usuario = ? AND perfil = 'cliente'";
-    $stmt_d = mysqli_prepare($con, $sql_del);
-    if ($stmt_d) {
-        mysqli_stmt_bind_param($stmt_d, "i", $id_excluir);
-        if (mysqli_stmt_execute($stmt_d)) {
-            $mensagem = "Cliente excluído com sucesso!";
-            $tipo_alerta = "sucesso";
-        } else {
-            $mensagem = "Erro ao excluir cliente: " . mysqli_error($con);
-            $tipo_alerta = "erro";
-        }
-        mysqli_stmt_close($stmt_d);
+    // Inicia transação para garantir que ambos sejam apagados com segurança
+    mysqli_begin_transaction($con);
+
+    try {
+        // 1. Remove os endereços vinculados ao usuário primeiro
+        $sql_del_end = "DELETE FROM endereco WHERE id_usuario = ?";
+        $stmt_end = mysqli_prepare($con, $sql_del_end);
+        mysqli_stmt_bind_param($stmt_end, "i", $id_excluir);
+        mysqli_stmt_execute($stmt_end);
+        mysqli_stmt_close($stmt_end);
+
+        // 2. Remove o usuário cliente
+        $sql_del_user = "DELETE FROM usuario WHERE id_usuario = ? AND perfil = 'cliente'";
+        $stmt_user = mysqli_prepare($con, $sql_del_user);
+        mysqli_stmt_bind_param($stmt_user, "i", $id_excluir);
+        mysqli_stmt_execute($stmt_user);
+        mysqli_stmt_close($stmt_user);
+
+        // Confirma a transação
+        mysqli_commit($con);
+        
+        $mensagem = "Cliente e registros associados excluídos com sucesso!";
+        $tipo_alerta = "sucesso";
+    } catch (Exception $e) {
+        // Desfaz em caso de erro
+        mysqli_rollback($con);
+        $mensagem = "Erro ao excluir cliente: " . $e->getMessage();
+        $tipo_alerta = "erro";
     }
 }
 
@@ -117,7 +133,7 @@ $page_name = "Listar Clientes";
         }
 
         .dashboard-container {
-            background: #1e4620; /* Container em verde escuro */
+            background: #1e4620;
             padding: 35px;
             border-radius: 8px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.15);
@@ -262,7 +278,7 @@ $page_name = "Listar Clientes";
                                 <td><?= htmlspecialchars($cli['nome']) ?></td>
                                 <td><?= htmlspecialchars($cli['email']) ?></td>
                                 <td style="text-align: right;">
-                                    <a href="listar_cliente.php?acao=excluir&id=<?= $cli['id_usuario'] ?>" class="acoes-link link-excluir" onclick="return confirm('Tem certeza que deseja excluir este cliente?');">Excluir</a>
+                                    <a href="listar_cliente.php?acao=excluir&id=<?= $cli['id_usuario'] ?>" class="acoes-link link-excluir" onclick="return confirm('Tem certeza que deseja excluir este cliente e seus endereços vinculados?');">Excluir</a>
                                 </td>
                             </tr>
                         <?php endwhile; ?>
