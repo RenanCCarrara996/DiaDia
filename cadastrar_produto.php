@@ -32,15 +32,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } else {
         $imagem_nome = '';
 
-        // Processamento do Upload da Imagem com Caminho Absoluto
+        // Processamento do Upload da Imagem com Caminho Absoluto e Verificação Automática
         if (isset($_FILES['imagem']) && $_FILES['imagem']['error'] === UPLOAD_ERR_OK) {
             $extensao = pathinfo($_FILES['imagem']['name'], PATHINFO_EXTENSION);
             $imagem_nome = uniqid('prod_') . '.' . strtolower($extensao);
             
-            // Caminho absoluto usando __DIR__ para garantir precisão no servidor
+            // Caminho absoluto da pasta de produtos
             $pasta_destino = __DIR__ . '/assets/img/produtos/';
 
-            // Cria a pasta de destino caso ela não exista
+            // Se a pasta produtos não existir, cria-a automaticamente
             if (!is_dir($pasta_destino)) {
                 @mkdir($pasta_destino, 0755, true);
             }
