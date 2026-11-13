@@ -1,5 +1,5 @@
 <?php
-// A sessão começa antes de چه saída
+// A sessão começa antes de qualquer saída
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -11,19 +11,19 @@ ini_set('display_errors', 1);
 // Puxa a conexão centralizada do projeto (a variável criada lá se chama $con)
 require __DIR__ . '/php/conexao.php';
 
-// Exemplo simples de busca ou listagem de produtos
+// Busca ou listagem de produtos
 $termo_busca = isset($_GET['busca']) ? trim($_GET['busca']) : '';
 
 if (!empty($termo_busca)) {
-    $sql = "SELECT * FROM produto WHERE nome_produto LIKE ?";
+    $sql = "SELECT * FROM produto WHERE nome_produto LIKE ? ORDER BY nome_produto ASC";
     $stmt = $con->prepare($sql);
     $like = "%" . $termo_busca . "%";
     $stmt->bind_param("s", $like);
     $stmt->execute();
     $resultado = $stmt->get_result();
 } else {
-    // Lista os produtos cadastrados
-    $sql = "SELECT * FROM produto LIMIT 6";
+    // Lista todos os produtos cadastrados (sem limite)
+    $sql = "SELECT * FROM produto ORDER BY nome_produto ASC";
     $resultado = $con->query($sql);
 }
 
@@ -272,6 +272,29 @@ $page_name = "Início - Supermercado";
             position: relative;
         }
 
+        .product-img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            background-color: #f1f1f1;
+            display: block;
+        }
+
+        .product-img-vazia {
+            width: 100%;
+            height: 130px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            background-color: #f1f1f1;
+            color: #999;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
         .price {
             font-size: 1.05rem;
             font-weight: bold;
@@ -364,9 +387,20 @@ $page_name = "Início - Supermercado";
             <div class="products-grid">
                 <?php if ($resultado && $resultado->num_rows > 0): ?>
                     <?php while ($produto = $resultado->fetch_assoc()): ?>
+                        <?php
+                        // Monta o caminho da imagem e confere se o arquivo realmente existe no servidor
+                        $arquivo_img = !empty($produto['imagem']) ? 'assets/img/produtos/' . $produto['imagem'] : '';
+                        $existe_img = $arquivo_img !== '' && file_exists(__DIR__ . '/' . $arquivo_img);
+                        ?>
                         <div class="product-card">
                             <div>
-                                <div style="font-size: 12px; color: #888; margin-bottom: 4px;">[foto]</div>
+                                <?php if ($existe_img): ?>
+                                    <img src="<?= htmlspecialchars($arquivo_img) ?>"
+                                         alt="<?= htmlspecialchars($produto['nome_produto']) ?>"
+                                         class="product-img" loading="lazy">
+                                <?php else: ?>
+                                    <div class="product-img-vazia">Sem foto</div>
+                                <?php endif; ?>
                                 <div style="font-size: 14px; font-weight: bold; color: #333;"><?php echo htmlspecialchars($produto['nome_produto']); ?></div>
                             </div>
                             <div>
