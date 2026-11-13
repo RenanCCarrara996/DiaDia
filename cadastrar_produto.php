@@ -30,26 +30,48 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $mensagem = "Preencha todos os campos obrigatórios corretamente!";
         $tipo_alerta = "erro";
     } else {
-        // Insere o produto na tabela produto do banco de dados
-        $sql_insere = "INSERT INTO produto (id_categoria, nome_produto, preco, qtd_estoque) VALUES (?, ?, ?, ?)";
-        $stmt_i = mysqli_prepare($con, $sql_insere);
+        $imagem_nome = '';
 
-        if ($stmt_i) {
-            mysqli_stmt_bind_param($stmt_i, "isdi", $id_categoria, $nome_produto, $preco, $qtd_estoque);
-            if (mysqli_stmt_execute($stmt_i)) {
-                $mensagem = "Produto cadastrado com sucesso!";
-                $tipo_alerta = "sucesso";
-                // Limpa as variáveis do formulário após o sucesso
-                $nome_produto = $preco = '';
-                $id_categoria = $qtd_estoque = 0;
+        // Processamento do Upload da Imagem
+        if (isset($_FILES['imagem']) && $_FILES['imagem']['error'] === UPLOAD_ERR_OK) {
+            $extensao = pathinfo($_FILES['imagem']['name'], PATHINFO_EXTENSION);
+            $imagem_nome = uniqid('prod_') . '.' . strtolower($extensao);
+            $pasta_destino = 'assets/img/produtos/';
+
+            // Cria a pasta de destino caso ela não exista
+            if (!is_dir($pasta_destino)) {
+                mkdir($pasta_destino, 0755, true);
+            }
+
+            if (!move_uploaded_file($_FILES['imagem']['tmp_name'], $pasta_destino . $imagem_nome)) {
+                $mensagem = "Erro ao mover o arquivo de imagem para a pasta de destino.";
+                $tipo_alerta = "erro";
+                $imagem_nome = '';
+            }
+        }
+
+        if (empty($mensagem) || $tipo_alerta !== "erro") {
+            // Insere o produto na tabela produto do banco de dados (incluindo o nome do arquivo da imagem)
+            $sql_insere = "INSERT INTO produto (id_categoria, nome_produto, preco, qtd_estoque, imagem) VALUES (?, ?, ?, ?, ?)";
+            $stmt_i = mysqli_prepare($con, $sql_insere);
+
+            if ($stmt_i) {
+                mysqli_stmt_bind_param($stmt_i, "isdis", $id_categoria, $nome_produto, $preco, $qtd_estoque, $imagem_nome);
+                if (mysqli_stmt_execute($stmt_i)) {
+                    $mensagem = "Produto cadastrado com sucesso!";
+                    $tipo_alerta = "sucesso";
+                    // Limpa as variáveis do formulário após o sucesso
+                    $nome_produto = $preco = '';
+                    $id_categoria = $qtd_estoque = 0;
+                } else {
+                    $mensagem = "Erro ao cadastrar produto: " . mysqli_error($con);
+                    $tipo_alerta = "erro";
+                }
+                mysqli_stmt_close($stmt_i);
             } else {
-                $mensagem = "Erro ao cadastrar produto: " . mysqli_error($con);
+                $mensagem = "Erro na preparação da query: " . mysqli_error($con);
                 $tipo_alerta = "erro";
             }
-            mysqli_stmt_close($stmt_i);
-        } else {
-            $mensagem = "Erro na preparação da query: " . mysqli_error($con);
-            $tipo_alerta = "erro";
         }
     }
 }
@@ -215,6 +237,11 @@ $page_name = "Cadastrar Produto";
             outline: none;
         }
 
+        .form-group input[type="file"] {
+            padding: 8px;
+            background: #f9f9f9;
+        }
+
         .form-group input:focus,
         .form-group select:focus {
             border-color: #2e7d32;
@@ -268,13 +295,14 @@ $page_name = "Cadastrar Produto";
     <main>
         <div class="dashboard-container">
             <h1 class="title">Cadastrar Novo Produto</h1>
-            <p class="subtitle">Adicione itens ao inventário do Supermercado Dia a Dia.</p>
+            <p class="subtitle">Adicione itens e fotos ao inventário do Supermercado Dia a Dia.</p>
 
             <?php if (!empty($mensagem)): ?>
                 <div class="alerta <?= $tipo_alerta ?>"><?= htmlspecialchars($mensagem) ?></div>
             <?php endif; ?>
 
-            <form method="POST" action="">
+            <!-- Importante: enctype="multipart/form-data" adicionado para permitir upload de arquivos -->
+            <form method="POST" action="" enctype="multipart/form-data">
                 <div class="form-group">
                     <label for="nome_produto">Nome do Produto:</label>
                     <input type="text" id="nome_produto" name="nome_produto" placeholder="Ex: Arroz Branco 5kg" value="<?= htmlspecialchars($nome_produto) ?>" required>
@@ -292,9 +320,6 @@ $page_name = "Cadastrar Produto";
                             <?php endwhile; ?>
                         <?php endif; ?>
                     </select>
-                    <small style="color: #a5d6a7; display: block; margin-top: 5px;">
-                        Não encontrou a categoria? Cadastre-a no menu de categorias do painel.
-                    </small>
                 </div>
 
                 <div class="form-group">
@@ -305,6 +330,14 @@ $page_name = "Cadastrar Produto";
                 <div class="form-group">
                     <label for="qtd_estoque">Quantidade em Estoque:</label>
                     <input type="number" id="qtd_estoque" name="qtd_estoque" min="0" placeholder="Ex: 50" value="<?= htmlspecialchars($qtd_estoque) ?>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="imagem">Foto do Produto:</label>
+                    <input type="file" id="imagem" name="imagem" accept="image/*">
+                    <small style="color: #a5d6a7; display: block; margin-top: 5px;">
+                        Formatos aceitos: JPG, PNG, WEBP.
+                    </small>
                 </div>
 
                 <button type="submit" class="btn-submit">Cadastrar Produto</button>
