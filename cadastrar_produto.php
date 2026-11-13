@@ -32,18 +32,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } else {
         $imagem_nome = '';
 
-        // Processamento do Upload da Imagem
+        // Processamento do Upload da Imagem com Caminho Absoluto
         if (isset($_FILES['imagem']) && $_FILES['imagem']['error'] === UPLOAD_ERR_OK) {
             $extensao = pathinfo($_FILES['imagem']['name'], PATHINFO_EXTENSION);
             $imagem_nome = uniqid('prod_') . '.' . strtolower($extensao);
-            $pasta_destino = 'assets/img/produtos/';
+            
+            // Caminho absoluto usando __DIR__ para garantir precisão no servidor
+            $pasta_destino = __DIR__ . '/assets/img/produtos/';
 
             // Cria a pasta de destino caso ela não exista
             if (!is_dir($pasta_destino)) {
-                mkdir($pasta_destino, 0755, true);
+                @mkdir($pasta_destino, 0755, true);
             }
 
-            if (!move_uploaded_file($_FILES['imagem']['tmp_name'], $pasta_destino . $imagem_nome)) {
+            $caminho_completo = $pasta_destino . $imagem_nome;
+
+            if (!move_uploaded_file($_FILES['imagem']['tmp_name'], $caminho_completo)) {
                 $mensagem = "Erro ao mover o arquivo de imagem para a pasta de destino.";
                 $tipo_alerta = "erro";
                 $imagem_nome = '';
