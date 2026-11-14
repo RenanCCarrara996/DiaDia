@@ -299,24 +299,87 @@ $page_name = "Início - Supermercado";
             font-size: 1.05rem;
             font-weight: bold;
             color: #2e7d32;
-            margin: 10px 0;
+            margin: 10px 0 8px 0;
         }
 
-        .add-btn {
+        .seletor-qtd-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .controle-qtd {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #f1f8f1;
+            border: 1px solid #c8e6c9;
+            border-radius: 6px;
+            padding: 3px 6px;
+        }
+
+        .btn-step {
+            width: 30px;
+            height: 30px;
             background-color: #2e7d32;
             color: white;
-            text-align: center;
-            padding: 8px;
+            border: none;
             border-radius: 4px;
-            text-decoration: none;
+            font-size: 1.2rem;
             font-weight: bold;
-            font-size: 1.1rem;
-            transition: background 0.2s;
-            display: block;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, transform 0.1s;
+            user-select: none;
         }
 
-        .add-btn:hover {
+        .btn-step:hover {
             background-color: #1b5e20;
+        }
+
+        .btn-step:active {
+            transform: scale(0.90);
+        }
+
+        .qtd-display {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #1e4620;
+            min-width: 28px;
+            text-align: center;
+            display: inline-block;
+            transition: transform 0.15s;
+        }
+
+        .anim-pop {
+            transform: scale(1.35);
+            color: #2e7d32;
+        }
+
+        .btn-comprar {
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            text-align: center;
+            padding: 9px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            display: block;
+            width: 100%;
+        }
+
+        .btn-comprar:hover {
+            background-color: #1b5e20;
+        }
+
+        .btn-comprar:active {
+            transform: scale(0.98);
         }
 
         footer {
@@ -347,13 +410,8 @@ $page_name = "Início - Supermercado";
         </div>
         <div class="header-actions">
             <a href="carrinho.php" class="btn-carrinho-topo">🛒 Carrinho (<?= $qtd_carrinho ?>)</a>
-<<<<<<< HEAD
-            <a href="php/logout.php" style="text-decoration: none;">
-                <button class="Btn" title="Logout" type="button">
-=======
             <a href="logout.php">
                 <button class="Btn" title="Logout">
->>>>>>> 8efbd78 (Bugs correction, trash delete and updates)
                     <div class="sign"><svg viewBox="0 0 512 512">
                             <path
                                 d="M377.9 105.9L500.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L377.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1-128 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM160 96L96 96c-17.7 0-32 14.3-32 32l0 256c0 17.7 14.3 32 32 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0c-53 0-96-43-96-96L0 128C0 75 43 32 96 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32z">
@@ -423,8 +481,17 @@ $page_name = "Início - Supermercado";
                             </div>
                             <div>
                                 <div class="price">R$ <?php echo number_format($produto['preco'], 2, ',', '.'); ?></div>
-                                <!-- Botão + que adiciona o produto ao carrinho -->
-                                <a href="carrinho_acao.php?id=<?php echo $produto['id_produto']; ?>" class="add-btn">+</a>
+                                <!-- Seletor de quantidade dinâmica com botões + e - e botão de adicionar -->
+                                <div class="seletor-qtd-container">
+                                    <div class="controle-qtd">
+                                        <button type="button" class="btn-step" onclick="alterarQtd(<?= $produto['id_produto'] ?>, -1)" title="Diminuir quantidade">-</button>
+                                        <span id="qtd-val-<?= $produto['id_produto'] ?>" class="qtd-display">1</span>
+                                        <button type="button" class="btn-step" onclick="alterarQtd(<?= $produto['id_produto'] ?>, 1)" title="Aumentar quantidade">+</button>
+                                    </div>
+                                    <button type="button" class="btn-comprar" id="btn-comprar-<?= $produto['id_produto'] ?>" onclick="adicionarAoCarrinho(<?= $produto['id_produto'] ?>)">
+                                        Adicionar
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     <?php endwhile; ?>
@@ -439,6 +506,63 @@ $page_name = "Início - Supermercado";
         Todos os direitos reservados. DiaDia-DevTeam &copy; 2026
     </footer>
 
+    <script>
+        const quantidades = {};
+
+        function alterarQtd(idProduto, delta) {
+            if (!quantidades[idProduto]) {
+                quantidades[idProduto] = 1;
+            }
+            quantidades[idProduto] += delta;
+            if (quantidades[idProduto] < 1) {
+                quantidades[idProduto] = 1;
+            }
+
+            const elemento = document.getElementById('qtd-val-' + idProduto);
+            if (elemento) {
+                elemento.innerText = quantidades[idProduto];
+                elemento.classList.add('anim-pop');
+                setTimeout(() => elemento.classList.remove('anim-pop'), 150);
+            }
+        }
+
+        function adicionarAoCarrinho(idProduto) {
+            const qtd = quantidades[idProduto] || 1;
+            const btn = document.getElementById('btn-comprar-' + idProduto);
+            const textoOriginal = btn ? btn.innerText : 'Adicionar';
+
+            if (btn) {
+                btn.innerText = 'Adicionando...';
+                btn.disabled = true;
+            }
+
+            fetch('carrinho_acao.php?ajax=1&id=' + idProduto + '&qtd=' + qtd + '&acao=adicionar')
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.sucesso) {
+                        const badgeTopo = document.querySelector('.btn-carrinho-topo');
+                        if (badgeTopo) {
+                            badgeTopo.innerHTML = '🛒 Carrinho (' + data.total_produtos + ')';
+                        }
+                        if (btn) {
+                            btn.innerText = '✓ Adicionado (' + qtd + ')';
+                            btn.style.backgroundColor = '#1b5e20';
+                            setTimeout(() => {
+                                btn.innerText = textoOriginal;
+                                btn.style.backgroundColor = '';
+                                btn.disabled = false;
+                            }, 1200);
+                        }
+                    } else {
+                        window.location.href = 'carrinho_acao.php?id=' + idProduto + '&qtd=' + qtd;
+                    }
+                })
+                .catch(() => {
+                    // Fallback para envio tradicional caso fetch falhe
+                    window.location.href = 'carrinho_acao.php?id=' + idProduto + '&qtd=' + qtd;
+                });
+        }
+    </script>
 </body>
 
 </html>

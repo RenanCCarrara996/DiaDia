@@ -157,6 +157,26 @@ $page_name = "Carrinho de Compras";
             text-decoration: underline;
         }
 
+        .btn-qtd-carrinho {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            background-color: #2e7d32;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1rem;
+            line-height: 1;
+            transition: background 0.15s;
+        }
+
+        .btn-qtd-carrinho:hover {
+            background-color: #1b5e20;
+        }
+
         .resumo-pedido {
             background-color: #ffffff;
             border-radius: 6px;
@@ -287,7 +307,13 @@ $page_name = "Carrinho de Compras";
                             <tr>
                                 <td><?= htmlspecialchars($item['nome']) ?></td>
                                 <td>R$ <?= number_format($item['preco'], 2, ',', '.') ?></td>
-                                <td><?= $item['qtd'] ?></td>
+                                <td style="white-space: nowrap;">
+                                    <div style="display: inline-flex; align-items: center; gap: 8px;">
+                                        <a href="carrinho_acao.php?id=<?= $id_produto ?>&acao=diminuir" class="btn-qtd-carrinho" title="Diminuir">-</a>
+                                        <span style="font-weight: bold; min-width: 22px; text-align: center; display: inline-block;"><?= $item['qtd'] ?></span>
+                                        <a href="carrinho_acao.php?id=<?= $id_produto ?>&acao=aumentar" class="btn-qtd-carrinho" title="Aumentar">+</a>
+                                    </div>
+                                </td>
                                 <td>R$ <?= number_format($subtotal, 2, ',', '.') ?></td>
                                 <td style="text-align: right;">
                                     <a href="carrinho.php?acao=remover&id=<?= $id_produto ?>" class="link-remover">Remover</a>
