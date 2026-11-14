@@ -177,6 +177,28 @@ $page_name = "Carrinho de Compras";
             background-color: #1b5e20;
         }
 
+        .btn-qtd-carrinho.disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            pointer-events: none;
+            background-color: #888;
+        }
+
+        .alerta {
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 0.92rem;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .alerta.erro {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
         .resumo-pedido {
             background-color: #ffffff;
             border-radius: 6px;
@@ -285,7 +307,27 @@ $page_name = "Carrinho de Compras";
                 <span>Olá, <?= htmlspecialchars($nome_usuario) ?></span>
             </div>
 
-            <?php if (!empty($_SESSION['carrinho'])): ?>
+            <?php if (isset($_SESSION['erro_carrinho'])): ?>
+                <div class="alerta erro"><?= htmlspecialchars($_SESSION['erro_carrinho']) ?></div>
+                <?php unset($_SESSION['erro_carrinho']); ?>
+            <?php endif; ?>
+
+            <?php 
+            if (!empty($_SESSION['carrinho'])): 
+                // Consulta o estoque atual de todos os itens presentes no carrinho
+                $estoques_atuais = [];
+                $ids_carrinho = array_keys($_SESSION['carrinho']);
+                $ids_in = implode(',', array_map('intval', $ids_carrinho));
+                $sql_est = "SELECT id_produto, qtd_estoque FROM produto WHERE id_produto IN ($ids_in)";
+                $res_est = mysqli_query($con, $sql_est);
+                if ($res_est) {
+                    while ($r_e = mysqli_fetch_assoc($res_est)) {
+                        $estoques_atuais[$r_e['id_produto']] = intval($r_e['qtd_estoque']);
+                    }
+                }
+
+                $tem_problema_estoque = false;
+            ?>
                 <table>
                     <thead>
                         <tr>
@@ -303,15 +345,32 @@ $page_name = "Carrinho de Compras";
                         foreach ($_SESSION['carrinho'] as $id_produto => $item): 
                             $subtotal = $item['preco'] * $item['qtd'];
                             $subtotal_produtos += $subtotal;
+                            $estoque_deste = $estoques_atuais[$id_produto] ?? 0;
+                            $pode_aumentar = ($item['qtd'] < $estoque_deste);
+                            $excede_estoque = ($item['qtd'] > $estoque_deste);
+                            if ($excede_estoque || $estoque_deste <= 0) {
+                                $tem_problema_estoque = true;
+                            }
                         ?>
                             <tr>
-                                <td><?= htmlspecialchars($item['nome']) ?></td>
+                                <td>
+                                    <strong><?= htmlspecialchars($item['nome']) ?></strong>
+                                    <?php if ($estoque_deste <= 0): ?>
+                                        <div style="color: #d9534f; font-size: 0.8rem; font-weight: bold;">(Produto esgotado no estoque)</div>
+                                    <?php elseif ($excede_estoque): ?>
+                                        <div style="color: #d9534f; font-size: 0.8rem; font-weight: bold;">(Restam apenas <?= $estoque_deste ?> un. em estoque!)</div>
+                                    <?php endif; ?>
+                                </td>
                                 <td>R$ <?= number_format($item['preco'], 2, ',', '.') ?></td>
                                 <td style="white-space: nowrap;">
                                     <div style="display: inline-flex; align-items: center; gap: 8px;">
                                         <a href="carrinho_acao.php?id=<?= $id_produto ?>&acao=diminuir" class="btn-qtd-carrinho" title="Diminuir">-</a>
-                                        <span style="font-weight: bold; min-width: 22px; text-align: center; display: inline-block;"><?= $item['qtd'] ?></span>
-                                        <a href="carrinho_acao.php?id=<?= $id_produto ?>&acao=aumentar" class="btn-qtd-carrinho" title="Aumentar">+</a>
+                                        <span style="font-weight: bold; min-width: 22px; text-align: center; display: inline-block; <?= $excede_estoque ? 'color: #d9534f;' : '' ?>"><?= $item['qtd'] ?></span>
+                                        <?php if ($pode_aumentar): ?>
+                                            <a href="carrinho_acao.php?id=<?= $id_produto ?>&acao=aumentar" class="btn-qtd-carrinho" title="Aumentar">+</a>
+                                        <?php else: ?>
+                                            <span class="btn-qtd-carrinho disabled" title="Estoque máximo atingido (<?= $estoque_deste ?> un.)">+</span>
+                                        <?php endif; ?>
                                     </div>
                                 </td>
                                 <td>R$ <?= number_format($subtotal, 2, ',', '.') ?></td>
@@ -341,7 +400,14 @@ $page_name = "Carrinho de Compras";
                     </div>
                 </div>
 
-                <a href="finalizar.php" class="btn-acao">Avançar para Finalização</a>
+                <?php if ($tem_problema_estoque): ?>
+                    <div class="alerta erro" style="margin-bottom: 15px;">
+                        Alguns itens excedem o estoque disponível. Ajuste ou remova-os antes de finalizar.
+                    </div>
+                    <button class="btn-acao" style="background-color: #999; cursor: not-allowed;" disabled>Avançar para Finalização</button>
+                <?php else: ?>
+                    <a href="finalizar.php" class="btn-acao">Avançar para Finalização</a>
+                <?php endif; ?>
             <?php else: ?>
                 <div class="vazio">O seu carrinho está vazio.</div>
             <?php endif; ?>

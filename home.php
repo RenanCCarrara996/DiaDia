@@ -378,6 +378,33 @@ $page_name = "Início - Supermercado";
             background-color: #1b5e20;
         }
 
+        .btn-comprar.btn-esgotado {
+            background-color: #9e9e9e !important;
+            cursor: not-allowed;
+        }
+
+        .badge-esgotado {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #c62828;
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+
+        .aviso-estoque {
+            font-size: 0.78rem;
+            color: #c62828;
+            font-weight: 600;
+            margin-top: -4px;
+            margin-bottom: 6px;
+        }
+
         .btn-comprar:active {
             transform: scale(0.98);
         }
@@ -468,12 +495,19 @@ $page_name = "Início - Supermercado";
                             $existe_img  = false;
                         }
                         ?>
+                        <?php
+                        $estoque_item = intval($produto['qtd_estoque'] ?? 0);
+                        $esta_esgotado = ($estoque_item <= 0);
+                        ?>
                         <div class="product-card">
+                            <?php if ($esta_esgotado): ?>
+                                <span class="badge-esgotado">Esgotado</span>
+                            <?php endif; ?>
                             <div>
                                 <?php if ($existe_img): ?>
                                     <img src="<?= htmlspecialchars($arquivo_img) ?>"
                                          alt="<?= htmlspecialchars($produto['nome_produto']) ?>"
-                                         class="product-img" loading="lazy">
+                                         class="product-img" loading="lazy" style="<?= $esta_esgotado ? 'opacity: 0.6; filter: grayscale(80%);' : '' ?>">
                                 <?php else: ?>
                                     <div class="product-img-vazia">Sem foto</div>
                                 <?php endif; ?>
@@ -481,17 +515,27 @@ $page_name = "Início - Supermercado";
                             </div>
                             <div>
                                 <div class="price">R$ <?php echo number_format($produto['preco'], 2, ',', '.'); ?></div>
-                                <!-- Seletor de quantidade dinâmica com botões + e - e botão de adicionar -->
-                                <div class="seletor-qtd-container">
-                                    <div class="controle-qtd">
-                                        <button type="button" class="btn-step" onclick="alterarQtd(<?= $produto['id_produto'] ?>, -1)" title="Diminuir quantidade">-</button>
-                                        <span id="qtd-val-<?= $produto['id_produto'] ?>" class="qtd-display">1</span>
-                                        <button type="button" class="btn-step" onclick="alterarQtd(<?= $produto['id_produto'] ?>, 1)" title="Aumentar quantidade">+</button>
-                                    </div>
-                                    <button type="button" class="btn-comprar" id="btn-comprar-<?= $produto['id_produto'] ?>" onclick="adicionarAoCarrinho(<?= $produto['id_produto'] ?>)">
-                                        Adicionar
+                                
+                                <?php if ($esta_esgotado): ?>
+                                    <button type="button" class="btn-comprar btn-esgotado" disabled>
+                                        Indisponível
                                     </button>
-                                </div>
+                                <?php else: ?>
+                                    <?php if ($estoque_item <= 5): ?>
+                                        <div class="aviso-estoque">Apenas <?= $estoque_item ?> un. restantes!</div>
+                                    <?php endif; ?>
+                                    <!-- Seletor de quantidade com trava de estoque -->
+                                    <div class="seletor-qtd-container">
+                                        <div class="controle-qtd">
+                                            <button type="button" class="btn-step" onclick="alterarQtd(<?= $produto['id_produto'] ?>, -1, <?= $estoque_item ?>)" title="Diminuir">-</button>
+                                            <span id="qtd-val-<?= $produto['id_produto'] ?>" class="qtd-display">1</span>
+                                            <button type="button" class="btn-step" onclick="alterarQtd(<?= $produto['id_produto'] ?>, 1, <?= $estoque_item ?>)" title="Aumentar">+</button>
+                                        </div>
+                                        <button type="button" class="btn-comprar" id="btn-comprar-<?= $produto['id_produto'] ?>" onclick="adicionarAoCarrinho(<?= $produto['id_produto'] ?>, <?= $estoque_item ?>)">
+                                            Adicionar
+                                        </button>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         </div>
                     <?php endwhile; ?>
@@ -509,14 +553,19 @@ $page_name = "Início - Supermercado";
     <script>
         const quantidades = {};
 
-        function alterarQtd(idProduto, delta) {
+        function alterarQtd(idProduto, delta, maxEstoque) {
             if (!quantidades[idProduto]) {
                 quantidades[idProduto] = 1;
             }
-            quantidades[idProduto] += delta;
-            if (quantidades[idProduto] < 1) {
-                quantidades[idProduto] = 1;
+            let novaQtd = quantidades[idProduto] + delta;
+            if (novaQtd < 1) {
+                novaQtd = 1;
             }
+            if (maxEstoque !== undefined && novaQtd > maxEstoque) {
+                novaQtd = maxEstoque;
+                alert('Limite atingido! Há apenas ' + maxEstoque + ' unidade(s) deste produto no estoque.');
+            }
+            quantidades[idProduto] = novaQtd;
 
             const elemento = document.getElementById('qtd-val-' + idProduto);
             if (elemento) {
@@ -526,13 +575,18 @@ $page_name = "Início - Supermercado";
             }
         }
 
-        function adicionarAoCarrinho(idProduto) {
+        function adicionarAoCarrinho(idProduto, maxEstoque) {
             const qtd = quantidades[idProduto] || 1;
             const btn = document.getElementById('btn-comprar-' + idProduto);
-            const textoOriginal = btn ? btn.innerText : 'Adicionar';
+            const textoOriginal = 'Adicionar';
+
+            if (maxEstoque !== undefined && qtd > maxEstoque) {
+                alert('Não é possível adicionar ' + qtd + ' un. Há apenas ' + maxEstoque + ' un. em estoque.');
+                return;
+            }
 
             if (btn) {
-                btn.innerText = 'Adicionando...';
+                btn.innerText = 'Verificando...';
                 btn.disabled = true;
             }
 
@@ -554,11 +608,20 @@ $page_name = "Início - Supermercado";
                             }, 1200);
                         }
                     } else {
-                        window.location.href = 'carrinho_acao.php?id=' + idProduto + '&qtd=' + qtd;
+                        const erro = (data && data.erro) ? data.erro : 'Estoque insuficiente.';
+                        alert(erro);
+                        if (btn) {
+                            btn.innerText = 'Indisponível';
+                            btn.style.backgroundColor = '#c62828';
+                            setTimeout(() => {
+                                btn.innerText = textoOriginal;
+                                btn.style.backgroundColor = '';
+                                btn.disabled = false;
+                            }, 2000);
+                        }
                     }
                 })
                 .catch(() => {
-                    // Fallback para envio tradicional caso fetch falhe
                     window.location.href = 'carrinho_acao.php?id=' + idProduto + '&qtd=' + qtd;
                 });
         }

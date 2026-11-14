@@ -28,63 +28,113 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $mensagem = "Por favor, preencha o endereço completo para entrega.";
         $tipo_alerta = "erro";
     } else {
-        // Calcula o subtotal e o total geral do pedido incluindo a taxa de entrega
-        $taxa_entrega = 3.00;
-        $subtotal_produtos = 0;
-        foreach ($_SESSION['carrinho'] as $item) {
-            $subtotal_produtos += $item['preco'] * $item['qtd'];
-        }
-        $total_geral = $subtotal_produtos + $taxa_entrega;
-
-        $tipo_recebimento = ($prefere_delivery === 'sim') ? 'entrega' : 'retirada';
-
-        // 1. Se for delivery, salva opcionalmente o endereço na tabela 'endereco'
-        if ($prefere_delivery === 'sim' && !empty($endereco_entrega) && $id_cliente) {
-            $sql_end = "INSERT INTO endereco (id_usuario, logradouro, cep) VALUES (?, ?, '00000-000')";
-            $stmt_end = mysqli_prepare($con, $sql_end);
-            if ($stmt_end) {
-                mysqli_stmt_bind_param($stmt_end, "is", $id_cliente, $endereco_entrega);
-                mysqli_stmt_execute($stmt_end);
-                mysqli_stmt_close($stmt_end);
+        // Valida se algum item do carrinho excede o estoque atual no banco
+        $itens_invalidos = [];
+        foreach ($_SESSION['carrinho'] as $id_p => $item_c) {
+            $stmt_est = mysqli_prepare($con, "SELECT nome_produto, qtd_estoque FROM produto WHERE id_produto = ?");
+            if ($stmt_est) {
+                mysqli_stmt_bind_param($stmt_est, "i", $id_p);
+                mysqli_stmt_execute($stmt_est);
+                $res_est = mysqli_stmt_get_result($stmt_est);
+                if ($prod_est = mysqli_fetch_assoc($res_est)) {
+                    $est_disp = intval($prod_est['qtd_estoque']);
+                    if ($est_disp <= 0) {
+                        $itens_invalidos[] = "{$prod_est['nome_produto']} está esgotado";
+                    } elseif ($item_c['qtd'] > $est_disp) {
+                        $itens_invalidos[] = "{$prod_est['nome_produto']} possui apenas {$est_disp} un. disponíveis (você pediu {$item_c['qtd']})";
+                    }
+                }
+                mysqli_stmt_close($stmt_est);
             }
         }
 
-        // 2. Insere o pedido com id_operador como NULL para que o operador possa assumir depois
-        $sql_pedido = "INSERT INTO pedido (id_cliente, id_operador, tipo_recebimento, status, total) VALUES (?, NULL, ?, 'recebido', ?)";
-        $stmt = mysqli_prepare($con, $sql_pedido);
+        if (!empty($itens_invalidos)) {
+            $mensagem = "Não foi possível finalizar o pedido devido a falta de estoque: " . implode('; ', $itens_invalidos) . ". Por favor, ajuste o carrinho.";
+            $tipo_alerta = "erro";
+        } else {
+            // Calcula o subtotal e o total geral do pedido incluindo a taxa de entrega
+            $taxa_entrega = 3.00;
+            $subtotal_produtos = 0;
+            foreach ($_SESSION['carrinho'] as $item) {
+                $subtotal_produtos += $item['preco'] * $item['qtd'];
+            }
+            $total_geral = $subtotal_produtos + $taxa_entrega;
 
-        if ($stmt) {
-            mysqli_stmt_bind_param($stmt, "isd", $id_cliente, $tipo_recebimento, $total_geral);
-            
-            if (mysqli_stmt_execute($stmt)) {
-                $id_pedido_gerado = mysqli_insert_id($con);
-                
-                // 3. Registra na tabela historico_status (incluindo id_usuario para atender à chave estrangeira)
-                $sql_hist = "INSERT INTO historico_status (id_pedido, id_usuario, status, data_hora) VALUES (?, ?, 'recebido', NOW())";
-                $stmt_hist = mysqli_prepare($con, $sql_hist);
-                if ($stmt_hist) {
-                    mysqli_stmt_bind_param($stmt_hist, "ii", $id_pedido_gerado, $id_cliente);
-                    mysqli_stmt_execute($stmt_hist);
-                    mysqli_stmt_close($stmt_hist);
+            $tipo_recebimento = ($prefere_delivery === 'sim') ? 'entrega' : 'retirada';
+
+            // 1. Se for delivery, salva opcionalmente o endereço na tabela 'endereco'
+            if ($prefere_delivery === 'sim' && !empty($endereco_entrega) && $id_cliente) {
+                $sql_end = "INSERT INTO endereco (id_usuario, logradouro, cep) VALUES (?, ?, '00000-000')";
+                $stmt_end = mysqli_prepare($con, $sql_end);
+                if ($stmt_end) {
+                    mysqli_stmt_bind_param($stmt_end, "is", $id_cliente, $endereco_entrega);
+                    mysqli_stmt_execute($stmt_end);
+                    mysqli_stmt_close($stmt_end);
                 }
+            }
 
-                unset($_SESSION['carrinho']);
-                $pedido_concluido = true;
+            // 2. Insere o pedido com id_operador como NULL para que o operador possa assumir depois
+            $sql_pedido = "INSERT INTO pedido (id_cliente, id_operador, tipo_recebimento, status, total) VALUES (?, NULL, ?, 'recebido', ?)";
+            $stmt = mysqli_prepare($con, $sql_pedido);
+
+            if ($stmt) {
+                mysqli_stmt_bind_param($stmt, "isd", $id_cliente, $tipo_recebimento, $total_geral);
                 
-                if ($prefere_delivery === 'sim') {
-                    $mensagem = "Pedido realizado com sucesso! O seu pedido (#{$id_pedido_gerado}) será entregue no endereço informado.";
+                if (mysqli_stmt_execute($stmt)) {
+                    $id_pedido_gerado = mysqli_insert_id($con);
+                    
+                    // 3. Registra os itens do pedido na tabela item_pedido e dá baixa no estoque
+                    $sql_item = "INSERT INTO item_pedido (id_pedido, id_produto, quantidade, preco_unitario, separado) VALUES (?, ?, ?, ?, 0)";
+                    $stmt_item = mysqli_prepare($con, $sql_item);
+
+                    $sql_baixa = "UPDATE produto SET qtd_estoque = GREATEST(0, qtd_estoque - ?) WHERE id_produto = ?";
+                    $stmt_baixa = mysqli_prepare($con, $sql_baixa);
+
+                    foreach ($_SESSION['carrinho'] as $id_prod_item => $it) {
+                        $qtd_it = intval($it['qtd']);
+                        $preco_it = floatval($it['preco']);
+
+                        if ($stmt_item) {
+                            mysqli_stmt_bind_param($stmt_item, "iiid", $id_pedido_gerado, $id_prod_item, $qtd_it, $preco_it);
+                            mysqli_stmt_execute($stmt_item);
+                        }
+
+                        if ($stmt_baixa) {
+                            mysqli_stmt_bind_param($stmt_baixa, "ii", $qtd_it, $id_prod_item);
+                            mysqli_stmt_execute($stmt_baixa);
+                        }
+                    }
+
+                    if ($stmt_item) mysqli_stmt_close($stmt_item);
+                    if ($stmt_baixa) mysqli_stmt_close($stmt_baixa);
+
+                    // 4. Registra na tabela historico_status (incluindo id_usuario para atender à chave estrangeira)
+                    $sql_hist = "INSERT INTO historico_status (id_pedido, id_usuario, status, data_hora) VALUES (?, ?, 'recebido', NOW())";
+                    $stmt_hist = mysqli_prepare($con, $sql_hist);
+                    if ($stmt_hist) {
+                        mysqli_stmt_bind_param($stmt_hist, "ii", $id_pedido_gerado, $id_cliente);
+                        mysqli_stmt_execute($stmt_hist);
+                        mysqli_stmt_close($stmt_hist);
+                    }
+
+                    unset($_SESSION['carrinho']);
+                    $pedido_concluido = true;
+                    
+                    if ($prefere_delivery === 'sim') {
+                        $mensagem = "Pedido realizado com sucesso! O seu pedido (#{$id_pedido_gerado}) será entregue no endereço informado.";
+                    } else {
+                        $mensagem = "Pedido realizado com sucesso! O seu pedido (#{$id_pedido_gerado}) já está a ser preparado para retirada sem fila.";
+                    }
+                    $tipo_alerta = "sucesso";
                 } else {
-                    $mensagem = "Pedido realizado com sucesso! O seu pedido (#{$id_pedido_gerado}) já está a ser preparado para retirada sem fila.";
+                    $mensagem = "Erro ao registrar o pedido: " . mysqli_error($con);
+                    $tipo_alerta = "erro";
                 }
-                $tipo_alerta = "sucesso";
+                mysqli_stmt_close($stmt);
             } else {
-                $mensagem = "Erro ao registrar o pedido: " . mysqli_error($con);
+                $mensagem = "Erro na preparação da consulta: " . mysqli_error($con);
                 $tipo_alerta = "erro";
             }
-            mysqli_stmt_close($stmt);
-        } else {
-            $mensagem = "Erro na preparação da consulta: " . mysqli_error($con);
-            $tipo_alerta = "erro";
         }
     }
 }
