@@ -157,12 +157,39 @@ $page_name = "Carrinho de Compras";
             text-decoration: underline;
         }
 
-        .total-section {
+        .resumo-pedido {
+            background-color: #ffffff;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .resumo-titulo {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #1e4620;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #2e7d32;
+            padding-bottom: 6px;
+        }
+
+        .resumo-linha {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 0.95rem;
+            color: #444;
+        }
+
+        .resumo-linha.total {
+            border-top: 1px solid #ddd;
+            margin-top: 8px;
+            padding-top: 12px;
             font-size: 1.25rem;
             font-weight: bold;
-            text-align: right;
-            margin-bottom: 20px;
-            color: #ffffff;
+            color: #1e4620;
         }
 
         .btn-acao {
@@ -251,10 +278,11 @@ $page_name = "Carrinho de Compras";
                     </thead>
                     <tbody>
                         <?php 
-                        $total_geral = 0;
+                        $subtotal_produtos = 0;
+                        $taxa_entrega = 3.00;
                         foreach ($_SESSION['carrinho'] as $id_produto => $item): 
                             $subtotal = $item['preco'] * $item['qtd'];
-                            $total_geral += $subtotal;
+                            $subtotal_produtos += $subtotal;
                         ?>
                             <tr>
                                 <td><?= htmlspecialchars($item['nome']) ?></td>
@@ -265,12 +293,26 @@ $page_name = "Carrinho de Compras";
                                     <a href="carrinho.php?acao=remover&id=<?= $id_produto ?>" class="link-remover">Remover</a>
                                 </td>
                             </tr>
-                        <?php endforeach; ?>
+                        <?php endforeach; 
+                        $total_geral = $subtotal_produtos + $taxa_entrega;
+                        ?>
                     </tbody>
                 </table>
 
-                <div class="total-section">
-                    Total Geral: R$ <?= number_format($total_geral, 2, ',', '.') ?>
+                <div class="resumo-pedido">
+                    <div class="resumo-titulo">Resumo do Pedido</div>
+                    <div class="resumo-linha">
+                        <span>Subtotal dos produtos:</span>
+                        <span>R$ <?= number_format($subtotal_produtos, 2, ',', '.') ?></span>
+                    </div>
+                    <div class="resumo-linha">
+                        <span>Taxa de entrega:</span>
+                        <span>R$ <?= number_format($taxa_entrega, 2, ',', '.') ?></span>
+                    </div>
+                    <div class="resumo-linha total">
+                        <span>Total Geral:</span>
+                        <span>R$ <?= number_format($total_geral, 2, ',', '.') ?></span>
+                    </div>
                 </div>
 
                 <a href="finalizar.php" class="btn-acao">Avançar para Finalização</a>

@@ -28,11 +28,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $mensagem = "Por favor, preencha o endereço completo para entrega.";
         $tipo_alerta = "erro";
     } else {
-        // Calcula o total geral do carrinho
-        $total_geral = 0;
+        // Calcula o subtotal e o total geral do pedido incluindo a taxa de entrega
+        $taxa_entrega = 3.00;
+        $subtotal_produtos = 0;
         foreach ($_SESSION['carrinho'] as $item) {
-            $total_geral += $item['preco'] * $item['qtd'];
+            $subtotal_produtos += $item['preco'] * $item['qtd'];
         }
+        $total_geral = $subtotal_produtos + $taxa_entrega;
 
         $tipo_recebimento = ($prefere_delivery === 'sim') ? 'entrega' : 'retirada';
 
@@ -373,18 +375,29 @@ $page_name = "Finalizar Pedido";
                 <?php endif; ?>
 
                 <div class="resumo-box">
-                    <h3>Resumo do Carrinho</h3>
+                    <h3>Resumo do Pedido</h3>
                     <?php 
-                    $total_geral = 0;
+                    $subtotal_produtos = 0;
+                    $taxa_entrega = 3.00;
                     foreach ($_SESSION['carrinho'] as $item): 
                         $subtotal = $item['preco'] * $item['qtd'];
-                        $total_geral += $subtotal;
+                        $subtotal_produtos += $subtotal;
                     ?>
                         <div class="item-linha">
                             <span><?= $item['qtd'] ?>x <?= htmlspecialchars($item['nome']) ?></span>
                             <span>R$ <?= number_format($subtotal, 2, ',', '.') ?></span>
                         </div>
-                    <?php endforeach; ?>
+                    <?php endforeach; 
+                    $total_geral = $subtotal_produtos + $taxa_entrega;
+                    ?>
+                    <div class="item-linha" style="border-top: 1px dashed #ddd; padding-top: 8px; margin-top: 8px; color: #555;">
+                        <span>Subtotal dos produtos:</span>
+                        <span>R$ <?= number_format($subtotal_produtos, 2, ',', '.') ?></span>
+                    </div>
+                    <div class="item-linha" style="color: #555;">
+                        <span>Taxa de entrega:</span>
+                        <span>R$ <?= number_format($taxa_entrega, 2, ',', '.') ?></span>
+                    </div>
                     <div class="total-linha">
                         <span>Total a Pagar:</span>
                         <span>R$ <?= number_format($total_geral, 2, ',', '.') ?></span>
