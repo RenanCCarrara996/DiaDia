@@ -198,6 +198,25 @@ $page_name = "Login Gestor";
             background-color: #1b5e20;
         }
 
+        /* Responsividade e Fluidez Mobile */
+        @media (max-width: 480px) {
+            .admin-header {
+                padding: 12px 16px;
+            }
+
+            main {
+                padding: 20px 14px;
+            }
+
+            .login-container {
+                padding: 24px 18px;
+            }
+
+            .title {
+                font-size: 1.35rem;
+            }
+        }
+
         /* FOOTER PERFEITAMENTE CENTRALIZADO */
         footer {
             text-align: center !important;

@@ -330,6 +330,52 @@ $page_name = "Controle de Estoque";
             text-decoration: underline;
         }
 
+        /* Responsividade e Fluidez Mobile */
+        @media (max-width: 768px) {
+            .admin-header {
+                padding: 12px 18px;
+            }
+
+            .container {
+                padding: 20px 14px;
+                margin: 20px auto;
+            }
+
+            th, td {
+                padding: 10px 12px;
+                font-size: 0.88rem;
+            }
+
+            .container h2 {
+                font-size: 1.4rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .admin-header {
+                padding: 10px 14px;
+            }
+
+            .logo-header {
+                font-size: 1.05rem;
+            }
+
+            .logo-header img {
+                width: 32px;
+                height: 32px;
+            }
+
+            .barra-busca {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .btn-busca, .btn-limpar {
+                width: 100%;
+                padding: 9px;
+            }
+        }
+
         footer {
             text-align: center !important;
             padding: 15px;

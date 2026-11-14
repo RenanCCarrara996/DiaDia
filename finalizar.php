@@ -385,6 +385,49 @@ $page_name = "Finalizar Pedido";
             color: #ffffff;
         }
 
+        /* Responsividade e Fluidez Mobile */
+        @media (max-width: 768px) {
+            .admin-header {
+                padding: 12px 18px;
+            }
+
+            main {
+                padding: 20px 12px;
+            }
+
+            .container {
+                padding: 20px 14px;
+            }
+
+            .title {
+                font-size: 1.4rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .admin-header {
+                padding: 10px 14px;
+            }
+
+            .logo-header {
+                font-size: 1.05rem;
+            }
+
+            .logo-header img {
+                width: 32px;
+                height: 32px;
+            }
+
+            .radio-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .resumo-box {
+                padding: 14px 12px;
+            }
+        }
+
         footer {
             text-align: center !important;
             padding: 15px;

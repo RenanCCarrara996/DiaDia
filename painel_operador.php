@@ -163,6 +163,65 @@ $page_name = "Painel do Operador";
             background-color: #1b5e20;
         }
 
+        /* Responsividade e Fluidez Mobile */
+        @media (max-width: 768px) {
+            .admin-header {
+                padding: 12px 18px;
+            }
+
+            main {
+                padding: 20px 12px;
+            }
+
+            .dashboard-container {
+                padding: 20px 14px;
+            }
+
+            .title {
+                font-size: 1.5rem;
+            }
+
+            .subtitle {
+                font-size: 0.88rem;
+                margin-bottom: 20px;
+            }
+
+            .card-secao {
+                padding: 16px 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .admin-header {
+                padding: 10px 14px;
+            }
+
+            .logo-header {
+                font-size: 1.05rem;
+            }
+
+            .logo-header img {
+                width: 32px;
+                height: 32px;
+            }
+
+            .btn-logout {
+                padding: 6px 12px;
+                font-size: 0.82rem;
+            }
+
+            .card-secao > div {
+                flex-direction: column;
+                gap: 10px !important;
+            }
+
+            .btn-acao {
+                width: 100%;
+                text-align: center;
+                padding: 11px;
+            }
+        }
+
         footer {
             text-align: center !important;
             padding: 15px;

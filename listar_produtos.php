@@ -241,13 +241,20 @@ $page_name = "Listar Produtos";
             border: 1px solid #f5c6cb;
         }
 
+        .tabela-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 25px;
             background-color: #ffffff;
-            border-radius: 6px;
-            overflow: hidden;
         }
 
         th, td {
@@ -310,6 +317,57 @@ $page_name = "Listar Produtos";
             color: #ffffff;
         }
 
+        /* Responsividade e Fluidez Mobile */
+        @media (max-width: 768px) {
+            .admin-header {
+                padding: 12px 18px;
+            }
+
+            main {
+                padding: 20px 12px;
+            }
+
+            .dashboard-container {
+                padding: 20px 14px;
+            }
+
+            th, td {
+                padding: 10px 12px;
+                font-size: 0.88rem;
+            }
+
+            .title {
+                font-size: 1.4rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .admin-header {
+                padding: 10px 14px;
+            }
+
+            .logo-header {
+                font-size: 1.05rem;
+            }
+
+            .logo-header img {
+                width: 32px;
+                height: 32px;
+            }
+
+            .btn-logout {
+                padding: 6px 12px;
+                font-size: 0.82rem;
+            }
+
+            .btn-novo, .btn-estoque {
+                padding: 8px 12px;
+                font-size: 0.85rem;
+                flex: 1 1 auto;
+                text-align: center;
+            }
+        }
+
         footer {
             text-align: center !important;
             padding: 15px;
@@ -348,6 +406,7 @@ $page_name = "Listar Produtos";
                 <div class="alerta <?= $tipo_alerta ?>"><?= htmlspecialchars($mensagem) ?></div>
             <?php endif; ?>
 
+            <div class="tabela-wrapper">
             <table>
                 <thead>
                     <tr>
@@ -390,6 +449,7 @@ $page_name = "Listar Produtos";
                     <?php endif; ?>
                 </tbody>
             </table>
+            </div>
 
             <div>
                 <a href="painel_gestor.php" class="btn-voltar-link">&larr; Voltar ao Painel do Gestor</a>

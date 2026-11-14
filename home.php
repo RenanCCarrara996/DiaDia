@@ -265,11 +265,17 @@ $page_name = "Início - Supermercado";
             background: white;
             padding: 15px;
             border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.06);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             position: relative;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
         }
 
         .product-img {
@@ -407,6 +413,95 @@ $page_name = "Início - Supermercado";
 
         .btn-comprar:active {
             transform: scale(0.98);
+        }
+
+        /* Responsividade e Fluidez Mobile */
+        @media (max-width: 768px) {
+            .admin-header {
+                padding: 12px 18px;
+                gap: 10px;
+            }
+
+            .logo-header {
+                font-size: 1.1rem;
+            }
+
+            .logo-header img {
+                width: 34px;
+                height: 34px;
+            }
+
+            .container-principal {
+                padding: 20px 14px;
+                margin: 20px auto;
+                border-radius: 6px;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 12px;
+            }
+
+            .product-card {
+                padding: 12px;
+            }
+
+            .product-img, .product-img-vazia {
+                height: 115px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .admin-header {
+                flex-wrap: wrap;
+                justify-content: space-between;
+                padding: 10px 12px;
+            }
+
+            .admin-header > div:nth-child(2) {
+                order: 3;
+                width: 100%;
+                align-items: flex-start !important;
+                margin-top: 4px;
+            }
+
+            .header-actions {
+                gap: 8px;
+            }
+
+            .btn-carrinho-topo {
+                padding: 7px 11px;
+                font-size: 0.82rem;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .product-card {
+                padding: 10px;
+            }
+
+            .product-img, .product-img-vazia {
+                height: 100px;
+            }
+
+            .categories {
+                gap: 6px;
+                margin-bottom: 18px;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .cat-btn {
+                padding: 6px 12px;
+                font-size: 0.82rem;
+            }
+
+            .btn-comprar {
+                padding: 7px;
+                font-size: 0.88rem;
+            }
         }
 
         footer {

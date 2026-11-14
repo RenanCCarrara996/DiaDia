@@ -124,13 +124,20 @@ $page_name = "Carrinho de Compras";
             font-weight: 600;
         }
 
+        .tabela-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 20px;
             background-color: #ffffff;
-            border-radius: 6px;
-            overflow: hidden;
         }
 
         th, td {
@@ -276,6 +283,54 @@ $page_name = "Carrinho de Compras";
             color: #ffffff;
         }
 
+        /* Responsividade e Fluidez Mobile */
+        @media (max-width: 768px) {
+            .admin-header {
+                padding: 12px 18px;
+            }
+
+            main {
+                padding: 20px 12px;
+            }
+
+            .container {
+                padding: 20px 14px;
+            }
+
+            th, td {
+                padding: 10px 12px;
+                font-size: 0.88rem;
+            }
+
+            .title {
+                font-size: 1.35rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-carrinho {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .btn-voltar {
+                font-size: 0.88rem;
+            }
+
+            .resumo-pedido {
+                padding: 15px 12px;
+            }
+
+            .resumo-linha {
+                font-size: 0.9rem;
+            }
+
+            .resumo-linha.total {
+                font-size: 1.15rem;
+            }
+        }
+
         footer {
             text-align: center !important;
             padding: 15px;
@@ -328,6 +383,7 @@ $page_name = "Carrinho de Compras";
 
                 $tem_problema_estoque = false;
             ?>
+                <div class="tabela-wrapper">
                 <table>
                     <thead>
                         <tr>
@@ -383,6 +439,7 @@ $page_name = "Carrinho de Compras";
                         ?>
                     </tbody>
                 </table>
+                </div>
 
                 <div class="resumo-pedido">
                     <div class="resumo-titulo">Resumo do Pedido</div>

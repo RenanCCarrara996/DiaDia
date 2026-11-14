@@ -251,6 +251,30 @@ $page_name = "Login";
             color: #ffffff;
         }
 
+        /* Responsividade e Fluidez Mobile */
+        @media (max-width: 480px) {
+            .admin-header {
+                padding: 12px 16px;
+            }
+
+            main {
+                padding: 20px 14px;
+            }
+
+            .login-container {
+                padding: 24px 18px;
+            }
+
+            .title {
+                font-size: 1.35rem;
+            }
+
+            .painel-links div {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
         /* FOOTER PERFEITAMENTE CENTRALIZADO */
         footer {
             text-align: center !important;

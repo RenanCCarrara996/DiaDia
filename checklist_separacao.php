@@ -225,10 +225,41 @@ mysqli_stmt_close($stmt_itens);
             border: 1px solid #f5c6cb;
         }
 
+        .tabela-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 25px;
+            border-radius: 6px;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 25px;
+        }
+
+        /* Responsividade Mobile */
+        @media (max-width: 600px) {
+            .container {
+                padding: 18px 12px;
+                margin: 15px auto;
+            }
+
+            .botoes {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .botoes > * {
+                width: 100%;
+                text-align: center;
+            }
+
+            .btn {
+                width: 100%;
+                display: block;
+                box-sizing: border-box;
+            }
         }
 
         th, td {
@@ -324,6 +355,7 @@ mysqli_stmt_close($stmt_itens);
         <?php endif; ?>
 
         <form method="POST">
+            <div class="tabela-wrapper">
             <table>
                 <thead>
                     <tr>
@@ -353,6 +385,7 @@ mysqli_stmt_close($stmt_itens);
                     <?php endforeach; ?>
                 </tbody>
             </table>
+            </div>
 
             <div class="botoes">
                 <a href="listar_pedidos_separacao.php" class="btn btn-voltar">Sair sem Salvar</a>
