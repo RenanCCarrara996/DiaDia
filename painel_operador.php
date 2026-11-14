@@ -185,7 +185,7 @@ $page_name = "Painel do Operador";
             Dia a Dia!
         </a>
         <!-- Redireciona para o arquivo de logout que fizemos na pasta php -->
-        <a href="php/logout.php" class="btn-logout">Sair / Logout</a>
+        <a href="logout.php" class="btn-logout">Sair / Logout</a>
     </header>
 
     <main>
