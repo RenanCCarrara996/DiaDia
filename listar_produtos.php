@@ -33,6 +33,31 @@ if (isset($_GET['acao']) && $_GET['acao'] === 'excluir' && isset($_GET['id'])) {
     }
 }
 
+// Processa atualização direta da quantidade de estoque pelo gestor via POST
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['atualizar_estoque'])) {
+    $id_prod_upd = intval($_POST['id_produto'] ?? 0);
+    $nova_qtd = intval($_POST['qtd_estoque'] ?? 0);
+
+    if ($id_prod_upd > 0 && $nova_qtd >= 0) {
+        $sql_upd = "UPDATE produto SET qtd_estoque = ? WHERE id_produto = ?";
+        $stmt_u = mysqli_prepare($con, $sql_upd);
+        if ($stmt_u) {
+            mysqli_stmt_bind_param($stmt_u, "ii", $nova_qtd, $id_prod_upd);
+            if (mysqli_stmt_execute($stmt_u)) {
+                $mensagem = "Estoque do produto atualizado com sucesso para {$nova_qtd} unidade(s)!";
+                $tipo_alerta = "sucesso";
+            } else {
+                $mensagem = "Erro ao atualizar estoque: " . mysqli_error($con);
+                $tipo_alerta = "erro";
+            }
+            mysqli_stmt_close($stmt_u);
+        }
+    } else {
+        $mensagem = "A quantidade de estoque não pode ser negativa.";
+        $tipo_alerta = "erro";
+    }
+}
+
 // Busca os produtos fazendo JOIN com a tabela categoria para exibir o nome da categoria
 $sql = "SELECT p.id_produto, p.nome_produto, p.preco, p.qtd_estoque, c.nome_categoria 
         FROM produto p 
@@ -153,7 +178,46 @@ $page_name = "Listar Produtos";
             transition: background 0.2s;
         }
 
-        .btn-novo:hover {
+        .btn-estoque {
+            display: inline-block;
+            background-color: #1e4620;
+            color: #ffffff;
+            border: 1px solid #a5d6a7;
+            padding: 10px 15px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+        }
+
+        .btn-estoque:hover {
+            background-color: #153216;
+            color: #ffffff;
+        }
+
+        .link-estoque {
+            color: #2e7d32;
+        }
+
+        .link-estoque:hover {
+            text-decoration: underline;
+        }
+
+        .btn-salvar-rapido {
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-salvar-rapido:hover {
             background-color: #1b5e20;
         }
 
@@ -275,7 +339,10 @@ $page_name = "Listar Produtos";
             <h1 class="title">Inventário de Produtos</h1>
             <p class="subtitle">Consulte o catálogo de produtos e os níveis atuais de estoque.</p>
 
-            <a href="cadastrar_produto.php" class="btn-novo">+ Cadastrar Novo Produto</a>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">
+                <a href="cadastrar_produto.php" class="btn-novo" style="margin-bottom: 0;">+ Cadastrar Novo Produto</a>
+                <a href="gerenciar_estoque.php" class="btn-estoque" style="margin-bottom: 0;">📦 Gerenciar Estoque</a>
+            </div>
 
             <?php if (!empty($mensagem)): ?>
                 <div class="alerta <?= $tipo_alerta ?>"><?= htmlspecialchars($mensagem) ?></div>
@@ -301,11 +368,16 @@ $page_name = "Listar Produtos";
                                 <td><?= htmlspecialchars($prod['nome_categoria'] ?? 'Sem Categoria') ?></td>
                                 <td>R$ <?= number_format($prod['preco'], 2, ',', '.') ?></td>
                                 <td>
-                                    <span class="<?= ($prod['qtd_estoque'] <= 5) ? 'estoque-baixo' : '' ?>">
-                                        <?= $prod['qtd_estoque'] ?> un.
-                                    </span>
+                                    <form method="POST" style="display:inline-flex; gap:6px; align-items:center; margin:0;">
+                                        <input type="hidden" name="id_produto" value="<?= $prod['id_produto'] ?>">
+                                        <input type="hidden" name="atualizar_estoque" value="1">
+                                        <input type="number" name="qtd_estoque" value="<?= $prod['qtd_estoque'] ?>" min="0" required
+                                               style="width: 65px; padding: 4px 6px; border: 1px solid <?= ($prod['qtd_estoque'] <= 5) ? '#d9534f' : '#ccc' ?>; border-radius: 4px; text-align: center; font-weight: bold; <?= ($prod['qtd_estoque'] <= 5) ? 'color: #d9534f;' : '' ?>">
+                                        <button type="submit" class="btn-salvar-rapido">Salvar</button>
+                                    </form>
                                 </td>
                                 <td style="text-align: right;">
+                                    <a href="gerenciar_estoque.php?busca=<?= urlencode($prod['nome_produto']) ?>" class="acoes-link link-estoque">Estoque</a>
                                     <a href="editar_produto.php?id=<?= $prod['id_produto'] ?>" class="acoes-link link-editar">Editar</a>
                                     <a href="listar_produtos.php?acao=excluir&id=<?= $prod['id_produto'] ?>" class="acoes-link link-excluir" onclick="return confirm('Tem certeza que deseja excluir este produto?');">Excluir</a>
                                 </td>

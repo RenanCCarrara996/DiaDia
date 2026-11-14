@@ -2,6 +2,8 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
+// Trava de segurança: Permite operadores, gestores e administradores
 if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'operador' && $_SESSION['perfil'] !== 'gestor' && $_SESSION['perfil'] !== 'admin')) {
     header("Location: login_funcionario.php");
     exit;
@@ -10,6 +12,11 @@ require_once 'php/conexao.php';
 
 $mensagem = '';
 $tipo_alerta = '';
+
+// Determina o link de retorno baseado no perfil do usuário autenticado
+$link_painel = (isset($_SESSION['perfil']) && ($_SESSION['perfil'] === 'gestor' || $_SESSION['perfil'] === 'admin')) 
+    ? 'painel_gestor.php' 
+    : 'painel_operador.php';
 
 // Processa a atualização do estoque via POST
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['atualizar_estoque'])) {
@@ -21,10 +28,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['atualizar_estoque'])) 
         $stmt_upd = mysqli_prepare($con, $sql_upd);
         if ($stmt_upd) {
             mysqli_stmt_bind_param($stmt_upd, "ii", $nova_qtd, $id_produto);
-            mysqli_stmt_execute($stmt_upd);
-            $mensagem = "Estoque atualizado com sucesso!";
-            $tipo_alerta = "sucesso";
+            if (mysqli_stmt_execute($stmt_upd)) {
+                $mensagem = "Estoque do produto atualizado com sucesso para {$nova_qtd} unidade(s)!";
+                $tipo_alerta = "sucesso";
+            } else {
+                $mensagem = "Erro ao atualizar estoque: " . mysqli_error($con);
+                $tipo_alerta = "erro";
+            }
             mysqli_stmt_close($stmt_upd);
+        } else {
+            $mensagem = "Erro na preparação da consulta: " . mysqli_error($con);
+            $tipo_alerta = "erro";
         }
     } else {
         $mensagem = "A quantidade não pode ser negativa.";
@@ -32,19 +46,32 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['atualizar_estoque'])) 
     }
 }
 
-// Filtro de busca via GET (Corrigido de 'nome' para 'nome_produto')
+// Filtro de busca via GET (busca por nome ou ID do produto)
 $busca = trim($_GET['busca'] ?? '');
-$sql_busca = "SELECT id_produto, codigo_barras, nome_produto, qtd_estoque, preco FROM produto";
+$sql_busca = "SELECT p.id_produto, p.nome_produto, p.qtd_estoque, p.preco, c.nome_categoria 
+              FROM produto p 
+              LEFT JOIN categoria c ON p.id_categoria = c.id_categoria";
+
 if ($busca !== '') {
-    $sql_busca .= " WHERE nome_produto LIKE ? OR codigo_barras = ?";
+    if (is_numeric($busca)) {
+        $sql_busca .= " WHERE p.nome_produto LIKE ? OR p.id_produto = ?";
+    } else {
+        $sql_busca .= " WHERE p.nome_produto LIKE ?";
+    }
 }
+$sql_busca .= " ORDER BY p.nome_produto ASC";
 
 $produtos = [];
 $stmt = mysqli_prepare($con, $sql_busca);
 if ($stmt) {
     if ($busca !== '') {
         $termo = "%{$busca}%";
-        mysqli_stmt_bind_param($stmt, "ss", $termo, $busca);
+        if (is_numeric($busca)) {
+            $id_busca = intval($busca);
+            mysqli_stmt_bind_param($stmt, "si", $termo, $id_busca);
+        } else {
+            mysqli_stmt_bind_param($stmt, "s", $termo);
+        }
     }
     mysqli_stmt_execute($stmt);
     $resultado = mysqli_stmt_get_result($stmt);
@@ -122,7 +149,7 @@ $page_name = "Controle de Estoque";
 
         .container {
             width: 100%;
-            max-width: 1000px;
+            max-width: 1050px;
             margin: 40px auto;
             background: #1e4620; /* Bloco container em verde escuro */
             padding: 35px;
@@ -219,7 +246,7 @@ $page_name = "Controle de Estoque";
             overflow-x: auto;
             background-color: white;
             border-radius: 6px;
-            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
         }
 
         table {
@@ -240,13 +267,40 @@ $page_name = "Controle de Estoque";
             font-weight: 600;
         }
 
+        .badge-estoque {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 6px;
+        }
+
+        .badge-baixo {
+            background-color: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+
+        .badge-zerado {
+            background-color: #b71c1c;
+            color: #ffffff;
+        }
+
+        .badge-ok {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+
         .input-qtd {
-            width: 80px;
+            width: 85px;
             padding: 6px 8px;
             border: 1px solid #ccc;
             border-radius: 4px;
             font-size: 0.95rem;
             outline: none;
+            text-align: center;
         }
 
         .input-qtd:focus {
@@ -256,12 +310,24 @@ $page_name = "Controle de Estoque";
         .btn-salvar {
             background-color: #2e7d32;
             color: white;
-            padding: 6px 12px;
+            padding: 6px 14px;
             font-size: 0.9rem;
         }
 
         .btn-salvar:hover {
             background-color: #1b5e20;
+        }
+
+        .btn-editar-prod {
+            color: #1e4620;
+            font-size: 0.85rem;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .btn-editar-prod:hover {
+            text-decoration: underline;
         }
 
         footer {
@@ -280,24 +346,24 @@ $page_name = "Controle de Estoque";
 </head>
 <body>
     <header class="admin-header">
-        <a href="painel_operador.php" class="logo-header">
+        <a href="<?= $link_painel ?>" class="logo-header">
             <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
             Dia a Dia!
         </a>
-        <a href="painel_operador.php" class="btn-voltar">&larr; Voltar ao Painel</a>
+        <a href="<?= $link_painel ?>" class="btn-voltar">&larr; Voltar ao Painel</a>
     </header>
 
     <main style="flex: 1; display: flex; justify-content: center; align-items: center; padding: 40px 20px;">
         <div class="container">
-            <h2>Controle de Estoque</h2>
-            <p class="subtitle">Atualize rapidamente as quantidades disponíveis no inventário.</p>
+            <h2>Gestão e Controle de Estoque</h2>
+            <p class="subtitle">Atualize rapidamente as quantidades disponíveis dos produtos no estoque.</p>
             
             <?php if (!empty($mensagem)): ?>
                 <div class="alerta <?= $tipo_alerta ?>"><?= htmlspecialchars($mensagem) ?></div>
             <?php endif; ?>
 
             <form method="GET" class="barra-busca">
-                <input type="text" name="busca" placeholder="Buscar por nome ou código de barras..." value="<?= htmlspecialchars($busca) ?>">
+                <input type="text" name="busca" placeholder="Buscar por nome ou ID do produto..." value="<?= htmlspecialchars($busca) ?>">
                 <button type="submit" class="btn btn-busca">Buscar</button>
                 <a href="gerenciar_estoque.php" class="btn btn-limpar">Limpar</a>
             </form>
@@ -306,30 +372,44 @@ $page_name = "Controle de Estoque";
                 <table>
                     <thead>
                         <tr>
-                            <th>Código</th>
+                            <th style="width: 70px;">ID</th>
                             <th>Produto</th>
-                            <th>Preço</th>
-                            <th>Estoque Atual</th>
+                            <th>Categoria</th>
+                            <th>Preço Unitário</th>
+                            <th style="width: 280px;">Alterar Estoque</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($produtos as $p): ?>
                         <tr>
-                            <td><?= htmlspecialchars($p['codigo_barras'] ?? 'N/D') ?></td>
-                            <td><?= htmlspecialchars($p['nome_produto']) ?></td>
+                            <td>#<?= $p['id_produto'] ?></td>
+                            <td>
+                                <strong><?= htmlspecialchars($p['nome_produto']) ?></strong>
+                                <?php if ($p['qtd_estoque'] <= 0): ?>
+                                    <span class="badge-estoque badge-zerado">Esgotado</span>
+                                <?php elseif ($p['qtd_estoque'] <= 5): ?>
+                                    <span class="badge-estoque badge-baixo">Estoque Baixo</span>
+                                <?php else: ?>
+                                    <span class="badge-estoque badge-ok">Normal</span>
+                                <?php endif; ?>
+                            </td>
+                            <td><?= htmlspecialchars($p['nome_categoria'] ?? 'Sem Categoria') ?></td>
                             <td>R$ <?= number_format($p['preco'], 2, ',', '.') ?></td>
                             <td>
-                                <form method="POST" style="display:flex; gap:10px; align-items:center; margin:0;">
+                                <form method="POST" style="display:flex; gap:8px; align-items:center; margin:0;">
                                     <input type="hidden" name="id_produto" value="<?= $p['id_produto'] ?>">
                                     <input type="hidden" name="atualizar_estoque" value="1">
                                     <input type="number" name="qtd_estoque" class="input-qtd" value="<?= $p['qtd_estoque'] ?>" min="0" required>
                                     <button type="submit" class="btn btn-salvar">Salvar</button>
+                                    <?php if (isset($_SESSION['perfil']) && ($_SESSION['perfil'] === 'gestor' || $_SESSION['perfil'] === 'admin')): ?>
+                                        <a href="editar_produto.php?id=<?= $p['id_produto'] ?>" class="btn-editar-prod" title="Editar cadastro completo">Editar</a>
+                                    <?php endif; ?>
                                 </form>
                             </td>
                         </tr>
                         <?php endforeach; ?>
                         <?php if (empty($produtos)): ?>
-                            <tr><td colspan='4' style='text-align: center; color: #666; padding: 20px; background: #fff;'>Nenhum produto encontrado.</td></tr>
+                            <tr><td colspan='5' style='text-align: center; color: #666; padding: 25px; background: #fff;'>Nenhum produto encontrado.</td></tr>
                         <?php endif; ?>
                     </tbody>
                 </table>

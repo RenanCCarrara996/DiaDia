@@ -115,7 +115,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 }
 
 // 4. BUSCA A LISTA DE ITENS PARA EXIBIR NA TELA
-$sql_itens = "SELECT ip.id_produto, ip.quantidade, ip.separado, pr.nome_produto, pr.codigo_barras 
+$sql_itens = "SELECT ip.id_produto, ip.quantidade, ip.separado, pr.nome_produto 
               FROM item_pedido ip
               JOIN produto pr ON ip.id_produto = pr.id_produto
               WHERE ip.id_pedido = ?";
@@ -344,7 +344,7 @@ mysqli_stmt_close($stmt_itens);
                                 <?= $item['quantidade'] ?>x
                             </td>
                             <td>
-                                <?= htmlspecialchars($item['codigo_barras']) ?>
+                                #<?= htmlspecialchars($item['id_produto']) ?>
                             </td>
                             <td>
                                 <?= htmlspecialchars($item['nome_produto']) ?>

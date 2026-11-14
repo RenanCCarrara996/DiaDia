@@ -228,6 +228,16 @@ if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSIO
                 <div style="display: flex; gap: 15px; flex-wrap: wrap;">
                     <a href="listar_produtos.php" class="btn-acao btn-primary">Listar Produtos</a>
                     <a href="cadastrar_produto.php" class="btn-acao btn-success">Cadastrar Novo Produto</a>
+                    <a href="gerenciar_estoque.php" class="btn-acao btn-primary">Controle de Estoque</a>
+                </div>
+            </div>
+
+            <!-- Seção de Gestão de Estoque -->
+            <div class="card-secao">
+                <h3>Gestão de Estoque</h3>
+                <p>Controle e altere em tempo real as quantidades de produtos disponíveis no inventário:</p>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <a href="gerenciar_estoque.php" class="btn-acao btn-success">Gerenciar Quantidades em Estoque</a>
                 </div>
             </div>
         </div>
