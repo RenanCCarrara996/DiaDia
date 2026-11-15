@@ -65,7 +65,7 @@ $page_name = "Início - Supermercado";
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
             width: 100%;
         }
 
@@ -191,10 +191,11 @@ $page_name = "Início - Supermercado";
         .container-principal {
             width: 100%;
             max-width: 800px;
-            background: #1e4620; /* Bloco container em verde escuro */
+            background: #1e4620;
+            /* Bloco container em verde escuro */
             padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
         }
 
         .search-bar {
@@ -243,7 +244,8 @@ $page_name = "Início - Supermercado";
             white-space: nowrap;
         }
 
-        .cat-btn.active, .cat-btn:hover {
+        .cat-btn.active,
+        .cat-btn:hover {
             background-color: #2e7d32;
             color: white;
             border-color: #2e7d32;
@@ -265,7 +267,7 @@ $page_name = "Início - Supermercado";
             background: white;
             padding: 15px;
             border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -275,7 +277,7 @@ $page_name = "Início - Supermercado";
 
         .product-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
         }
 
         .product-img {
@@ -399,7 +401,7 @@ $page_name = "Início - Supermercado";
             font-weight: bold;
             padding: 3px 8px;
             border-radius: 4px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
             z-index: 2;
         }
 
@@ -446,7 +448,8 @@ $page_name = "Início - Supermercado";
                 padding: 12px;
             }
 
-            .product-img, .product-img-vazia {
+            .product-img,
+            .product-img-vazia {
                 height: 115px;
             }
         }
@@ -458,7 +461,7 @@ $page_name = "Início - Supermercado";
                 padding: 10px 12px;
             }
 
-            .admin-header > div:nth-child(2) {
+            .admin-header>div:nth-child(2) {
                 order: 3;
                 width: 100%;
                 align-items: flex-start !important;
@@ -483,7 +486,8 @@ $page_name = "Início - Supermercado";
                 padding: 10px;
             }
 
-            .product-img, .product-img-vazia {
+            .product-img,
+            .product-img-vazia {
                 height: 100px;
             }
 
@@ -528,7 +532,8 @@ $page_name = "Início - Supermercado";
             Dia a Dia!
         </a>
         <div style="display: flex; flex-direction: column; align-items: flex-end;">
-            <small style="font-size: 0.85rem; color: #555;">Olá, <strong><?= htmlspecialchars($nome_usuario) ?></strong></small>
+            <small style="font-size: 0.85rem; color: #555;">Olá,
+                <strong><?= htmlspecialchars($nome_usuario) ?></strong></small>
         </div>
         <div class="header-actions">
             <a href="carrinho.php" class="btn-carrinho-topo">🛒 Carrinho (<?= $qtd_carrinho ?>)</a>
@@ -579,15 +584,15 @@ $page_name = "Início - Supermercado";
                             if (str_starts_with($img, 'http')) {
                                 // Imagem hospedada no ImgBB — usa diretamente
                                 $arquivo_img = $img;
-                                $existe_img  = true;
+                                $existe_img = true;
                             } else {
                                 // Imagem local legada — verifica se o arquivo existe no servidor
                                 $arquivo_img = 'assets/img/produtos/' . $img;
-                                $existe_img  = file_exists(__DIR__ . '/' . $arquivo_img);
+                                $existe_img = file_exists(__DIR__ . '/' . $arquivo_img);
                             }
                         } else {
                             $arquivo_img = '';
-                            $existe_img  = false;
+                            $existe_img = false;
                         }
                         ?>
                         <?php
@@ -601,16 +606,17 @@ $page_name = "Início - Supermercado";
                             <div>
                                 <?php if ($existe_img): ?>
                                     <img src="<?= htmlspecialchars($arquivo_img) ?>"
-                                         alt="<?= htmlspecialchars($produto['nome_produto']) ?>"
-                                         class="product-img" loading="lazy" style="<?= $esta_esgotado ? 'opacity: 0.6; filter: grayscale(80%);' : '' ?>">
+                                        alt="<?= htmlspecialchars($produto['nome_produto']) ?>" class="product-img" loading="lazy"
+                                        style="<?= $esta_esgotado ? 'opacity: 0.6; filter: grayscale(80%);' : '' ?>">
                                 <?php else: ?>
                                     <div class="product-img-vazia">Sem foto</div>
                                 <?php endif; ?>
-                                <div style="font-size: 14px; font-weight: bold; color: #333;"><?php echo htmlspecialchars($produto['nome_produto']); ?></div>
+                                <div style="font-size: 14px; font-weight: bold; color: #333;">
+                                    <?php echo htmlspecialchars($produto['nome_produto']); ?></div>
                             </div>
                             <div>
                                 <div class="price">R$ <?php echo number_format($produto['preco'], 2, ',', '.'); ?></div>
-                                
+
                                 <?php if ($esta_esgotado): ?>
                                     <button type="button" class="btn-comprar btn-esgotado" disabled>
                                         Indisponível
@@ -622,11 +628,16 @@ $page_name = "Início - Supermercado";
                                     <!-- Seletor de quantidade com trava de estoque -->
                                     <div class="seletor-qtd-container">
                                         <div class="controle-qtd">
-                                            <button type="button" class="btn-step" onclick="alterarQtd(<?= $produto['id_produto'] ?>, -1, <?= $estoque_item ?>)" title="Diminuir">-</button>
+                                            <button type="button" class="btn-step"
+                                                onclick="alterarQtd(<?= $produto['id_produto'] ?>, -1, <?= $estoque_item ?>)"
+                                                title="Diminuir">-</button>
                                             <span id="qtd-val-<?= $produto['id_produto'] ?>" class="qtd-display">1</span>
-                                            <button type="button" class="btn-step" onclick="alterarQtd(<?= $produto['id_produto'] ?>, 1, <?= $estoque_item ?>)" title="Aumentar">+</button>
+                                            <button type="button" class="btn-step"
+                                                onclick="alterarQtd(<?= $produto['id_produto'] ?>, 1, <?= $estoque_item ?>)"
+                                                title="Aumentar">+</button>
                                         </div>
-                                        <button type="button" class="btn-comprar" id="btn-comprar-<?= $produto['id_produto'] ?>" onclick="adicionarAoCarrinho(<?= $produto['id_produto'] ?>, <?= $estoque_item ?>)">
+                                        <button type="button" class="btn-comprar" id="btn-comprar-<?= $produto['id_produto'] ?>"
+                                            onclick="adicionarAoCarrinho(<?= $produto['id_produto'] ?>, <?= $estoque_item ?>)">
                                             Adicionar
                                         </button>
                                     </div>
@@ -635,7 +646,9 @@ $page_name = "Início - Supermercado";
                         </div>
                     <?php endwhile; ?>
                 <?php else: ?>
-                    <p style="color: #666; grid-column: 1 / -1; text-align: center; padding: 20px; background: white; border-radius: 6px;">Nenhum produto encontrado.</p>
+                    <p
+                        style="color: #666; grid-column: 1 / -1; text-align: center; padding: 20px; background: white; border-radius: 6px;">
+                        Nenhum produto encontrado.</p>
                 <?php endif; ?>
             </div>
         </div>
