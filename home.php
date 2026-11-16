@@ -2,12 +2,8 @@
 require_once 'php/verificacao_sessao.php';
 exigir_perfil(['cliente']);
 
-// Ativa exibição de erros para debug se precisar
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
-// Puxa a conexão centralizada do projeto (a variável criada lá se chama $con)
-require __DIR__ . '/php/conexao.php';
+require_once 'php/conexao.php';
+require_once 'php/funcoes.php';
 
 // Busca apenas categorias existentes no banco de dados
 $sql_cats = "SELECT id_categoria, nome_categoria FROM categoria ORDER BY nome_categoria ASC";
@@ -42,12 +38,9 @@ if ($cat_filtro > 0 && !empty($termo_busca)) {
     $resultado = mysqli_query($con, $sql);
 }
 
-// Puxa o nome do utilizador da sessão, se existir
 $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Visitante';
-
-// Conta quantos itens diferentes estão no carrinho para exibir um badge opcional
-$qtd_carrinho = isset($_SESSION['carrinho']) ? count($_SESSION['carrinho']) : 0;
-$page_name = "Início - Supermercado";
+$resumo_carrinho = calcular_resumo_carrinho();
+$qtd_carrinho = $resumo_carrinho['total_produtos'];
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -126,7 +119,6 @@ $page_name = "Início - Supermercado";
             background-color: #1b5e20;
         }
 
-        /* Botão de Logout customizado mantendo a estrutura original */
         .Btn {
             display: flex;
             align-items: center;
@@ -207,7 +199,6 @@ $page_name = "Início - Supermercado";
             width: 100%;
             max-width: 800px;
             background: #1e4620;
-            /* Bloco container em verde escuro */
             padding: 35px;
             border-radius: 8px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
@@ -432,7 +423,6 @@ $page_name = "Início - Supermercado";
             transform: scale(0.98);
         }
 
-        /* Responsividade e Fluidez Mobile */
         @media (max-width: 768px) {
             .admin-header {
                 padding: 12px 18px;
@@ -540,9 +530,8 @@ $page_name = "Início - Supermercado";
 
 <body>
 
-    <!-- Cabeçalho padronizado -->
     <header class="admin-header">
-        <a href="index.php" class="logo-header">
+        <a href="home.php" class="logo-header">
             <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
             Dia a Dia!
         </a>
@@ -567,19 +556,16 @@ $page_name = "Início - Supermercado";
 
     <main>
         <div class="container-principal">
-            <!-- Barra de Pesquisa -->
             <form method="GET" action="">
                 <input type="text" name="busca" class="search-bar" placeholder="Buscar arroz, leite, frutas..."
-                    value="<?php echo htmlspecialchars($termo_busca); ?>">
+                    value="<?= htmlspecialchars($termo_busca) ?>">
             </form>
 
-            <!-- Banner "Retire sem fila" -->
             <div class="banner">
                 <strong>Retire sem fila</strong>
                 <p style="margin: 5px 0 0 0; font-size: 13px;">Peça pelo app e retire no balcão da loja</p>
             </div>
 
-            <!-- Filtros por Categoria -->
             <div class="categories">
                 <a href="home.php" class="cat-btn <?= ($cat_filtro === 0) ? 'active' : '' ?>"
                     style="text-decoration: none;">Todos</a>
@@ -594,30 +580,12 @@ $page_name = "Início - Supermercado";
                 <?php endif; ?>
             </div>
 
-            <!-- Seção: Mais comprados / Produtos -->
             <h3>Mais comprados</h3>
             <div class="products-grid">
-                <?php if ($resultado && $resultado->num_rows > 0): ?>
-                    <?php while ($produto = $resultado->fetch_assoc()): ?>
+                <?php if ($resultado && mysqli_num_rows($resultado) > 0): ?>
+                    <?php while ($produto = mysqli_fetch_assoc($resultado)): ?>
                         <?php
-                        // Suporta imagens novas (URL completa do ImgBB) e legado (arquivo local)
-                        $img = $produto['imagem'];
-                        if (!empty($img)) {
-                            if (str_starts_with($img, 'http')) {
-                                // Imagem hospedada no ImgBB — usa diretamente
-                                $arquivo_img = $img;
-                                $existe_img = true;
-                            } else {
-                                // Imagem local legada — verifica se o arquivo existe no servidor
-                                $arquivo_img = 'assets/img/produtos/' . $img;
-                                $existe_img = file_exists(__DIR__ . '/' . $arquivo_img);
-                            }
-                        } else {
-                            $arquivo_img = '';
-                            $existe_img = false;
-                        }
-                        ?>
-                        <?php
+                        $arquivo_img = obter_imagem_produto($produto['imagem']);
                         $estoque_item = intval($produto['qtd_estoque'] ?? 0);
                         $esta_esgotado = ($estoque_item <= 0);
                         ?>
@@ -626,7 +594,7 @@ $page_name = "Início - Supermercado";
                                 <span class="badge-esgotado">Esgotado</span>
                             <?php endif; ?>
                             <div>
-                                <?php if ($existe_img): ?>
+                                <?php if ($arquivo_img): ?>
                                     <img src="<?= htmlspecialchars($arquivo_img) ?>"
                                         alt="<?= htmlspecialchars($produto['nome_produto']) ?>" class="product-img" loading="lazy"
                                         style="<?= $esta_esgotado ? 'opacity: 0.6; filter: grayscale(80%);' : '' ?>">
@@ -634,11 +602,11 @@ $page_name = "Início - Supermercado";
                                     <div class="product-img-vazia">Sem foto</div>
                                 <?php endif; ?>
                                 <div style="font-size: 14px; font-weight: bold; color: #333;">
-                                    <?php echo htmlspecialchars($produto['nome_produto']); ?>
+                                    <?= htmlspecialchars($produto['nome_produto']) ?>
                                 </div>
                             </div>
                             <div>
-                                <div class="price">R$ <?php echo number_format($produto['preco'], 2, ',', '.'); ?></div>
+                                <div class="price"><?= formatar_moeda($produto['preco']) ?></div>
 
                                 <?php if ($esta_esgotado): ?>
                                     <button type="button" class="btn-comprar btn-esgotado" disabled>
@@ -648,7 +616,6 @@ $page_name = "Início - Supermercado";
                                     <?php if ($estoque_item <= 5): ?>
                                         <div class="aviso-estoque">Apenas <?= $estoque_item ?> un. restantes!</div>
                                     <?php endif; ?>
-                                    <!-- Seletor de quantidade com trava de estoque -->
                                     <div class="seletor-qtd-container">
                                         <div class="controle-qtd">
                                             <button type="button" class="btn-step"

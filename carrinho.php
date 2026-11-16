@@ -3,13 +3,12 @@ require_once 'php/verificacao_sessao.php';
 exigir_perfil(['cliente']);
 
 require_once 'php/conexao.php';
+require_once 'php/funcoes.php';
 
-// Inicializa o carrinho na sessão se ainda não existir
 if (!isset($_SESSION['carrinho'])) {
     $_SESSION['carrinho'] = array();
 }
 
-// Lógica para remover item do carrinho via GET
 if (isset($_GET['acao']) && $_GET['acao'] === 'remover' && isset($_GET['id'])) {
     $id_remover = intval($_GET['id']);
     unset($_SESSION['carrinho'][$id_remover]);
@@ -18,7 +17,6 @@ if (isset($_GET['acao']) && $_GET['acao'] === 'remover' && isset($_GET['id'])) {
 }
 
 $nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Visitante';
-$page_name = "Carrinho de Compras";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -97,7 +95,6 @@ $page_name = "Carrinho de Compras";
 
         .container {
             background: #1e4620;
-            /* Bloco container em verde escuro */
             padding: 35px;
             border-radius: 8px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
@@ -285,7 +282,6 @@ $page_name = "Carrinho de Compras";
             color: #ffffff;
         }
 
-        /* Responsividade e Fluidez Mobile */
         @media (max-width: 768px) {
             .admin-header {
                 padding: 12px 18px;
@@ -352,7 +348,7 @@ $page_name = "Carrinho de Compras";
 <body>
 
     <header class="admin-header">
-        <a href="index.php" class="logo-header">
+        <a href="home.php" class="logo-header">
             <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
             Dia a Dia!
         </a>
@@ -373,7 +369,6 @@ $page_name = "Carrinho de Compras";
 
             <?php
             if (!empty($_SESSION['carrinho'])):
-                // Consulta o estoque atual de todos os itens presentes no carrinho
                 $estoques_atuais = [];
                 $ids_carrinho = array_keys($_SESSION['carrinho']);
                 $ids_in = implode(',', array_map('intval', $ids_carrinho));
@@ -386,6 +381,7 @@ $page_name = "Carrinho de Compras";
                 }
 
                 $tem_problema_estoque = false;
+                $resumo = calcular_resumo_carrinho();
                 ?>
                 <div class="tabela-wrapper">
                     <table>
@@ -400,10 +396,8 @@ $page_name = "Carrinho de Compras";
                         </thead>
                         <tbody>
                             <?php
-                            $subtotal_produtos = 0;
                             foreach ($_SESSION['carrinho'] as $id_produto => $item):
                                 $subtotal = $item['preco'] * $item['qtd'];
-                                $subtotal_produtos += $subtotal;
                                 $estoque_deste = $estoques_atuais[$id_produto] ?? 0;
                                 $pode_aumentar = ($item['qtd'] < $estoque_deste);
                                 $excede_estoque = ($item['qtd'] > $estoque_deste);
@@ -423,7 +417,7 @@ $page_name = "Carrinho de Compras";
                                             </div>
                                         <?php endif; ?>
                                     </td>
-                                    <td>R$ <?= number_format($item['preco'], 2, ',', '.') ?></td>
+                                    <td><?= formatar_moeda($item['preco']) ?></td>
                                     <td style="white-space: nowrap;">
                                         <div style="display: inline-flex; align-items: center; gap: 8px;">
                                             <a href="carrinho_acao.php?id=<?= $id_produto ?>&acao=diminuir"
@@ -439,15 +433,13 @@ $page_name = "Carrinho de Compras";
                                             <?php endif; ?>
                                         </div>
                                     </td>
-                                    <td>R$ <?= number_format($subtotal, 2, ',', '.') ?></td>
+                                    <td><?= formatar_moeda($subtotal) ?></td>
                                     <td style="text-align: right;">
                                         <a href="carrinho.php?acao=remover&id=<?= $id_produto ?>"
                                             class="link-remover">Remover</a>
                                     </td>
                                 </tr>
-                            <?php endforeach;
-                            $total_geral = $subtotal_produtos + $taxa_entrega;
-                            ?>
+                            <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
@@ -460,7 +452,7 @@ $page_name = "Carrinho de Compras";
                     </div>
                     <div class="resumo-linha total">
                         <span>Subtotal dos Produtos:</span>
-                        <span>R$ <?= number_format($subtotal_produtos, 2, ',', '.') ?></span>
+                        <span><?= formatar_moeda($resumo['subtotal']) ?></span>
                     </div>
                 </div>
 
@@ -478,7 +470,7 @@ $page_name = "Carrinho de Compras";
             <?php endif; ?>
 
             <div>
-                <a href="index.php" class="btn-voltar-link">&larr; Continuar a Comprar</a>
+                <a href="home.php" class="btn-voltar-link">&larr; Continuar a Comprar</a>
             </div>
         </div>
     </main>

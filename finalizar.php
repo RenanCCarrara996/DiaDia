@@ -3,8 +3,8 @@ require_once 'php/verificacao_sessao.php';
 exigir_perfil(['cliente']);
 
 require_once 'php/conexao.php';
+require_once 'php/funcoes.php';
 
-// Trava de segurança: se o carrinho estiver vazio, redireciona de volta para a home
 if (empty($_SESSION['carrinho'])) {
     header("Location: home.php");
     exit;
@@ -14,7 +14,6 @@ $mensagem = '';
 $tipo_alerta = '';
 $pedido_concluido = false;
 
-// Processa a finalização quando o formulário é enviado
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $forma_pagamento = trim($_POST['forma_pagamento'] ?? 'Dinheiro');
     $prefere_delivery = trim($_POST['prefere_delivery'] ?? 'nao');
@@ -26,23 +25,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $mensagem = "Por favor, preencha o endereço completo para entrega.";
         $tipo_alerta = "erro";
     } else {
-        // Valida se algum item do carrinho excede o estoque atual no banco
+        // Valida estoque atual usando a função centralizada
         $itens_invalidos = [];
         foreach ($_SESSION['carrinho'] as $id_p => $item_c) {
-            $stmt_est = mysqli_prepare($con, "SELECT nome_produto, qtd_estoque FROM produto WHERE id_produto = ?");
-            if ($stmt_est) {
-                mysqli_stmt_bind_param($stmt_est, "i", $id_p);
-                mysqli_stmt_execute($stmt_est);
-                $res_est = mysqli_stmt_get_result($stmt_est);
-                if ($prod_est = mysqli_fetch_assoc($res_est)) {
-                    $est_disp = intval($prod_est['qtd_estoque']);
-                    if ($est_disp <= 0) {
-                        $itens_invalidos[] = "{$prod_est['nome_produto']} está esgotado";
-                    } elseif ($item_c['qtd'] > $est_disp) {
-                        $itens_invalidos[] = "{$prod_est['nome_produto']} possui apenas {$est_disp} un. disponíveis (você pediu {$item_c['qtd']})";
-                    }
+            $prod_est = buscar_produto_estoque($con, $id_p);
+            if ($prod_est) {
+                $est_disp = intval($prod_est['qtd_estoque']);
+                if ($est_disp <= 0) {
+                    $itens_invalidos[] = "{$prod_est['nome_produto']} está esgotado";
+                } elseif ($item_c['qtd'] > $est_disp) {
+                    $itens_invalidos[] = "{$prod_est['nome_produto']} possui apenas {$est_disp} un. disponíveis (você pediu {$item_c['qtd']})";
                 }
-                mysqli_stmt_close($stmt_est);
             }
         }
 
@@ -50,16 +43,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $mensagem = "Não foi possível finalizar o pedido devido à falta de estoque: " . implode('; ', $itens_invalidos) . ". Por favor, ajuste o carrinho.";
             $tipo_alerta = "erro";
         } else {
-            // Calcula subtotal e taxa (R$ 3,00 apenas se for entrega)
-            $taxa_entrega = ($prefere_delivery === 'sim') ? 3.00 : 0.00;
-            $subtotal_produtos = 0;
-            foreach ($_SESSION['carrinho'] as $item) {
-                $subtotal_produtos += $item['preco'] * $item['qtd'];
-            }
-            $total_geral = $subtotal_produtos + $taxa_entrega;
+            $resumo = calcular_resumo_carrinho($prefere_delivery === 'sim');
+            $taxa_entrega = $resumo['taxa'];
+            $total_geral = $resumo['total'];
             $tipo_recebimento = ($prefere_delivery === 'sim') ? 'entrega' : 'retirada';
 
-            // 1. Se for delivery, salva o endereço na tabela 'endereco' e captura o ID gerado
+            // 1. Se for delivery, salva o endereço na tabela 'endereco'
             $id_endereco_gerado = null;
             if ($prefere_delivery === 'sim' && !empty($endereco_entrega)) {
                 $cep_limpo = !empty($cep_entrega) ? substr($cep_entrega, 0, 9) : '00000-000';
@@ -106,12 +95,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         }
                     }
 
-                    if ($stmt_item)
+                    if ($stmt_item) {
                         mysqli_stmt_close($stmt_item);
-                    if ($stmt_baixa)
+                    }
+                    if ($stmt_baixa) {
                         mysqli_stmt_close($stmt_baixa);
+                    }
 
-                    // 4. Registra na tabela 'pagamento' com status inicial 'pendente' (CA13)
+                    // 4. Registra na tabela 'pagamento' com status inicial 'pendente'
                     $modalidade_pag = ($forma_pagamento === 'Dinheiro') ? 'presencial' : 'online';
                     $sql_pag = "INSERT INTO pagamento (id_pedido, forma, modalidade, valor, status) VALUES (?, ?, ?, ?, 'pendente')";
                     $stmt_pag = mysqli_prepare($con, $sql_pag);
@@ -121,7 +112,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         mysqli_stmt_close($stmt_pag);
                     }
 
-                    // 5. Se for delivery, cria o registro na tabela 'entrega' com status 'aguardando' (UC05)
+                    // 5. Se for delivery, cria o registro na tabela 'entrega' com status 'aguardando'
                     if ($prefere_delivery === 'sim' && $id_endereco_gerado) {
                         $sql_ent = "INSERT INTO entrega (id_pedido, id_entregador, id_endereco, status_entrega, taxa_entrega) VALUES (?, NULL, ?, 'aguardando', ?)";
                         $stmt_ent = mysqli_prepare($con, $sql_ent);
@@ -132,14 +123,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         }
                     }
 
-                    // 6. Registra na tabela 'historico_status'
-                    $sql_hist = "INSERT INTO historico_status (id_pedido, id_usuario, status, data_hora) VALUES (?, ?, 'recebido', NOW())";
-                    $stmt_hist = mysqli_prepare($con, $sql_hist);
-                    if ($stmt_hist) {
-                        mysqli_stmt_bind_param($stmt_hist, "ii", $id_pedido_gerado, $id_cliente);
-                        mysqli_stmt_execute($stmt_hist);
-                        mysqli_stmt_close($stmt_hist);
-                    }
+                    // 6. Registra na tabela 'historico_status' usando a função centralizada
+                    registrar_historico_status($con, $id_pedido_gerado, $id_cliente, 'recebido');
 
                     unset($_SESSION['carrinho']);
                     $pedido_concluido = true;
@@ -163,12 +148,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 
-$subtotal_inicial = 0;
-if (!empty($_SESSION['carrinho'])) {
-    foreach ($_SESSION['carrinho'] as $item) {
-        $subtotal_inicial += $item['preco'] * $item['qtd'];
-    }
-}
+$resumo_tela = calcular_resumo_carrinho();
+$subtotal_inicial = $resumo_tela['subtotal'];
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -487,13 +468,13 @@ if (!empty($_SESSION['carrinho'])) {
                         ?>
                         <div class="item-linha">
                             <span><?= $item['qtd'] ?>x <?= htmlspecialchars($item['nome']) ?></span>
-                            <span>R$ <?= number_format($subtotal, 2, ',', '.') ?></span>
+                            <span><?= formatar_moeda($subtotal) ?></span>
                         </div>
                     <?php endforeach; ?>
                     <div class="item-linha"
                         style="border-top: 1px dashed #ddd; padding-top: 8px; margin-top: 8px; color: #555;">
                         <span>Subtotal dos produtos:</span>
-                        <span>R$ <?= number_format($subtotal_inicial, 2, ',', '.') ?></span>
+                        <span><?= formatar_moeda($subtotal_inicial) ?></span>
                     </div>
                     <div class="item-linha" style="color: #555;">
                         <span>Taxa de entrega:</span>
@@ -501,7 +482,7 @@ if (!empty($_SESSION['carrinho'])) {
                     </div>
                     <div class="total-linha">
                         <span>Total a Pagar:</span>
-                        <span id="valor-total">R$ <?= number_format($subtotal_inicial, 2, ',', '.') ?></span>
+                        <span id="valor-total"><?= formatar_moeda($subtotal_inicial) ?></span>
                     </div>
                 </div>
 
