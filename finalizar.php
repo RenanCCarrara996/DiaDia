@@ -10,21 +10,69 @@ if (empty($_SESSION['carrinho'])) {
     exit;
 }
 
+$id_cliente = intval($_SESSION['id_usuario']);
 $mensagem = '';
 $tipo_alerta = '';
 $pedido_concluido = false;
 
+// Busca endereços já salvos deste cliente para evitar recadastro desnecessário
+$enderecos_salvos = [];
+$sql_busca_end = "SELECT id_endereco, logradouro, cep FROM endereco WHERE id_usuario = ? ORDER BY id_endereco DESC";
+$stmt_busca_end = mysqli_prepare($con, $sql_busca_end);
+if ($stmt_busca_end) {
+    mysqli_stmt_bind_param($stmt_busca_end, "i", $id_cliente);
+    mysqli_stmt_execute($stmt_busca_end);
+    $res_busca_end = mysqli_stmt_get_result($stmt_busca_end);
+    while ($row_end = mysqli_fetch_assoc($res_busca_end)) {
+        $enderecos_salvos[] = $row_end;
+    }
+    mysqli_stmt_close($stmt_busca_end);
+}
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $forma_pagamento = trim($_POST['forma_pagamento'] ?? 'Dinheiro');
     $prefere_delivery = trim($_POST['prefere_delivery'] ?? 'nao');
-    $endereco_entrega = trim($_POST['endereco_entrega'] ?? '');
-    $cep_entrega = trim($_POST['cep_entrega'] ?? '00000-000');
-    $id_cliente = intval($_SESSION['id_usuario']);
+    $opcao_endereco = trim($_POST['opcao_endereco'] ?? 'novo'); // ID numérico do endereço salvo ou 'novo'
 
-    if ($prefere_delivery === 'sim' && empty($endereco_entrega)) {
-        $mensagem = "Por favor, preencha o endereço completo para entrega.";
-        $tipo_alerta = "erro";
-    } else {
+    // Campos separados para endereço novo
+    $cep_entrega = trim($_POST['cep_entrega'] ?? '');
+    $rua_entrega = trim($_POST['rua_entrega'] ?? '');
+    $numero_entrega = trim($_POST['numero_entrega'] ?? '');
+    $bairro_entrega = trim($_POST['bairro_entrega'] ?? '');
+    $complemento_entrega = trim($_POST['complemento_entrega'] ?? '');
+
+    $erro_validacao_end = false;
+    $id_endereco_gerado = null;
+
+    if ($prefere_delivery === 'sim') {
+        if ($opcao_endereco !== 'novo' && intval($opcao_endereco) > 0) {
+            // Valida se o endereço selecionado realmente pertence ao cliente logado
+            $id_end_escolhido = intval($opcao_endereco);
+            $stmt_valida_end = mysqli_prepare($con, "SELECT id_endereco FROM endereco WHERE id_endereco = ? AND id_usuario = ? LIMIT 1");
+            if ($stmt_valida_end) {
+                mysqli_stmt_bind_param($stmt_valida_end, "ii", $id_end_escolhido, $id_cliente);
+                mysqli_stmt_execute($stmt_valida_end);
+                $res_valida_end = mysqli_stmt_get_result($stmt_valida_end);
+                if ($row_v = mysqli_fetch_assoc($res_valida_end)) {
+                    $id_endereco_gerado = intval($row_v['id_endereco']);
+                } else {
+                    $mensagem = "Endereço selecionado inválido.";
+                    $tipo_alerta = "erro";
+                    $erro_validacao_end = true;
+                }
+                mysqli_stmt_close($stmt_valida_end);
+            }
+        } else {
+            // Valida os campos obrigatórios do novo endereço
+            if (empty($cep_entrega) || empty($rua_entrega) || empty($numero_entrega) || empty($bairro_entrega)) {
+                $mensagem = "Por favor, preencha CEP, Rua, Número e Bairro para a entrega.";
+                $tipo_alerta = "erro";
+                $erro_validacao_end = true;
+            }
+        }
+    }
+
+    if (!$erro_validacao_end) {
         // Valida estoque atual usando a função centralizada
         $itens_invalidos = [];
         foreach ($_SESSION['carrinho'] as $id_p => $item_c) {
@@ -48,18 +96,43 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $total_geral = $resumo['total'];
             $tipo_recebimento = ($prefere_delivery === 'sim') ? 'entrega' : 'retirada';
 
-            // 1. Se for delivery, salva o endereço na tabela 'endereco'
-            $id_endereco_gerado = null;
-            if ($prefere_delivery === 'sim' && !empty($endereco_entrega)) {
-                $cep_limpo = !empty($cep_entrega) ? substr($cep_entrega, 0, 9) : '00000-000';
-                $sql_end = "INSERT INTO endereco (id_usuario, logradouro, cep) VALUES (?, ?, ?)";
-                $stmt_end = mysqli_prepare($con, $sql_end);
-                if ($stmt_end) {
-                    mysqli_stmt_bind_param($stmt_end, "iss", $id_cliente, $endereco_entrega, $cep_limpo);
-                    if (mysqli_stmt_execute($stmt_end)) {
-                        $id_endereco_gerado = mysqli_insert_id($con);
+            // 1. Se for delivery e endereço novo, verifica duplicidade antes de inserir
+            if ($prefere_delivery === 'sim' && $id_endereco_gerado === null) {
+                $cep_limpo = substr(preg_replace('/[^0-9\-]/', '', $cep_entrega), 0, 9);
+                if (strlen($cep_limpo) === 8 && strpos($cep_limpo, '-') === false) {
+                    $cep_limpo = substr($cep_limpo, 0, 5) . '-' . substr($cep_limpo, 5, 3);
+                }
+
+                $endereco_formatado = "{$rua_entrega}, {$numero_entrega} - {$bairro_entrega}";
+                if (!empty($complemento_entrega)) {
+                    $endereco_formatado .= " ({$complemento_entrega})";
+                }
+                $endereco_formatado = mb_substr($endereco_formatado, 0, 150, 'UTF-8');
+
+                // Checa se já existe endereço idêntico para este cliente
+                $sql_dup = "SELECT id_endereco FROM endereco WHERE id_usuario = ? AND logradouro = ? AND cep = ? LIMIT 1";
+                $stmt_dup = mysqli_prepare($con, $sql_dup);
+                if ($stmt_dup) {
+                    mysqli_stmt_bind_param($stmt_dup, "iss", $id_cliente, $endereco_formatado, $cep_limpo);
+                    mysqli_stmt_execute($stmt_dup);
+                    $res_dup = mysqli_stmt_get_result($stmt_dup);
+                    if ($row_dup = mysqli_fetch_assoc($res_dup)) {
+                        $id_endereco_gerado = intval($row_dup['id_endereco']);
                     }
-                    mysqli_stmt_close($stmt_end);
+                    mysqli_stmt_close($stmt_dup);
+                }
+
+                // Se não existir, insere na tabela 'endereco'
+                if ($id_endereco_gerado === null) {
+                    $sql_end = "INSERT INTO endereco (id_usuario, logradouro, cep) VALUES (?, ?, ?)";
+                    $stmt_end = mysqli_prepare($con, $sql_end);
+                    if ($stmt_end) {
+                        mysqli_stmt_bind_param($stmt_end, "iss", $id_cliente, $endereco_formatado, $cep_limpo);
+                        if (mysqli_stmt_execute($stmt_end)) {
+                            $id_endereco_gerado = mysqli_insert_id($con);
+                        }
+                        mysqli_stmt_close($stmt_end);
+                    }
                 }
             }
 
@@ -150,6 +223,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 $resumo_tela = calcular_resumo_carrinho();
 $subtotal_inicial = $resumo_tela['subtotal'];
+$tem_enderecos_salvos = !empty($enderecos_salvos);
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -165,27 +239,46 @@ $subtotal_inicial = $resumo_tela['subtotal'];
             return 'R$ ' + valor.toFixed(2).replace('.', ',');
         }
 
+        function toggleCamposNovoEndereco() {
+            const simDelivery = document.getElementById('delivery_sim').checked;
+            const radioNovo = document.getElementById('opt_end_novo');
+            const usarNovo = !radioNovo || radioNovo.checked;
+
+            const containerNovo = document.getElementById('campos-novo-endereco');
+            const obrigatorios = ['cep_entrega', 'rua_entrega', 'numero_entrega', 'bairro_entrega'];
+
+            if (simDelivery && usarNovo) {
+                containerNovo.style.display = 'block';
+                obrigatorios.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.required = true;
+                });
+            } else {
+                containerNovo.style.display = 'none';
+                obrigatorios.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.required = false;
+                });
+            }
+        }
+
         function toggleEndereco() {
             const sim = document.getElementById('delivery_sim').checked;
             const blocoEndereco = document.getElementById('bloco-endereco');
-            const campoEndereco = document.getElementById('endereco_entrega');
-            const campoCep = document.getElementById('cep_entrega');
             const spanTaxa = document.getElementById('valor-taxa');
             const spanTotal = document.getElementById('valor-total');
 
             if (sim) {
                 blocoEndereco.style.display = 'block';
-                campoEndereco.required = true;
-                campoCep.required = true;
                 spanTaxa.innerText = formatarMoeda(3.00);
                 spanTotal.innerText = formatarMoeda(subtotalProdutos + 3.00);
             } else {
                 blocoEndereco.style.display = 'none';
-                campoEndereco.required = false;
-                campoCep.required = false;
                 spanTaxa.innerText = formatarMoeda(0.00);
                 spanTotal.innerText = formatarMoeda(subtotalProdutos);
             }
+
+            toggleCamposNovoEndereco();
         }
     </script>
     <style>
@@ -333,12 +426,12 @@ $subtotal_inicial = $resumo_tela['subtotal'];
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .form-group label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             font-weight: 600;
             font-size: 0.9rem;
             color: #ffffff;
@@ -361,23 +454,64 @@ $subtotal_inicial = $resumo_tela['subtotal'];
 
         #bloco-endereco {
             display: none;
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .lista-enderecos-salvos {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .opcao-end-card {
+            background-color: #ffffff;
+            color: #333 !important;
+            padding: 10px 12px;
+            border-radius: 5px;
+            display: flex !important;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-weight: normal !important;
+            font-size: 0.9rem;
+            border: 1px solid #ccc;
+        }
+
+        .opcao-end-card:hover {
+            border-color: #2e7d32;
+            background-color: #f1f8f1;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 12px;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
         }
 
         .form-group input[type="text"],
-        .form-group select,
-        .form-group textarea {
+        .form-group select {
             width: 100%;
             padding: 10px 12px;
             border: 1px solid #ccc;
             border-radius: 4px;
-            font-size: 1rem;
+            font-size: 0.95rem;
             background-color: white;
             outline: none;
         }
 
         .form-group input:focus,
-        .form-group select:focus,
-        .form-group textarea:focus {
+        .form-group select:focus {
             border-color: #2e7d32;
         }
 
@@ -413,10 +547,16 @@ $subtotal_inicial = $resumo_tela['subtotal'];
             color: #ffffff;
         }
 
-        @media (max-width: 480px) {
+        @media (max-width: 520px) {
             .radio-group {
                 flex-direction: column;
                 gap: 10px;
+            }
+
+            .form-row,
+            .form-row-2 {
+                grid-template-columns: 1fr;
+                gap: 0;
             }
         }
 
@@ -498,15 +638,64 @@ $subtotal_inicial = $resumo_tela['subtotal'];
                     </div>
 
                     <div id="bloco-endereco">
-                        <div class="form-group">
-                            <label for="cep_entrega">CEP:</label>
-                            <input type="text" id="cep_entrega" name="cep_entrega" maxlength="9"
-                                placeholder="Ex: 19900-000">
-                        </div>
-                        <div class="form-group">
-                            <label for="endereco_entrega">Endereço Completo de Entrega (Rua, Número, Bairro):</label>
-                            <input type="text" id="endereco_entrega" name="endereco_entrega"
-                                placeholder="Ex: Rua das Flores, 120, Centro">
+                        <?php if ($tem_enderecos_salvos): ?>
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label>Selecione o endereço de entrega:</label>
+                                <div class="lista-enderecos-salvos">
+                                    <?php foreach ($enderecos_salvos as $idx => $end): ?>
+                                        <label class="opcao-end-card">
+                                            <input type="radio" name="opcao_endereco" value="<?= intval($end['id_endereco']) ?>"
+                                                <?= ($idx === 0) ? 'checked' : '' ?> onclick="toggleCamposNovoEndereco()">
+                                            <span>
+                                                <strong><?= htmlspecialchars($end['logradouro']) ?></strong>
+                                                <small style="color: #666;"> (CEP: <?= htmlspecialchars($end['cep']) ?>)</small>
+                                            </span>
+                                        </label>
+                                    <?php endforeach; ?>
+
+                                    <label class="opcao-end-card">
+                                        <input type="radio" id="opt_end_novo" name="opcao_endereco" value="novo"
+                                            onclick="toggleCamposNovoEndereco()">
+                                        <span><strong>+ Cadastrar outro endereço</strong></span>
+                                    </label>
+                                </div>
+                            </div>
+                        <?php else: ?>
+                            <input type="hidden" name="opcao_endereco" value="novo">
+                        <?php endif; ?>
+
+                        <div id="campos-novo-endereco" style="<?= $tem_enderecos_salvos ? 'display: none;' : '' ?>">
+                            <div class="form-group">
+                                <label for="cep_entrega">CEP: *</label>
+                                <input type="text" id="cep_entrega" name="cep_entrega" maxlength="9"
+                                    placeholder="Ex: 19900-000">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="rua_entrega">Rua / Logradouro: *</label>
+                                    <input type="text" id="rua_entrega" name="rua_entrega" maxlength="90"
+                                        placeholder="Ex: Rua das Flores">
+                                </div>
+                                <div class="form-group">
+                                    <label for="numero_entrega">Número: *</label>
+                                    <input type="text" id="numero_entrega" name="numero_entrega" maxlength="12"
+                                        placeholder="Ex: 120">
+                                </div>
+                            </div>
+
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label for="bairro_entrega">Bairro: *</label>
+                                    <input type="text" id="bairro_entrega" name="bairro_entrega" maxlength="40"
+                                        placeholder="Ex: Centro">
+                                </div>
+                                <div class="form-group">
+                                    <label for="complemento_entrega">Complemento (opcional):</label>
+                                    <input type="text" id="complemento_entrega" name="complemento_entrega" maxlength="30"
+                                        placeholder="Ex: Apto 4, Bloco B">
+                                </div>
+                            </div>
                         </div>
                     </div>
 

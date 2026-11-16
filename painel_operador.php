@@ -1,7 +1,6 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once 'php/verificacao_sessao.php';
+exigir_perfil(['operador', 'gestor', 'admin']);
 
 // Trava de segurança: Se não for operador (ou gestor/admin), expulsa para o login
 if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'operador' && $_SESSION['perfil'] !== 'gestor' && $_SESSION['perfil'] !== 'admin')) {
@@ -12,6 +11,7 @@ $page_name = "Painel do Operador";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -39,7 +39,7 @@ $page_name = "Painel do Operador";
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
             width: 100%;
         }
 
@@ -89,10 +89,11 @@ $page_name = "Painel do Operador";
         }
 
         .dashboard-container {
-            background: #1e4620; /* Bloco container em verde escuro */
+            background: #1e4620;
+            /* Bloco container em verde escuro */
             padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
             width: 100%;
             max-width: 900px;
         }
@@ -118,7 +119,7 @@ $page_name = "Painel do Operador";
             border-radius: 8px;
             padding: 20px;
             margin-bottom: 20px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
         }
 
         .card-secao h3 {
@@ -210,7 +211,7 @@ $page_name = "Painel do Operador";
                 font-size: 0.82rem;
             }
 
-            .card-secao > div {
+            .card-secao>div {
                 flex-direction: column;
                 gap: 10px !important;
             }
@@ -236,6 +237,7 @@ $page_name = "Painel do Operador";
         }
     </style>
 </head>
+
 <body>
 
     <header class="admin-header">
@@ -250,13 +252,15 @@ $page_name = "Painel do Operador";
     <main>
         <div class="dashboard-container">
             <h1 class="title">Painel do Operador</h1>
-            <p class="subtitle">Bem-vindo(a), <?= htmlspecialchars($_SESSION['nome'] ?? 'Operador') ?>! Organize as separações de pedidos e gerencie a quantidade em estoque.</p>
+            <p class="subtitle">Bem-vindo(a), <?= htmlspecialchars($_SESSION['nome'] ?? 'Operador') ?>! Organize as
+                separações de pedidos e gerencie a quantidade em estoque.</p>
 
             <!-- Seção de Separação de Pedidos (UC09) -->
             <div class="card-secao">
                 <h3>Separação de Pedidos</h3>
                 <p>
-                    Acesse a fila de pedidos pendentes para assumir a separação, marcar os itens recolhidos e liberar o pedido para entrega ou retirada.
+                    Acesse a fila de pedidos pendentes para assumir a separação, marcar os itens recolhidos e liberar o
+                    pedido para entrega ou retirada.
                 </p>
 
                 <div style="display: flex; gap: 15px; flex-wrap: wrap;">
@@ -270,7 +274,8 @@ $page_name = "Painel do Operador";
             <div class="card-secao">
                 <h3>Controle de Estoque</h3>
                 <p>
-                    Localize produtos no catálogo para atualizar rapidamente as quantidades disponíveis, evitando vendas de itens em falta.
+                    Localize produtos no catálogo para atualizar rapidamente as quantidades disponíveis, evitando vendas
+                    de itens em falta.
                 </p>
 
                 <div style="display: flex; gap: 15px; flex-wrap: wrap;">
@@ -287,4 +292,5 @@ $page_name = "Painel do Operador";
     </footer>
 
 </body>
+
 </html>
