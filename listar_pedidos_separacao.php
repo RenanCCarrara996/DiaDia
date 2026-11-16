@@ -1,21 +1,18 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'operador' && $_SESSION['perfil'] !== 'gestor' && $_SESSION['perfil'] !== 'admin')) {
-    header("Location: login_funcionario.php");
-    exit;
-}
+require_once 'php/verificacao_sessao.php';
+exigir_perfil(['operador', 'gestor', 'admin']);
+
 require_once 'php/conexao.php';
+require_once 'php/funcoes.php';
 
-$id_operador = $_SESSION['id_usuario'];
+$id_operador = intval($_SESSION['id_usuario']);
 
-// Busca pedidos 'recebidos' (livres, com id_operador NULL) ou 'em separação' (assumidos por este operador)
+// Busca pedidos 'recebidos' (livres) ou 'em_separacao' (assumidos por este operador)
 $sql = "SELECT p.id_pedido, p.tipo_recebimento, p.status, p.total, u.nome AS cliente_nome 
         FROM pedido p
-        JOIN usuario u ON p.id_cliente = u.id_usuario
+        INNER JOIN usuario u ON p.id_cliente = u.id_usuario
         WHERE (p.status = 'recebido' AND p.id_operador IS NULL) 
-           OR (p.status = 'em separação' AND p.id_operador = ?)
+           OR (p.status = 'em_separacao' AND p.id_operador = ?)
         ORDER BY p.id_pedido ASC";
 
 $pedidos = [];
@@ -29,7 +26,6 @@ if ($stmt) {
     }
     mysqli_stmt_close($stmt);
 }
-$page_name = "Fila de Pedidos";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -61,7 +57,7 @@ $page_name = "Fila de Pedidos";
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
             width: 100%;
         }
 
@@ -82,10 +78,6 @@ $page_name = "Fila de Pedidos";
             object-fit: cover;
         }
 
-        .logo-header:hover {
-            color: #2e7d32;
-        }
-
         .btn-voltar {
             color: #1e4620;
             text-decoration: none;
@@ -97,14 +89,21 @@ $page_name = "Fila de Pedidos";
             text-decoration: underline;
         }
 
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
         .container {
             width: 100%;
             max-width: 1000px;
-            margin: 40px auto;
-            background: #1e4620; /* Bloco container em verde escuro */
+            background: #1e4620;
             padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
         }
 
         .container h2 {
@@ -119,16 +118,20 @@ $page_name = "Fila de Pedidos";
             margin-bottom: 25px;
         }
 
+        .tabela-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            background-color: #ffffff;
+            border-radius: 6px;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 10px;
-            background-color: #ffffff;
-            border-radius: 6px;
-            overflow: hidden;
         }
 
-        th, td {
+        th,
+        td {
             padding: 12px 15px;
             text-align: left;
             border-bottom: 1px solid #ddd;
@@ -164,7 +167,7 @@ $page_name = "Fila de Pedidos";
             display: inline-block;
             background-color: #2e7d32;
             color: white;
-            padding: 6px 12px;
+            padding: 7px 14px;
             border-radius: 4px;
             text-decoration: none;
             font-size: 0.9rem;
@@ -174,6 +177,12 @@ $page_name = "Fila de Pedidos";
 
         .btn-assumir:hover {
             background-color: #1b5e20;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px 14px;
+            }
         }
 
         footer {
@@ -200,47 +209,51 @@ $page_name = "Fila de Pedidos";
         <a href="painel_operador.php" class="btn-voltar">&larr; Voltar ao Painel</a>
     </header>
 
-    <main style="flex: 1; display: flex; justify-content: center; align-items: center; padding: 40px 20px;">
+    <main>
         <div class="container">
             <h2>Pedidos Aguardando Separação</h2>
             <p class="subtitle">Gerencie os pedidos recebidos e dê andamento à separação de itens.</p>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Nº Pedido</th>
-                        <th>Cliente</th>
-                        <th>Tipo</th>
-                        <th>Status</th>
-                        <th>Total</th>
-                        <th style="text-align: right;">Ação</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($pedidos as $p): ?>
+            <div class="tabela-wrapper">
+                <table>
+                    <thead>
                         <tr>
-                            <td>#<?= $p['id_pedido'] ?></td>
-                            <td><?= htmlspecialchars($p['cliente_nome']) ?></td>
-                            <td><?= ucfirst($p['tipo_recebimento']) ?></td>
-                            <td>
-                                <span class="badge <?= $p['status'] === 'recebido' ? 'bg-recebido' : 'bg-separando' ?>">
-                                    <?= strtoupper($p['status']) ?>
-                                </span>
-                            </td>
-                            <td>R$ <?= number_format($p['total'], 2, ',', '.') ?></td>
-                            <td style="text-align: right;">
-                                <a href="checklist_separacao.php?id=<?= $p['id_pedido'] ?>" class="btn-assumir">
-                                    <?= $p['status'] === 'recebido' ? 'Assumir Pedido' : 'Continuar' ?>
-                                </a>
-                            </td>
+                            <th>Nº Pedido</th>
+                            <th>Cliente</th>
+                            <th>Tipo</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th style="text-align: right;">Ação</th>
                         </tr>
-                    <?php endforeach; ?>
-                    <?php if (empty($pedidos)): ?>
-                        <tr>
-                            <td colspan='6' class="sem-registros" style="text-align: center; color: #666; padding: 20px; background: #fff;">Nenhum pedido na fila no momento.</td>
-                        </tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($pedidos as $p): ?>
+                            <tr>
+                                <td><strong>#<?= intval($p['id_pedido']) ?></strong></td>
+                                <td><?= htmlspecialchars($p['cliente_nome']) ?></td>
+                                <td><?= ($p['tipo_recebimento'] === 'entrega') ? 'Delivery' : 'Retirada' ?></td>
+                                <td>
+                                    <span class="badge <?= $p['status'] === 'recebido' ? 'bg-recebido' : 'bg-separando' ?>">
+                                        <?= strtoupper(str_replace('_', ' ', $p['status'])) ?>
+                                    </span>
+                                </td>
+                                <td><?= formatar_moeda($p['total']) ?></td>
+                                <td style="text-align: right;">
+                                    <a href="checklist_separacao.php?id=<?= intval($p['id_pedido']) ?>" class="btn-assumir">
+                                        <?= $p['status'] === 'recebido' ? 'Assumir Pedido' : 'Continuar' ?>
+                                    </a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <?php if (empty($pedidos)): ?>
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: #666; padding: 25px; background: #fff;">
+                                    Nenhum pedido na fila no momento.
+                                </td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </main>
 

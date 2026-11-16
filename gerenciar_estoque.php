@@ -3,13 +3,14 @@ require_once 'php/verificacao_sessao.php';
 exigir_perfil(['operador', 'gestor', 'admin']);
 
 require_once 'php/conexao.php';
+require_once 'php/funcoes.php';
 
 $mensagem = '';
 $tipo_alerta = '';
 
 // Determina o link de retorno baseado no perfil do usuário autenticado
-$link_painel = (isset($_SESSION['perfil']) && ($_SESSION['perfil'] === 'gestor' || $_SESSION['perfil'] === 'admin')) 
-    ? 'painel_gestor.php' 
+$link_painel = (isset($_SESSION['perfil']) && ($_SESSION['perfil'] === 'gestor' || $_SESSION['perfil'] === 'admin'))
+    ? 'painel_gestor.php'
     : 'painel_operador.php';
 
 // Processa a atualização do estoque via POST
@@ -78,6 +79,7 @@ $page_name = "Controle de Estoque";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -105,7 +107,7 @@ $page_name = "Controle de Estoque";
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
             width: 100%;
         }
 
@@ -145,10 +147,10 @@ $page_name = "Controle de Estoque";
             width: 100%;
             max-width: 1050px;
             margin: 40px auto;
-            background: #1e4620; /* Bloco container em verde escuro */
+            background: #1e4620;
             padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
         }
 
         .container h2 {
@@ -240,7 +242,7 @@ $page_name = "Controle de Estoque";
             overflow-x: auto;
             background-color: white;
             border-radius: 6px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
         }
 
         table {
@@ -248,7 +250,8 @@ $page_name = "Controle de Estoque";
             border-collapse: collapse;
         }
 
-        th, td {
+        th,
+        td {
             padding: 12px 15px;
             text-align: left;
             border-bottom: 1px solid #ddd;
@@ -324,7 +327,6 @@ $page_name = "Controle de Estoque";
             text-decoration: underline;
         }
 
-        /* Responsividade e Fluidez Mobile */
         @media (max-width: 768px) {
             .admin-header {
                 padding: 12px 18px;
@@ -335,7 +337,8 @@ $page_name = "Controle de Estoque";
                 margin: 20px auto;
             }
 
-            th, td {
+            th,
+            td {
                 padding: 10px 12px;
                 font-size: 0.88rem;
             }
@@ -364,7 +367,8 @@ $page_name = "Controle de Estoque";
                 gap: 8px;
             }
 
-            .btn-busca, .btn-limpar {
+            .btn-busca,
+            .btn-limpar {
                 width: 100%;
                 padding: 9px;
             }
@@ -384,6 +388,7 @@ $page_name = "Controle de Estoque";
         }
     </style>
 </head>
+
 <body>
     <header class="admin-header">
         <a href="<?= $link_painel ?>" class="logo-header">
@@ -397,13 +402,14 @@ $page_name = "Controle de Estoque";
         <div class="container">
             <h2>Gestão e Controle de Estoque</h2>
             <p class="subtitle">Atualize rapidamente as quantidades disponíveis dos produtos no estoque.</p>
-            
+
             <?php if (!empty($mensagem)): ?>
                 <div class="alerta <?= $tipo_alerta ?>"><?= htmlspecialchars($mensagem) ?></div>
             <?php endif; ?>
 
             <form method="GET" class="barra-busca">
-                <input type="text" name="busca" placeholder="Buscar por nome ou ID do produto..." value="<?= htmlspecialchars($busca) ?>">
+                <input type="text" name="busca" placeholder="Buscar por nome ou ID do produto..."
+                    value="<?= htmlspecialchars($busca) ?>">
                 <button type="submit" class="btn btn-busca">Buscar</button>
                 <a href="gerenciar_estoque.php" class="btn btn-limpar">Limpar</a>
             </form>
@@ -421,35 +427,40 @@ $page_name = "Controle de Estoque";
                     </thead>
                     <tbody>
                         <?php foreach ($produtos as $p): ?>
-                        <tr>
-                            <td>#<?= $p['id_produto'] ?></td>
-                            <td>
-                                <strong><?= htmlspecialchars($p['nome_produto']) ?></strong>
-                                <?php if ($p['qtd_estoque'] <= 0): ?>
-                                    <span class="badge-estoque badge-zerado">Esgotado</span>
-                                <?php elseif ($p['qtd_estoque'] <= 5): ?>
-                                    <span class="badge-estoque badge-baixo">Estoque Baixo</span>
-                                <?php else: ?>
-                                    <span class="badge-estoque badge-ok">Normal</span>
-                                <?php endif; ?>
-                            </td>
-                            <td><?= htmlspecialchars($p['nome_categoria'] ?? 'Sem Categoria') ?></td>
-                            <td>R$ <?= number_format($p['preco'], 2, ',', '.') ?></td>
-                            <td>
-                                <form method="POST" style="display:flex; gap:8px; align-items:center; margin:0;">
-                                    <input type="hidden" name="id_produto" value="<?= $p['id_produto'] ?>">
-                                    <input type="hidden" name="atualizar_estoque" value="1">
-                                    <input type="number" name="qtd_estoque" class="input-qtd" value="<?= $p['qtd_estoque'] ?>" min="0" required>
-                                    <button type="submit" class="btn btn-salvar">Salvar</button>
-                                    <?php if (isset($_SESSION['perfil']) && ($_SESSION['perfil'] === 'gestor' || $_SESSION['perfil'] === 'admin')): ?>
-                                        <a href="editar_produto.php?id=<?= $p['id_produto'] ?>" class="btn-editar-prod" title="Editar cadastro completo">Editar</a>
+                            <tr>
+                                <td>#<?= intval($p['id_produto']) ?></td>
+                                <td>
+                                    <strong><?= htmlspecialchars($p['nome_produto']) ?></strong>
+                                    <?php if ($p['qtd_estoque'] <= 0): ?>
+                                        <span class="badge-estoque badge-zerado">Esgotado</span>
+                                    <?php elseif ($p['qtd_estoque'] <= 5): ?>
+                                        <span class="badge-estoque badge-baixo">Estoque Baixo</span>
+                                    <?php else: ?>
+                                        <span class="badge-estoque badge-ok">Normal</span>
                                     <?php endif; ?>
-                                </form>
-                            </td>
-                        </tr>
+                                </td>
+                                <td><?= htmlspecialchars($p['nome_categoria'] ?? 'Sem Categoria') ?></td>
+                                <td><?= formatar_moeda($p['preco']) ?></td>
+                                <td>
+                                    <form method="POST" style="display:flex; gap:8px; align-items:center; margin:0;">
+                                        <input type="hidden" name="id_produto" value="<?= intval($p['id_produto']) ?>">
+                                        <input type="hidden" name="atualizar_estoque" value="1">
+                                        <input type="number" name="qtd_estoque" class="input-qtd"
+                                            value="<?= intval($p['qtd_estoque']) ?>" min="0" required>
+                                        <button type="submit" class="btn btn-salvar">Salvar</button>
+                                        <?php if (isset($_SESSION['perfil']) && ($_SESSION['perfil'] === 'gestor' || $_SESSION['perfil'] === 'admin')): ?>
+                                            <a href="editar_produto.php?id=<?= intval($p['id_produto']) ?>"
+                                                class="btn-editar-prod" title="Editar cadastro completo">Editar</a>
+                                        <?php endif; ?>
+                                    </form>
+                                </td>
+                            </tr>
                         <?php endforeach; ?>
                         <?php if (empty($produtos)): ?>
-                            <tr><td colspan='5' style='text-align: center; color: #666; padding: 25px; background: #fff;'>Nenhum produto encontrado.</td></tr>
+                            <tr>
+                                <td colspan='5' style='text-align: center; color: #666; padding: 25px; background: #fff;'>
+                                    Nenhum produto encontrado.</td>
+                            </tr>
                         <?php endif; ?>
                     </tbody>
                 </table>
@@ -461,4 +472,5 @@ $page_name = "Controle de Estoque";
         Todos os direitos reservados. DiaDia-DevTeam &copy; 2026
     </footer>
 </body>
+
 </html>
