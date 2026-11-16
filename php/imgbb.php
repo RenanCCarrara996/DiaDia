@@ -1,9 +1,14 @@
 <?php
+
+
+
 // ============================================================
 //  Image Host Helper — Upload de imagens para hospedagem permanente na nuvem
 //  Usa a API gratuita do Freeimage.host (sem bloqueio de IP/Cloudflare)
 // ============================================================
-define('IMAGE_API_KEY', '6d207e02198a847aa98d0a2a901485a5');
+require_once __DIR__ . '/env.php';
+
+define('IMAGE_API_KEY', getenv('IMAGE_API_KEY') ?: '');
 
 /**
  * Faz o upload de uma imagem e retorna a URL pública permanente.

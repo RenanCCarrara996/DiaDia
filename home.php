@@ -9,20 +9,37 @@ ini_set('display_errors', 1);
 // Puxa a conexão centralizada do projeto (a variável criada lá se chama $con)
 require __DIR__ . '/php/conexao.php';
 
-// Busca ou listagem de produtos
-$termo_busca = isset($_GET['busca']) ? trim($_GET['busca']) : '';
+// Busca apenas categorias existentes no banco de dados
+$sql_cats = "SELECT id_categoria, nome_categoria FROM categoria ORDER BY nome_categoria ASC";
+$res_cats = mysqli_query($con, $sql_cats);
 
-if (!empty($termo_busca)) {
-    $sql = "SELECT * FROM produto WHERE nome_produto LIKE ? ORDER BY nome_produto ASC";
-    $stmt = $con->prepare($sql);
+// Captura filtros da URL
+$termo_busca = isset($_GET['busca']) ? trim($_GET['busca']) : '';
+$cat_filtro = isset($_GET['categoria']) ? intval($_GET['categoria']) : 0;
+
+if ($cat_filtro > 0 && !empty($termo_busca)) {
+    $sql = "SELECT * FROM produto WHERE id_categoria = ? AND nome_produto LIKE ? ORDER BY nome_produto ASC";
+    $stmt = mysqli_prepare($con, $sql);
     $like = "%" . $termo_busca . "%";
-    $stmt->bind_param("s", $like);
-    $stmt->execute();
-    $resultado = $stmt->get_result();
+    mysqli_stmt_bind_param($stmt, "is", $cat_filtro, $like);
+    mysqli_stmt_execute($stmt);
+    $resultado = mysqli_stmt_get_result($stmt);
+} elseif ($cat_filtro > 0) {
+    $sql = "SELECT * FROM produto WHERE id_categoria = ? ORDER BY nome_produto ASC";
+    $stmt = mysqli_prepare($con, $sql);
+    mysqli_stmt_bind_param($stmt, "i", $cat_filtro);
+    mysqli_stmt_execute($stmt);
+    $resultado = mysqli_stmt_get_result($stmt);
+} elseif (!empty($termo_busca)) {
+    $sql = "SELECT * FROM produto WHERE nome_produto LIKE ? ORDER BY nome_produto ASC";
+    $stmt = mysqli_prepare($con, $sql);
+    $like = "%" . $termo_busca . "%";
+    mysqli_stmt_bind_param($stmt, "s", $like);
+    mysqli_stmt_execute($stmt);
+    $resultado = mysqli_stmt_get_result($stmt);
 } else {
-    // Lista todos os produtos cadastrados (sem limite)
     $sql = "SELECT * FROM produto ORDER BY nome_produto ASC";
-    $resultado = $con->query($sql);
+    $resultado = mysqli_query($con, $sql);
 }
 
 // Puxa o nome do utilizador da sessão, se existir
@@ -564,10 +581,17 @@ $page_name = "Início - Supermercado";
 
             <!-- Filtros por Categoria -->
             <div class="categories">
-                <button class="cat-btn active" type="button">Todos</button>
-                <button class="cat-btn" type="button">Hortifrúti</button>
-                <button class="cat-btn" type="button">Padaria</button>
-                <button class="cat-btn" type="button">Bebidas</button>
+                <a href="home.php" class="cat-btn <?= ($cat_filtro === 0) ? 'active' : '' ?>"
+                    style="text-decoration: none;">Todos</a>
+                <?php if ($res_cats && mysqli_num_rows($res_cats) > 0): ?>
+                    <?php while ($cat = mysqli_fetch_assoc($res_cats)): ?>
+                        <a href="home.php?categoria=<?= $cat['id_categoria'] ?>"
+                            class="cat-btn <?= ($cat_filtro === intval($cat['id_categoria'])) ? 'active' : '' ?>"
+                            style="text-decoration: none;">
+                            <?= htmlspecialchars($cat['nome_categoria']) ?>
+                        </a>
+                    <?php endwhile; ?>
+                <?php endif; ?>
             </div>
 
             <!-- Seção: Mais comprados / Produtos -->
@@ -610,7 +634,8 @@ $page_name = "Início - Supermercado";
                                     <div class="product-img-vazia">Sem foto</div>
                                 <?php endif; ?>
                                 <div style="font-size: 14px; font-weight: bold; color: #333;">
-                                    <?php echo htmlspecialchars($produto['nome_produto']); ?></div>
+                                    <?php echo htmlspecialchars($produto['nome_produto']); ?>
+                                </div>
                             </div>
                             <div>
                                 <div class="price">R$ <?php echo number_format($produto['preco'], 2, ',', '.'); ?></div>
