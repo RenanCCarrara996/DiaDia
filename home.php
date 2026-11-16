@@ -1,8 +1,6 @@
 <?php
-// A sessão começa antes de qualquer saída
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once 'php/verificao_sessao.php';
+exigir_perfil(['cliente']);
 
 // Ativa exibição de erros para debug se precisar
 error_reporting(E_ALL);

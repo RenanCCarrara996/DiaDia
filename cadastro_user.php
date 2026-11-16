@@ -1,8 +1,7 @@
 <?php
-// A sessão precisa começar ANTES de qualquer saída (eco, aviso, espaço em branco).
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once 'php/verificao_sessao.php';
+deslogar_se_ativo();
+
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);

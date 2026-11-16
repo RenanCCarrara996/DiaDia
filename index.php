@@ -1,28 +1,21 @@
 <?php
-// A sessão começa antes de qualquer saída
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 
-// Ativa exibição de erros para debug se precisar
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+require_once 'php/verificacao_sessao.php'; // ou verificao_sessao.php (confira o nome do arquivo!)
+deslogar_se_ativo();
 
 // Puxa a conexão centralizada do projeto
-require __DIR__ . '/php/conexao.php';
+require_once 'php/conexao.php';
 
 $erro = '';
 $email = '';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
     $email = trim($_POST['email'] ?? '');
     $senha = trim($_POST['senha'] ?? '');
 
     if (empty($email) || empty($senha)) {
         $erro = "Preencha todos os campos!";
     } else {
-        // LOGIN EXCLUSIVO DA TABELA usuario
         $sql = "SELECT * FROM usuario WHERE email = ?";
         $stmt = mysqli_prepare($con, $sql);
 
@@ -35,13 +28,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $usuario = mysqli_fetch_assoc($result);
 
                 if (password_verify($senha, $usuario['senha_hash'])) {
-                    // Salvando dados essenciais na Sessão
                     $_SESSION['id_usuario'] = $usuario['id_usuario'];
                     $_SESSION['email'] = $usuario['email'];
                     $_SESSION['nome'] = $usuario['nome'];
                     $_SESSION['perfil'] = $usuario['perfil'];
 
-                    // Redirecionamento dinâmico baseado no perfil do usuário
                     if ($usuario['perfil'] === 'gestor' || $usuario['perfil'] === 'admin') {
                         header("Location: painel_gestor.php");
                     } elseif ($usuario['perfil'] === 'operador') {
@@ -52,24 +43,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         header("Location: home.php");
                     }
                     exit;
-
                 } else {
                     $erro = "Email ou senha incorretos!";
                 }
-
             } else {
                 $erro = "Email ou senha incorretos!";
             }
-
             mysqli_stmt_close($stmt);
-
         } else {
             $erro = "Erro na preparação da consulta: " . mysqli_error($con);
         }
     }
 }
 
-$page_name = "Login";
+
+//$page_name = "Login";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">

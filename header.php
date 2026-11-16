@@ -198,10 +198,7 @@ if (session_status() === PHP_SESSION_NONE) {
                 <?php } else { ?>
                     <ul>
                         <li><a href="pages/home.php"><button type="button">Início</button></a></li>
-                        <li><a href="pages/buscar.php"><button type="button">Buscar</button></a></li>
                         <li><a href="pages/carrinho.php"><button type="button">Carrinho</button></a></li>
-                        <li><a href="pages/pedidos.php"><button type="button">Pedidos</button></a></li>
-                        <li><a href="pages/perfil.php"><button type="button">Perfil</button></a></li>
                         <li><a href="logout.php"><button type="button"
                                     style="background-color: #d9534f;">Logout</button></a></li>
                     </ul>

@@ -1,7 +1,6 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once 'php/verificao_sessao.php';
+deslogar_se_ativo();
 
 require_once 'php/conexao.php';
 

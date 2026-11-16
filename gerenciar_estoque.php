@@ -1,13 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once 'php/verificacao_sessao.php';
+exigir_perfil(['operador', 'gestor', 'admin']);
 
-// Trava de segurança: Permite operadores, gestores e administradores
-if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'operador' && $_SESSION['perfil'] !== 'gestor' && $_SESSION['perfil'] !== 'admin')) {
-    header("Location: login_funcionario.php");
-    exit;
-}
 require_once 'php/conexao.php';
 
 $mensagem = '';

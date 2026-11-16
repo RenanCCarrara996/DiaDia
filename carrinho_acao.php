@@ -1,15 +1,14 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once 'php/verificacao_sessao.php';
+exigir_perfil(['cliente']);
 
 require_once 'php/conexao.php';
 
 $id_produto = intval($_REQUEST['id'] ?? 0);
 $qtd = intval($_REQUEST['qtd'] ?? 1);
 $acao = trim($_REQUEST['acao'] ?? 'adicionar'); // 'adicionar', 'aumentar', 'diminuir', 'definir'
-$is_ajax = (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') 
-    || isset($_REQUEST['ajax']) 
+$is_ajax = (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest')
+    || isset($_REQUEST['ajax'])
     || (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false);
 
 $erro_msg = '';
@@ -68,7 +67,8 @@ if ($id_produto > 0) {
                     );
                 }
             } else { // 'adicionar'
-                if ($qtd < 1) $qtd = 1;
+                if ($qtd < 1)
+                    $qtd = 1;
 
                 if ($estoque_disponivel <= 0) {
                     $erro_msg = "Desculpe, este produto está esgotado no momento.";
@@ -112,7 +112,7 @@ if ($is_ajax) {
             $total_valor += ($item['preco'] * $item['qtd']);
         }
     }
-    
+
     if (!empty($erro_msg)) {
         echo json_encode(array(
             'sucesso' => false,

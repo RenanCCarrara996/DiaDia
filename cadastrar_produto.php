@@ -1,13 +1,6 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-// Trava de segurança: Apenas gestores ou admins podem acessar
-if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'gestor' && $_SESSION['perfil'] !== 'admin')) {
-    header("Location: login_gestor.php");
-    exit;
-}
+require_once 'php/verificao_sessao.php';
+exigir_perfil(['gestor', 'admin']);
 
 require_once 'php/conexao.php';
 require_once 'php/imgbb.php';
