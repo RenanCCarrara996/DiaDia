@@ -540,6 +540,7 @@ $qtd_carrinho = $resumo_carrinho['total_produtos'];
                 <strong><?= htmlspecialchars($nome_usuario) ?></strong></small>
         </div>
         <div class="header-actions">
+            <a href="perfil.php" class="btn-carrinho-topo" style="background-color: #1e4620;">👤 Minha Conta</a>
             <a href="carrinho.php" class="btn-carrinho-topo">🛒 Carrinho (<?= $qtd_carrinho ?>)</a>
             <a href="logout.php">
                 <button class="Btn" title="Logout">

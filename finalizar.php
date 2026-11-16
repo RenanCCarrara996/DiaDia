@@ -591,6 +591,10 @@ $tem_enderecos_salvos = !empty($enderecos_salvos);
                 <h1 class="title">Estado do Pedido</h1>
                 <p class="subtitle">Acompanhe o andamento da sua compra.</p>
                 <div class="alerta sucesso"><?= htmlspecialchars($mensagem) ?></div>
+
+                <a href="perfil.php#meus-pedidos" class="btn-submit"
+                    style="text-align: center; text-decoration: none; display: block; background-color: #153216;">Acompanhar
+                    Meus Pedidos</a>
                 <a href="home.php" class="btn-submit"
                     style="text-align: center; text-decoration: none; display: block;">Voltar à Loja</a>
             <?php else: ?>
