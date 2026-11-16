@@ -1,5 +1,7 @@
 <?php
+
 require_once 'php/verificao_sessao.php';
+
 deslogar_se_ativo();
 
 
@@ -60,7 +62,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
     }
 }
-$page_name = "Login Gestor";
+//$page_name = "Login Gestor";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
