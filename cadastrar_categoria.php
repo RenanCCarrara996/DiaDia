@@ -1,5 +1,5 @@
 <?php
-require_once 'php/verificao_sessao.php';
+require_once 'php/verificacao_sessao.php';
 exigir_perfil(['gestor', 'admin']);
 require_once 'php/conexao.php';
 

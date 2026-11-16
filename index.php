@@ -1,6 +1,6 @@
 <?php
 
-require_once 'php/verificacao_sessao.php'; // ou verificao_sessao.php (confira o nome do arquivo!)
+require_once 'php/verificacao_sessao.php'; 
 deslogar_se_ativo();
 
 // Puxa a conexão centralizada do projeto

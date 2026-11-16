@@ -1,6 +1,6 @@
 <?php
 
-require_once 'php/verificao_sessao.php';
+require_once 'php/verificacao_sessao.php';
 
 deslogar_se_ativo();
 
