@@ -1,13 +1,12 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once 'php/verificacao_sessao.php';
+exigir_perfil(['cliente']);
 
 require_once 'php/conexao.php';
 
 // Trava de segurança: se o carrinho estiver vazio, redireciona de volta para a home
 if (empty($_SESSION['carrinho'])) {
-    header("Location: index.php");
+    header("Location: home.php");
     exit;
 }
 
@@ -20,10 +19,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $forma_pagamento = trim($_POST['forma_pagamento'] ?? 'Dinheiro');
     $prefere_delivery = trim($_POST['prefere_delivery'] ?? 'nao');
     $endereco_entrega = trim($_POST['endereco_entrega'] ?? '');
-    $observacoes = trim($_POST['observacoes'] ?? '');
-    $id_cliente = $_SESSION['id_usuario'] ?? null;
+    $cep_entrega = trim($_POST['cep_entrega'] ?? '00000-000');
+    $id_cliente = intval($_SESSION['id_usuario']);
 
-    // Validação básica se marcou sim para delivery mas deixou o endereço vazio
     if ($prefere_delivery === 'sim' && empty($endereco_entrega)) {
         $mensagem = "Por favor, preencha o endereço completo para entrega.";
         $tipo_alerta = "erro";
@@ -49,41 +47,44 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         if (!empty($itens_invalidos)) {
-            $mensagem = "Não foi possível finalizar o pedido devido a falta de estoque: " . implode('; ', $itens_invalidos) . ". Por favor, ajuste o carrinho.";
+            $mensagem = "Não foi possível finalizar o pedido devido à falta de estoque: " . implode('; ', $itens_invalidos) . ". Por favor, ajuste o carrinho.";
             $tipo_alerta = "erro";
         } else {
-            // Calcula o subtotal e o total geral do pedido incluindo a taxa de entrega
-            $taxa_entrega = 3.00;
+            // Calcula subtotal e taxa (R$ 3,00 apenas se for entrega)
+            $taxa_entrega = ($prefere_delivery === 'sim') ? 3.00 : 0.00;
             $subtotal_produtos = 0;
             foreach ($_SESSION['carrinho'] as $item) {
                 $subtotal_produtos += $item['preco'] * $item['qtd'];
             }
             $total_geral = $subtotal_produtos + $taxa_entrega;
-
             $tipo_recebimento = ($prefere_delivery === 'sim') ? 'entrega' : 'retirada';
 
-            // 1. Se for delivery, salva opcionalmente o endereço na tabela 'endereco'
-            if ($prefere_delivery === 'sim' && !empty($endereco_entrega) && $id_cliente) {
-                $sql_end = "INSERT INTO endereco (id_usuario, logradouro, cep) VALUES (?, ?, '00000-000')";
+            // 1. Se for delivery, salva o endereço na tabela 'endereco' e captura o ID gerado
+            $id_endereco_gerado = null;
+            if ($prefere_delivery === 'sim' && !empty($endereco_entrega)) {
+                $cep_limpo = !empty($cep_entrega) ? substr($cep_entrega, 0, 9) : '00000-000';
+                $sql_end = "INSERT INTO endereco (id_usuario, logradouro, cep) VALUES (?, ?, ?)";
                 $stmt_end = mysqli_prepare($con, $sql_end);
                 if ($stmt_end) {
-                    mysqli_stmt_bind_param($stmt_end, "is", $id_cliente, $endereco_entrega);
-                    mysqli_stmt_execute($stmt_end);
+                    mysqli_stmt_bind_param($stmt_end, "iss", $id_cliente, $endereco_entrega, $cep_limpo);
+                    if (mysqli_stmt_execute($stmt_end)) {
+                        $id_endereco_gerado = mysqli_insert_id($con);
+                    }
                     mysqli_stmt_close($stmt_end);
                 }
             }
 
-            // 2. Insere o pedido com id_operador como NULL para que o operador possa assumir depois
+            // 2. Insere o pedido na tabela 'pedido'
             $sql_pedido = "INSERT INTO pedido (id_cliente, id_operador, tipo_recebimento, status, total) VALUES (?, NULL, ?, 'recebido', ?)";
             $stmt = mysqli_prepare($con, $sql_pedido);
 
             if ($stmt) {
                 mysqli_stmt_bind_param($stmt, "isd", $id_cliente, $tipo_recebimento, $total_geral);
-                
+
                 if (mysqli_stmt_execute($stmt)) {
                     $id_pedido_gerado = mysqli_insert_id($con);
-                    
-                    // 3. Registra os itens do pedido na tabela item_pedido e dá baixa no estoque
+
+                    // 3. Registra os itens na tabela 'item_pedido' e dá baixa no estoque
                     $sql_item = "INSERT INTO item_pedido (id_pedido, id_produto, quantidade, preco_unitario, separado) VALUES (?, ?, ?, ?, 0)";
                     $stmt_item = mysqli_prepare($con, $sql_item);
 
@@ -105,10 +106,33 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         }
                     }
 
-                    if ($stmt_item) mysqli_stmt_close($stmt_item);
-                    if ($stmt_baixa) mysqli_stmt_close($stmt_baixa);
+                    if ($stmt_item)
+                        mysqli_stmt_close($stmt_item);
+                    if ($stmt_baixa)
+                        mysqli_stmt_close($stmt_baixa);
 
-                    // 4. Registra na tabela historico_status (incluindo id_usuario para atender à chave estrangeira)
+                    // 4. Registra na tabela 'pagamento' com status inicial 'pendente' (CA13)
+                    $modalidade_pag = ($forma_pagamento === 'Dinheiro') ? 'presencial' : 'online';
+                    $sql_pag = "INSERT INTO pagamento (id_pedido, forma, modalidade, valor, status) VALUES (?, ?, ?, ?, 'pendente')";
+                    $stmt_pag = mysqli_prepare($con, $sql_pag);
+                    if ($stmt_pag) {
+                        mysqli_stmt_bind_param($stmt_pag, "issd", $id_pedido_gerado, $forma_pagamento, $modalidade_pag, $total_geral);
+                        mysqli_stmt_execute($stmt_pag);
+                        mysqli_stmt_close($stmt_pag);
+                    }
+
+                    // 5. Se for delivery, cria o registro na tabela 'entrega' com status 'aguardando' (UC05)
+                    if ($prefere_delivery === 'sim' && $id_endereco_gerado) {
+                        $sql_ent = "INSERT INTO entrega (id_pedido, id_entregador, id_endereco, status_entrega, taxa_entrega) VALUES (?, NULL, ?, 'aguardando', ?)";
+                        $stmt_ent = mysqli_prepare($con, $sql_ent);
+                        if ($stmt_ent) {
+                            mysqli_stmt_bind_param($stmt_ent, "iid", $id_pedido_gerado, $id_endereco_gerado, $taxa_entrega);
+                            mysqli_stmt_execute($stmt_ent);
+                            mysqli_stmt_close($stmt_ent);
+                        }
+                    }
+
+                    // 6. Registra na tabela 'historico_status'
                     $sql_hist = "INSERT INTO historico_status (id_pedido, id_usuario, status, data_hora) VALUES (?, ?, 'recebido', NOW())";
                     $stmt_hist = mysqli_prepare($con, $sql_hist);
                     if ($stmt_hist) {
@@ -119,7 +143,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                     unset($_SESSION['carrinho']);
                     $pedido_concluido = true;
-                    
+
                     if ($prefere_delivery === 'sim') {
                         $mensagem = "Pedido realizado com sucesso! O seu pedido (#{$id_pedido_gerado}) será entregue no endereço informado.";
                     } else {
@@ -139,23 +163,47 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 
-$nome_usuario = isset($_SESSION['nome']) ? $_SESSION['nome'] : 'Cliente';
-$page_name = "Finalizar Pedido";
+$subtotal_inicial = 0;
+if (!empty($_SESSION['carrinho'])) {
+    foreach ($_SESSION['carrinho'] as $item) {
+        $subtotal_inicial += $item['preco'] * $item['qtd'];
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Finalizar Pedido - Supermercado Dia a Dia</title>
     <script>
+        const subtotalProdutos = <?= number_format($subtotal_inicial, 2, '.', '') ?>;
+
+        function formatarMoeda(valor) {
+            return 'R$ ' + valor.toFixed(2).replace('.', ',');
+        }
+
         function toggleEndereco() {
             const sim = document.getElementById('delivery_sim').checked;
             const blocoEndereco = document.getElementById('bloco-endereco');
+            const campoEndereco = document.getElementById('endereco_entrega');
+            const campoCep = document.getElementById('cep_entrega');
+            const spanTaxa = document.getElementById('valor-taxa');
+            const spanTotal = document.getElementById('valor-total');
+
             if (sim) {
                 blocoEndereco.style.display = 'block';
+                campoEndereco.required = true;
+                campoCep.required = true;
+                spanTaxa.innerText = formatarMoeda(3.00);
+                spanTotal.innerText = formatarMoeda(subtotalProdutos + 3.00);
             } else {
                 blocoEndereco.style.display = 'none';
+                campoEndereco.required = false;
+                campoCep.required = false;
+                spanTaxa.innerText = formatarMoeda(0.00);
+                spanTotal.innerText = formatarMoeda(subtotalProdutos);
             }
         }
     </script>
@@ -182,7 +230,7 @@ $page_name = "Finalizar Pedido";
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
             width: 100%;
         }
 
@@ -231,7 +279,7 @@ $page_name = "Finalizar Pedido";
             background: #1e4620;
             padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
             width: 100%;
             max-width: 600px;
         }
@@ -342,7 +390,6 @@ $page_name = "Finalizar Pedido";
             border: 1px solid #ccc;
             border-radius: 4px;
             font-size: 1rem;
-            transition: border-color 0.2s;
             background-color: white;
             outline: none;
         }
@@ -385,46 +432,10 @@ $page_name = "Finalizar Pedido";
             color: #ffffff;
         }
 
-        /* Responsividade e Fluidez Mobile */
-        @media (max-width: 768px) {
-            .admin-header {
-                padding: 12px 18px;
-            }
-
-            main {
-                padding: 20px 12px;
-            }
-
-            .container {
-                padding: 20px 14px;
-            }
-
-            .title {
-                font-size: 1.4rem;
-            }
-        }
-
         @media (max-width: 480px) {
-            .admin-header {
-                padding: 10px 14px;
-            }
-
-            .logo-header {
-                font-size: 1.05rem;
-            }
-
-            .logo-header img {
-                width: 32px;
-                height: 32px;
-            }
-
             .radio-group {
                 flex-direction: column;
                 gap: 10px;
-            }
-
-            .resumo-box {
-                padding: 14px 12px;
             }
         }
 
@@ -442,10 +453,11 @@ $page_name = "Finalizar Pedido";
         }
     </style>
 </head>
+
 <body>
 
     <header class="admin-header">
-        <a href="index.php" class="logo-header">
+        <a href="home.php" class="logo-header">
             <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
             Dia a Dia!
         </a>
@@ -458,7 +470,8 @@ $page_name = "Finalizar Pedido";
                 <h1 class="title">Estado do Pedido</h1>
                 <p class="subtitle">Acompanhe o andamento da sua compra.</p>
                 <div class="alerta sucesso"><?= htmlspecialchars($mensagem) ?></div>
-                <a href="index.php" class="btn-submit" style="text-align: center; text-decoration: none; display: block; box-sizing: border-box;">Voltar à Página Inicial</a>
+                <a href="home.php" class="btn-submit"
+                    style="text-align: center; text-decoration: none; display: block;">Voltar à Loja</a>
             <?php else: ?>
                 <h1 class="title">Finalizar Compra</h1>
                 <p class="subtitle">Confirme os detalhes do seu pedido.</p>
@@ -469,63 +482,61 @@ $page_name = "Finalizar Pedido";
 
                 <div class="resumo-box">
                     <h3>Resumo do Pedido</h3>
-                    <?php 
-                    $subtotal_produtos = 0;
-                    $taxa_entrega = 3.00;
-                    foreach ($_SESSION['carrinho'] as $item): 
+                    <?php foreach ($_SESSION['carrinho'] as $item):
                         $subtotal = $item['preco'] * $item['qtd'];
-                        $subtotal_produtos += $subtotal;
-                    ?>
+                        ?>
                         <div class="item-linha">
                             <span><?= $item['qtd'] ?>x <?= htmlspecialchars($item['nome']) ?></span>
                             <span>R$ <?= number_format($subtotal, 2, ',', '.') ?></span>
                         </div>
-                    <?php endforeach; 
-                    $total_geral = $subtotal_produtos + $taxa_entrega;
-                    ?>
-                    <div class="item-linha" style="border-top: 1px dashed #ddd; padding-top: 8px; margin-top: 8px; color: #555;">
+                    <?php endforeach; ?>
+                    <div class="item-linha"
+                        style="border-top: 1px dashed #ddd; padding-top: 8px; margin-top: 8px; color: #555;">
                         <span>Subtotal dos produtos:</span>
-                        <span>R$ <?= number_format($subtotal_produtos, 2, ',', '.') ?></span>
+                        <span>R$ <?= number_format($subtotal_inicial, 2, ',', '.') ?></span>
                     </div>
                     <div class="item-linha" style="color: #555;">
                         <span>Taxa de entrega:</span>
-                        <span>R$ <?= number_format($taxa_entrega, 2, ',', '.') ?></span>
+                        <span id="valor-taxa">R$ 0,00</span>
                     </div>
                     <div class="total-linha">
                         <span>Total a Pagar:</span>
-                        <span>R$ <?= number_format($total_geral, 2, ',', '.') ?></span>
+                        <span id="valor-total">R$ <?= number_format($subtotal_inicial, 2, ',', '.') ?></span>
                     </div>
                 </div>
 
                 <form method="POST" action="">
-                    <!-- Pergunta de Delivery -->
                     <div class="form-group">
-                        <label>Prefere delivery?</label>
+                        <label>Como deseja receber?</label>
                         <div class="radio-group">
-                            <label><input type="radio" id="delivery_nao" name="prefere_delivery" value="nao" checked onclick="toggleEndereco()"> Não (Retirada na loja)</label>
-                            <label><input type="radio" id="delivery_sim" name="prefere_delivery" value="sim" onclick="toggleEndereco()"> Sim (Receber em casa)</label>
+                            <label><input type="radio" id="delivery_nao" name="prefere_delivery" value="nao" checked
+                                    onclick="toggleEndereco()"> Retirada na loja (Grátis)</label>
+                            <label><input type="radio" id="delivery_sim" name="prefere_delivery" value="sim"
+                                    onclick="toggleEndereco()"> Delivery (+ R$ 3,00)</label>
                         </div>
                     </div>
 
-                    <!-- Bloco de Endereço Dinâmico (Aparece se Sim) -->
-                    <div id="bloco-endereco" class="form-group">
-                        <label for="endereco_entrega">Endereço Completo de Entrega:</label>
-                        <input type="text" id="endereco_entrega" name="endereco_entrega" placeholder="Ex: Rua das Flores, 120, Apto 41 - Centro">
+                    <div id="bloco-endereco">
+                        <div class="form-group">
+                            <label for="cep_entrega">CEP:</label>
+                            <input type="text" id="cep_entrega" name="cep_entrega" maxlength="9"
+                                placeholder="Ex: 19900-000">
+                        </div>
+                        <div class="form-group">
+                            <label for="endereco_entrega">Endereço Completo de Entrega (Rua, Número, Bairro):</label>
+                            <input type="text" id="endereco_entrega" name="endereco_entrega"
+                                placeholder="Ex: Rua das Flores, 120, Centro">
+                        </div>
                     </div>
 
                     <div class="form-group">
                         <label for="forma_pagamento">Forma de Pagamento:</label>
                         <select id="forma_pagamento" name="forma_pagamento">
-                            <option value="Dinheiro">Dinheiro</option>
-                            <option value="Cartão de Débito">Cartão de Débito</option>
-                            <option value="Cartão de Crédito">Cartão de Crédito</option>
-                            <option value="PIX">PIX</option>
+                            <option value="PIX">PIX (Online)</option>
+                            <option value="Cartão de Crédito">Cartão de Crédito (Online)</option>
+                            <option value="Cartão de Débito">Cartão de Débito (Online)</option>
+                            <option value="Dinheiro">Dinheiro (Presencial)</option>
                         </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="observacoes">Observações (opcional):</label>
-                        <textarea id="observacoes" name="observacoes" rows="3" placeholder="Ex: Sacolas separadas, campainha estragada..."></textarea>
                     </div>
 
                     <button type="submit" class="btn-submit">Confirmar e Finalizar Pedido</button>
@@ -543,4 +554,5 @@ $page_name = "Finalizar Pedido";
     </footer>
 
 </body>
+
 </html>
