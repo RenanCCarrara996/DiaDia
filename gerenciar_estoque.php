@@ -5,54 +5,71 @@ exigir_perfil(['operador', 'gestor', 'admin']);
 require_once 'php/conexao.php';
 require_once 'php/funcoes.php';
 
+$is_gestor = is_gestor();
+$link_painel = $is_gestor ? 'painel_gestor.php' : 'painel_operador.php';
 $mensagem = '';
 $tipo_alerta = '';
 
-// Determina o link de retorno baseado no perfil do usuário autenticado
-$link_painel = (isset($_SESSION['perfil']) && ($_SESSION['perfil'] === 'gestor' || $_SESSION['perfil'] === 'admin'))
-    ? 'painel_gestor.php'
-    : 'painel_operador.php';
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    // 1. ATUALIZAR ESTOQUE (Operador e Gestor)
+    if (isset($_POST['atualizar_estoque'])) {
+        $id_produto = intval($_POST['id_produto'] ?? 0);
+        $nova_qtd = intval($_POST['qtd_estoque'] ?? -1);
 
-// Processa a atualização do estoque via POST
-if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['atualizar_estoque'])) {
-    $id_produto = intval($_POST['id_produto']);
-    $nova_qtd = intval($_POST['qtd_estoque']);
-
-    if ($nova_qtd >= 0) {
-        $sql_upd = "UPDATE produto SET qtd_estoque = ? WHERE id_produto = ?";
-        $stmt_upd = mysqli_prepare($con, $sql_upd);
-        if ($stmt_upd) {
-            mysqli_stmt_bind_param($stmt_upd, "ii", $nova_qtd, $id_produto);
-            if (mysqli_stmt_execute($stmt_upd)) {
-                $mensagem = "Estoque do produto atualizado com sucesso para {$nova_qtd} unidade(s)!";
-                $tipo_alerta = "sucesso";
-            } else {
-                $mensagem = "Erro ao atualizar estoque: " . mysqli_error($con);
-                $tipo_alerta = "erro";
+        if ($id_produto > 0 && $nova_qtd >= 0) {
+            $stmt_upd = mysqli_prepare($con, "UPDATE produto SET qtd_estoque = ? WHERE id_produto = ?");
+            if ($stmt_upd) {
+                mysqli_stmt_bind_param($stmt_upd, "ii", $nova_qtd, $id_produto);
+                if (mysqli_stmt_execute($stmt_upd)) {
+                    $mensagem = "Estoque atualizado para {$nova_qtd} unidade(s)!";
+                    $tipo_alerta = "sucesso";
+                } else {
+                    $mensagem = "Erro ao atualizar estoque: " . mysqli_error($con);
+                    $tipo_alerta = "erro";
+                }
+                mysqli_stmt_close($stmt_upd);
             }
-            mysqli_stmt_close($stmt_upd);
         } else {
-            $mensagem = "Erro na preparação da consulta: " . mysqli_error($con);
+            $mensagem = "A quantidade não pode ser negativa.";
             $tipo_alerta = "erro";
         }
-    } else {
-        $mensagem = "A quantidade não pode ser negativa.";
-        $tipo_alerta = "erro";
+    }
+
+    // 2. EXCLUIR PRODUTO (Exclusivo Gestor/Admin)
+    elseif (isset($_POST['excluir_produto'])) {
+        if (!$is_gestor) {
+            $mensagem = "Acesso negado: apenas gestores podem excluir produtos.";
+            $tipo_alerta = "erro";
+        } else {
+            $id_excluir = intval($_POST['id_produto'] ?? 0);
+            if ($id_excluir > 0) {
+                $stmt_del = mysqli_prepare($con, "DELETE FROM produto WHERE id_produto = ?");
+                if ($stmt_del) {
+                    mysqli_stmt_bind_param($stmt_del, "i", $id_excluir);
+                    if (mysqli_stmt_execute($stmt_del)) {
+                        $mensagem = "Produto removido com sucesso!";
+                        $tipo_alerta = "sucesso";
+                    } else {
+                        $mensagem = "Não é possível excluir este produto pois ele já está vinculado a pedidos.";
+                        $tipo_alerta = "erro";
+                    }
+                    mysqli_stmt_close($stmt_del);
+                }
+            }
+        }
     }
 }
 
-// Filtro de busca via GET (busca por nome ou ID do produto)
+// Busca por nome ou ID
 $busca = trim($_GET['busca'] ?? '');
 $sql_busca = "SELECT p.id_produto, p.nome_produto, p.qtd_estoque, p.preco, c.nome_categoria 
               FROM produto p 
               LEFT JOIN categoria c ON p.id_categoria = c.id_categoria";
 
 if ($busca !== '') {
-    if (is_numeric($busca)) {
-        $sql_busca .= " WHERE p.nome_produto LIKE ? OR p.id_produto = ?";
-    } else {
-        $sql_busca .= " WHERE p.nome_produto LIKE ?";
-    }
+    $sql_busca .= is_numeric($busca)
+        ? " WHERE p.nome_produto LIKE ? OR p.id_produto = ?"
+        : " WHERE p.nome_produto LIKE ?";
 }
 $sql_busca .= " ORDER BY p.nome_produto ASC";
 
@@ -75,7 +92,6 @@ if ($stmt) {
     }
     mysqli_stmt_close($stmt);
 }
-$page_name = "Controle de Estoque";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -83,7 +99,7 @@ $page_name = "Controle de Estoque";
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Controle de Estoque - Supermercado Dia a Dia</title>
+    <title><?= $is_gestor ? 'Produtos e Estoque' : 'Controle de Estoque' ?> - Supermercado Dia a Dia</title>
     <style>
         * {
             margin: 0;
@@ -128,10 +144,6 @@ $page_name = "Controle de Estoque";
             object-fit: cover;
         }
 
-        .logo-header:hover {
-            color: #2e7d32;
-        }
-
         .btn-voltar {
             color: #1e4620;
             text-decoration: none;
@@ -143,14 +155,30 @@ $page_name = "Controle de Estoque";
             text-decoration: underline;
         }
 
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
         .container {
             width: 100%;
-            max-width: 1050px;
-            margin: 40px auto;
+            max-width: 1100px;
             background: #1e4620;
             padding: 35px;
             border-radius: 8px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .topo-acoes {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
         }
 
         .container h2 {
@@ -162,7 +190,6 @@ $page_name = "Controle de Estoque";
         .subtitle {
             font-size: 0.95rem;
             color: #a5d6a7;
-            margin-bottom: 25px;
         }
 
         .alerta {
@@ -188,7 +215,7 @@ $page_name = "Controle de Estoque";
         .barra-busca {
             display: flex;
             gap: 10px;
-            margin-bottom: 25px;
+            margin-bottom: 22px;
         }
 
         .barra-busca input[type="text"] {
@@ -199,7 +226,6 @@ $page_name = "Controle de Estoque";
             font-size: 1rem;
             outline: none;
             background-color: white;
-            transition: border-color 0.2s;
         }
 
         .barra-busca input[type="text"]:focus {
@@ -210,7 +236,7 @@ $page_name = "Controle de Estoque";
             padding: 10px 16px;
             border: none;
             border-radius: 4px;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: bold;
             cursor: pointer;
             text-decoration: none;
@@ -220,12 +246,14 @@ $page_name = "Controle de Estoque";
             justify-content: center;
         }
 
-        .btn-busca {
+        .btn-busca,
+        .btn-novo {
             background-color: #2e7d32;
             color: white;
         }
 
-        .btn-busca:hover {
+        .btn-busca:hover,
+        .btn-novo:hover {
             background-color: #1b5e20;
         }
 
@@ -268,7 +296,7 @@ $page_name = "Controle de Estoque";
             display: inline-block;
             padding: 2px 8px;
             border-radius: 12px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: bold;
             margin-left: 6px;
         }
@@ -291,86 +319,69 @@ $page_name = "Controle de Estoque";
         }
 
         .input-qtd {
-            width: 85px;
+            width: 80px;
             padding: 6px 8px;
             border: 1px solid #ccc;
             border-radius: 4px;
             font-size: 0.95rem;
-            outline: none;
             text-align: center;
-        }
-
-        .input-qtd:focus {
-            border-color: #2e7d32;
         }
 
         .btn-salvar {
             background-color: #2e7d32;
             color: white;
-            padding: 6px 14px;
-            font-size: 0.9rem;
+            padding: 6px 12px;
+            font-size: 0.88rem;
         }
 
         .btn-salvar:hover {
             background-color: #1b5e20;
         }
 
-        .btn-editar-prod {
-            color: #1e4620;
-            font-size: 0.85rem;
-            text-decoration: none;
-            font-weight: 600;
-            margin-left: 8px;
+        .acoes-gestor {
+            display: inline-flex;
+            gap: 12px;
+            align-items: center;
         }
 
-        .btn-editar-prod:hover {
+        .link-editar {
+            color: #1e4620;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .link-editar:hover {
             text-decoration: underline;
         }
 
-        @media (max-width: 768px) {
-            .admin-header {
-                padding: 12px 18px;
-            }
-
-            .container {
-                padding: 20px 14px;
-                margin: 20px auto;
-            }
-
-            th,
-            td {
-                padding: 10px 12px;
-                font-size: 0.88rem;
-            }
-
-            .container h2 {
-                font-size: 1.4rem;
-            }
+        .btn-excluir {
+            background: none;
+            border: none;
+            color: #c62828;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 0;
         }
 
-        @media (max-width: 480px) {
-            .admin-header {
-                padding: 10px 14px;
-            }
+        .btn-excluir:hover {
+            text-decoration: underline;
+        }
 
-            .logo-header {
-                font-size: 1.05rem;
-            }
-
-            .logo-header img {
-                width: 32px;
-                height: 32px;
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px 14px;
             }
 
             .barra-busca {
                 flex-direction: column;
-                gap: 8px;
             }
 
             .btn-busca,
-            .btn-limpar {
+            .btn-limpar,
+            .btn-novo {
                 width: 100%;
-                padding: 9px;
             }
         }
 
@@ -398,10 +409,22 @@ $page_name = "Controle de Estoque";
         <a href="<?= $link_painel ?>" class="btn-voltar">&larr; Voltar ao Painel</a>
     </header>
 
-    <main style="flex: 1; display: flex; justify-content: center; align-items: center; padding: 40px 20px;">
+    <main>
         <div class="container">
-            <h2>Gestão e Controle de Estoque</h2>
-            <p class="subtitle">Atualize rapidamente as quantidades disponíveis dos produtos no estoque.</p>
+            <div class="topo-acoes">
+                <div>
+                    <h2><?= $is_gestor ? 'Catálogo de Produtos e Estoque' : 'Controle de Estoque' ?></h2>
+                    <p class="subtitle">
+                        <?= $is_gestor
+                            ? 'Gerencie o catálogo, preços e quantidades disponíveis em estoque.'
+                            : 'Atualize rapidamente as quantidades disponíveis dos produtos.' ?>
+                    </p>
+                </div>
+
+                <?php if ($is_gestor): ?>
+                    <a href="cadastrar_produto.php" class="btn btn-novo">+ Cadastrar Novo Produto</a>
+                <?php endif; ?>
+            </div>
 
             <?php if (!empty($mensagem)): ?>
                 <div class="alerta <?= $tipo_alerta ?>"><?= htmlspecialchars($mensagem) ?></div>
@@ -418,11 +441,14 @@ $page_name = "Controle de Estoque";
                 <table>
                     <thead>
                         <tr>
-                            <th style="width: 70px;">ID</th>
+                            <th style="width: 65px;">ID</th>
                             <th>Produto</th>
                             <th>Categoria</th>
-                            <th>Preço Unitário</th>
-                            <th style="width: 280px;">Alterar Estoque</th>
+                            <th>Preço</th>
+                            <th>Estoque</th>
+                            <?php if ($is_gestor): ?>
+                                <th style="text-align: right;">Ações</th>
+                            <?php endif; ?>
                         </tr>
                     </thead>
                     <tbody>
@@ -448,18 +474,32 @@ $page_name = "Controle de Estoque";
                                         <input type="number" name="qtd_estoque" class="input-qtd"
                                             value="<?= intval($p['qtd_estoque']) ?>" min="0" required>
                                         <button type="submit" class="btn btn-salvar">Salvar</button>
-                                        <?php if (isset($_SESSION['perfil']) && ($_SESSION['perfil'] === 'gestor' || $_SESSION['perfil'] === 'admin')): ?>
-                                            <a href="editar_produto.php?id=<?= intval($p['id_produto']) ?>"
-                                                class="btn-editar-prod" title="Editar cadastro completo">Editar</a>
-                                        <?php endif; ?>
                                     </form>
                                 </td>
+
+                                <?php if ($is_gestor): ?>
+                                    <td style="text-align: right;">
+                                        <div class="acoes-gestor">
+                                            <a href="editar_produto.php?id=<?= intval($p['id_produto']) ?>"
+                                                class="link-editar">Editar</a>
+                                            <form method="POST" style="margin:0;"
+                                                onsubmit="return confirm('Deseja realmente excluir este produto?');">
+                                                <input type="hidden" name="id_produto" value="<?= intval($p['id_produto']) ?>">
+                                                <input type="hidden" name="excluir_produto" value="1">
+                                                <button type="submit" class="btn-excluir">Excluir</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                <?php endif; ?>
                             </tr>
                         <?php endforeach; ?>
+
                         <?php if (empty($produtos)): ?>
                             <tr>
-                                <td colspan='5' style='text-align: center; color: #666; padding: 25px; background: #fff;'>
-                                    Nenhum produto encontrado.</td>
+                                <td colspan="<?= $is_gestor ? 6 : 5 ?>"
+                                    style="text-align: center; color: #666; padding: 25px;">
+                                    Nenhum produto encontrado.
+                                </td>
                             </tr>
                         <?php endif; ?>
                     </tbody>

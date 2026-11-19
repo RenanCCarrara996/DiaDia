@@ -4,7 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// 1. Para telas de LOGIN e CADASTRO (index.php, login_gestor.php, login_funcionario.php, cadastro_user.php)
+// Para telas de LOGIN e CADASTRO (index.php, login_gestor.php, login_funcionario.php, cadastro_user.php)
 // Se o usuário já estiver logado e acessar a URL manualmente, desconecta automaticamente.
 function deslogar_se_ativo() {
     if (isset($_SESSION['id_usuario'])) {
@@ -14,12 +14,7 @@ function deslogar_se_ativo() {
     }
 }
 
-// 2. Para telas RESTRITAS (exige login + verifica o perfil permitido)
-// Exemplos de uso:
-//   exigir_perfil(['cliente']);
-//   exigir_perfil(['gestor', 'admin']);
-//   exigir_perfil(['operador', 'gestor', 'admin']);
-//   exigir_perfil(['entregador', 'gestor', 'admin']);
+// Para telas RESTRITAS (exige login + verifica o perfil permitido)
 function exigir_perfil($perfis_permitidos = []) {
     // Se não estiver logado, expulsa para o index.php
     if (!isset($_SESSION['id_usuario']) || !isset($_SESSION['perfil'])) {
@@ -41,4 +36,11 @@ function exigir_perfil($perfis_permitidos = []) {
         exit;
     }
 }
+
+// Verifica se é gestor ou admin
+function is_gestor() {
+    return isset($_SESSION['perfil']) && in_array($_SESSION['perfil'], ['gestor', 'admin']);
+}
+
+
 ?>

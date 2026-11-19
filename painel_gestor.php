@@ -4,6 +4,7 @@ exigir_perfil(['gestor', 'admin']);
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,7 +32,7 @@ exigir_perfil(['gestor', 'admin']);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
             width: 100%;
         }
 
@@ -83,10 +84,11 @@ exigir_perfil(['gestor', 'admin']);
         .dashboard-container {
             width: 100%;
             max-width: 900px;
-            background: #1e4620; /* Bloco container em verde escuro */
+            background: #1e4620;
+            /* Bloco container em verde escuro */
             padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
         }
 
         .title {
@@ -109,7 +111,7 @@ exigir_perfil(['gestor', 'admin']);
             border-radius: 8px;
             padding: 20px;
             margin-bottom: 20px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
         }
 
         .card-secao h3 {
@@ -137,24 +139,24 @@ exigir_perfil(['gestor', 'admin']);
             transition: background 0.2s;
         }
 
-        .btn-primary { 
-            background-color: #1e4620; 
-            color: white; 
+        .btn-primary {
+            background-color: #1e4620;
+            color: white;
         }
 
         .btn-primary:hover {
             background-color: #153216;
         }
 
-        .btn-success { 
-            background-color: #2e7d32; 
-            color: white; 
+        .btn-success {
+            background-color: #2e7d32;
+            color: white;
         }
 
         .btn-success:hover {
             background-color: #1b5e20;
         }
-        
+
         /* Responsividade e Fluidez Mobile */
         @media (max-width: 768px) {
             .admin-header {
@@ -202,7 +204,7 @@ exigir_perfil(['gestor', 'admin']);
                 font-size: 0.82rem;
             }
 
-            .card-secao > div {
+            .card-secao>div {
                 flex-direction: column;
                 gap: 10px !important;
             }
@@ -228,6 +230,7 @@ exigir_perfil(['gestor', 'admin']);
         }
     </style>
 </head>
+
 <body>
 
     <header class="admin-header">
@@ -241,7 +244,8 @@ exigir_perfil(['gestor', 'admin']);
     <main>
         <div class="dashboard-container">
             <h1 class="title">Painel do Gestor</h1>
-            <p class="subtitle">Bem-vindo(a), <?= htmlspecialchars($_SESSION['nome'] ?? 'Gestor') ?>! Gerencie a equipe, as categorias, os produtos e os clientes do Supermercado Dia a Dia.</p>
+            <p class="subtitle">Bem-vindo(a), <?= htmlspecialchars($_SESSION['nome'] ?? 'Gestor') ?>! Gerencie a equipe,
+                as categorias, os produtos e os clientes do Supermercado Dia a Dia.</p>
 
             <!-- Seção de Gestão de Funcionários -->
             <div class="card-secao">
@@ -275,21 +279,11 @@ exigir_perfil(['gestor', 'admin']);
 
             <!-- Seção de Gestão de Produtos -->
             <div class="card-secao">
-                <h3>Gestão de Produtos</h3>
+                <h3>Gestão de Produtos e Estoque</h3>
                 <p>Escolha abaixo a operação que deseja realizar com o inventário e o catálogo de produtos:</p>
                 <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                    <a href="listar_produtos.php" class="btn-acao btn-primary">Listar Produtos</a>
-                    <a href="cadastrar_produto.php" class="btn-acao btn-success">Cadastrar Novo Produto</a>
                     <a href="gerenciar_estoque.php" class="btn-acao btn-primary">Controle de Estoque</a>
-                </div>
-            </div>
-
-            <!-- Seção de Gestão de Estoque -->
-            <div class="card-secao">
-                <h3>Gestão de Estoque</h3>
-                <p>Controle e altere em tempo real as quantidades de produtos disponíveis no inventário:</p>
-                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                    <a href="gerenciar_estoque.php" class="btn-acao btn-success">Gerenciar Quantidades em Estoque</a>
+                    <a href="cadastrar_produto.php" class="btn-acao btn-success">Cadastrar Novo Produto</a>
                 </div>
             </div>
         </div>
@@ -300,4 +294,5 @@ exigir_perfil(['gestor', 'admin']);
     </footer>
 
 </body>
+
 </html>

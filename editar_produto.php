@@ -20,7 +20,7 @@ $produto = null;
 $id_produto = intval($_GET['id'] ?? 0);
 
 if ($id_produto <= 0) {
-    header("Location: listar_produtos.php");
+    header("Location: gerenciar_estoque.php");
     exit;
 }
 
@@ -86,7 +86,7 @@ $res_b = mysqli_stmt_get_result($stmt_b);
 if ($res_b && mysqli_num_rows($res_b) > 0) {
     $produto = mysqli_fetch_assoc($res_b);
 } else {
-    header("Location: listar_produtos.php");
+    header("Location: gerenciar_estoque.php");
     exit;
 }
 mysqli_stmt_close($stmt_b);
@@ -359,12 +359,12 @@ $page_name = "Editar Produto";
 <body>
 
     <header class="admin-header">
-        <a href="listar_produtos.php" class="logo-header">
+        <a href="gerenciar_estoque.php" class="logo-header">
             <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
             Dia a Dia!
         </a>
         <div style="display: flex; align-items: center; gap: 20px;">
-            <a href="listar_produtos.php" class="btn-voltar">&larr; Voltar ao Inventário</a>
+            <a href="gerenciar_estoque.php" class="btn-voltar">&larr; Voltar ao Inventário</a>
             <a href="logout.php" class="btn-logout">Logout</a>
         </div>
     </header>
@@ -454,7 +454,7 @@ $page_name = "Editar Produto";
             </form>
 
             <div style="text-align: center;">
-                <a href="listar_produtos.php" class="btn-voltar-link">&larr; Cancelar e Voltar</a>
+                <a href="gerenciar_estoque.php" class="btn-voltar-link">&larr; Cancelar e Voltar</a>
             </div>
         </div>
     </main>
