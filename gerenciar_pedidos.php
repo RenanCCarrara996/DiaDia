@@ -12,16 +12,11 @@ $tipo_alerta = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id_pedido_acao = intval($_POST['id_pedido'] ?? 0);
 
-    // 1. Confirmar Pagamento Manualmente
+    // 1. Confirmar Pagamento Manualmente (Exceção) + Liberar Fila se estava aguardando pagamento
     if (isset($_POST['confirmar_pagamento']) && $id_pedido_acao > 0) {
-        $stmt_pg = mysqli_prepare($con, "UPDATE pagamento SET status = 'pago' WHERE id_pedido = ?");
-        if ($stmt_pg) {
-            mysqli_stmt_bind_param($stmt_pg, "i", $id_pedido_acao);
-            if (mysqli_stmt_execute($stmt_pg)) {
-                $mensagem = "Pagamento do Pedido #{$id_pedido_acao} marcado como PAGO.";
-                $tipo_alerta = "sucesso";
-            }
-            mysqli_stmt_close($stmt_pg);
+        if (processar_aprovacao_pagamento($con, $id_pedido_acao, $id_gestor)) {
+            $mensagem = "Pagamento do Pedido #{$id_pedido_acao} confirmado como PAGO!";
+            $tipo_alerta = "sucesso";
         }
     }
 
@@ -60,11 +55,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $mensagem = "Pedido #{$id_pedido_acao} cancelado e itens devolvidos ao estoque.";
                 $tipo_alerta = "sucesso";
             } else {
-                $mensagem = "Não é possível cancelar um pedido já entregue ou cancelado.";
+                $mensagem = "Não é possível cancelar um pedido já finalizado ou cancelado.";
                 $tipo_alerta = "erro";
             }
         }
-
     }
 
     // 3. Liberar Reentrega (após contato com cliente)
@@ -186,7 +180,6 @@ if ($stmt) {
     mysqli_stmt_close($stmt);
 }
 
-// Busca detalhes em lote (itens, ocorrências e histórico) para os pedidos listados
 $itens_por_pedido = [];
 $ocorrencias_por_pedido = [];
 $historico_por_pedido = [];
@@ -194,7 +187,6 @@ $historico_por_pedido = [];
 if (!empty($ids_pedidos)) {
     $lista_ids = implode(',', $ids_pedidos);
 
-    // Itens
     $res_it = mysqli_query($con, "SELECT ip.id_pedido, ip.quantidade, ip.preco_unitario, ip.separado, pr.nome_produto
                                   FROM item_pedido ip
                                   INNER JOIN produto pr ON ip.id_produto = pr.id_produto
@@ -205,7 +197,6 @@ if (!empty($ids_pedidos)) {
         }
     }
 
-    // Ocorrências de entrega
     $res_oc = mysqli_query($con, "SELECT e.id_pedido, oc.tipo, oc.observacao, oc.data_hora
                                   FROM ocorrencia_entrega oc
                                   INNER JOIN entrega e ON oc.id_entrega = e.id_entrega
@@ -217,7 +208,6 @@ if (!empty($ids_pedidos)) {
         }
     }
 
-    // Linha do tempo (historico_status)
     $res_hs = mysqli_query($con, "SELECT hs.id_pedido, hs.status, hs.data_hora, u.nome AS resp_nome, u.perfil AS resp_perfil
                                   FROM historico_status hs
                                   LEFT JOIN usuario u ON hs.id_usuario = u.id_usuario
@@ -444,6 +434,11 @@ if (!empty($ids_pedidos)) {
             text-transform: uppercase;
         }
 
+        .st-aguardando_pagamento {
+            background-color: #ffe0b2;
+            color: #e65100;
+        }
+
         .st-recebido {
             background-color: #fff9c4;
             color: #f57f17;
@@ -462,6 +457,11 @@ if (!empty($ids_pedidos)) {
         .st-em_entrega {
             background-color: #ede7f6;
             color: #4527a0;
+        }
+
+        .st-retornado_loja {
+            background-color: #ffebee;
+            color: #c62828;
         }
 
         .st-entregue {
@@ -612,12 +612,16 @@ if (!empty($ids_pedidos)) {
                     value="<?= htmlspecialchars($busca) ?>">
                 <select name="status">
                     <option value="todos" <?= $filtro_status === 'todos' ? 'selected' : '' ?>>Todos os Status</option>
+                    <option value="aguardando_pagamento" <?= $filtro_status === 'aguardando_pagamento' ? 'selected' : '' ?>>Aguardando Pagamento</option>
                     <option value="recebido" <?= $filtro_status === 'recebido' ? 'selected' : '' ?>>Recebido</option>
                     <option value="em_separacao" <?= $filtro_status === 'em_separacao' ? 'selected' : '' ?>>Em Separação
                     </option>
                     <option value="pronto" <?= $filtro_status === 'pronto' ? 'selected' : '' ?>>Pronto</option>
                     <option value="em_entrega" <?= $filtro_status === 'em_entrega' ? 'selected' : '' ?>>Em Entrega</option>
-                    <option value="entregue" <?= $filtro_status === 'entregue' ? 'selected' : '' ?>>Entregue</option>
+                    <option value="retornado_loja" <?= $filtro_status === 'retornado_loja' ? 'selected' : '' ?>>Retornado à
+                        Loja</option>
+                    <option value="entregue" <?= $filtro_status === 'entregue' ? 'selected' : '' ?>>Entregue / Concluído
+                    </option>
                     <option value="com_ocorrencia" <?= $filtro_status === 'com_ocorrencia' ? 'selected' : '' ?>>⚠️ Com
                         Ocorrência na Entrega</option>
                     <option value="cancelado" <?= $filtro_status === 'cancelado' ? 'selected' : '' ?>>Cancelado</option>
@@ -656,7 +660,7 @@ if (!empty($ids_pedidos)) {
                                 <td><?= htmlspecialchars($p['cliente_nome']) ?></td>
                                 <td>
                                     <small><strong>Sep.:</strong>
-                                        <?= htmlspecialchars($p['operador_nome'] ?? 'Aguardando') ?></small><br>
+                                        <?= ($p['status'] === 'aguardando_pagamento') ? 'Aguardando Pagto' : htmlspecialchars($p['operador_nome'] ?? 'Aguardando') ?></small><br>
                                     <?php if ($p['tipo_recebimento'] === 'entrega'): ?>
                                         <small><strong>Ent.:</strong>
                                             <?= htmlspecialchars($p['entregador_nome'] ?? 'Aguardando') ?></small>
@@ -672,7 +676,7 @@ if (!empty($ids_pedidos)) {
                                 <td><strong><?= formatar_moeda($p['total']) ?></strong></td>
                                 <td>
                                     <span class="badge st-<?= htmlspecialchars($p['status']) ?>">
-                                        <?= strtoupper(str_replace('_', ' ', $p['status'])) ?>
+                                        <?= formatar_rotulo_status_pedido($p['status'], $p['tipo_recebimento']) ?>
                                     </span>
                                     <?php if ($tem_oc): ?>
                                         <br><span class="badge-ocorrencia">⚠️ Ocorrência (<?= count($ocorrencias) ?>)</span>
@@ -684,6 +688,7 @@ if (!empty($ids_pedidos)) {
                                             onclick="toggleDetalhes(<?= $pid ?>)">
                                             Detalhes
                                         </button>
+
                                         <?php if ($p['status'] === 'retornado_loja'): ?>
                                             <form method="POST" style="margin:0;">
                                                 <input type="hidden" name="id_pedido" value="<?= $pid ?>">
@@ -721,7 +726,6 @@ if (!empty($ids_pedidos)) {
                             <tr id="detalhes-<?= $pid ?>" class="linha-detalhes" style="display: none;">
                                 <td colspan="7">
                                     <div class="grid-detalhes">
-                                        <!-- Box 1: Itens -->
                                         <div class="box-det">
                                             <h4>🛒 Itens do Pedido</h4>
                                             <?php foreach ($itens_ped as $it): ?>
@@ -741,13 +745,12 @@ if (!empty($ids_pedidos)) {
                                             <?php endif; ?>
                                         </div>
 
-                                        <!-- Box 2: Linha do Tempo -->
                                         <div class="box-det">
                                             <h4>⏱️ Linha do Tempo e Responsáveis</h4>
                                             <?php if (!empty($historico)): ?>
                                                 <?php foreach ($historico as $hs): ?>
                                                     <div>
-                                                        <strong><?= strtoupper(str_replace('_', ' ', $hs['status'])) ?></strong>
+                                                        <strong><?= formatar_rotulo_status_pedido($hs['status'], $p['tipo_recebimento']) ?></strong>
                                                         &mdash; <?= date('d/m/Y H:i', strtotime($hs['data_hora'])) ?>
                                                         <?php if (!empty($hs['resp_nome'])): ?>
                                                             <br><small style="color:#555;">Por:
@@ -761,7 +764,6 @@ if (!empty($ids_pedidos)) {
                                             <?php endif; ?>
                                         </div>
 
-                                        <!-- Box 3: Ocorrências de Entrega -->
                                         <?php if ($p['tipo_recebimento'] === 'entrega'): ?>
                                             <div class="box-det <?= !empty($ocorrencias) ? 'box-oc-alerta' : '' ?>">
                                                 <h4>⚠️ Ocorrências na Entrega</h4>

@@ -224,15 +224,17 @@ if ($stmt_p) {
 $resumo_carrinho = calcular_resumo_carrinho();
 $qtd_carrinho = $resumo_carrinho['total_produtos'];
 
-function formatar_badge_status($status)
+function formatar_badge_status($status, $tipo_recebimento = 'entrega')
 {
+    $rotulo_final = ($tipo_recebimento === 'retirada') ? 'Concluído' : 'Entregue';
     $mapa = [
+        'aguardando_pagamento' => ['Aguardando Pagamento', '#e65100', '#ffe0b2'],
         'recebido' => ['Recebido', '#1976d2', '#e3f2fd'],
         'em_separacao' => ['Em Separação', '#ef6c00', '#fff3e0'],
         'pronto' => ['Pronto', '#2e7d32', '#e8f5e9'],
         'em_entrega' => ['Saiu para Entrega', '#6a1b9a', '#f3e5f5'],
         'retornado_loja' => ['Retornou ao Mercado', '#c62828', '#ffebee'],
-        'entregue' => ['Entregue / Concluído', '#1b5e20', '#c8e6c9'],
+        'entregue' => [$rotulo_final, '#1b5e20', '#c8e6c9'],
         'cancelado' => ['Cancelado', '#c62828', '#ffebee']
     ];
     $info = $mapa[$status] ?? [ucfirst(str_replace('_', ' ', $status)), '#424242', '#eeeeee'];
@@ -246,6 +248,25 @@ function formatar_badge_status($status)
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meu Perfil e Pedidos - Supermercado Dia a Dia</title>
+    <script>
+        function simularPagamentoPerfil(idPedido) {
+            fetch('php/webhook_pagamento.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    token: '<?= obter_token_webhook() ?>',
+                    id_pedido: idPedido,
+                    evento: 'payment.approved'
+                })
+            })
+                .then(r => r.json())
+                .then(d => {
+                    alert(d.mensagem || d.erro);
+                    location.reload();
+                })
+                .catch(() => alert('Erro de comunicação com o gateway de pagamento.'));
+        }
+    </script>
     <style>
         * {
             margin: 0;
@@ -515,6 +536,17 @@ function formatar_badge_status($status)
             margin-bottom: 12px;
         }
 
+        .alerta-pagto-online {
+            background-color: #fff8e1;
+            border: 1px solid #ffe082;
+            border-left: 4px solid #ef6c00;
+            border-radius: 5px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            font-size: 0.88rem;
+            color: #4e2a00;
+        }
+
         .alerta-ocorrencia-cli {
             background-color: #fff3e0;
             border: 1px solid #ffb74d;
@@ -748,8 +780,24 @@ function formatar_badge_status($status)
                                     <span style="color: #666; font-size: 0.85rem; margin-left: 8px;">Realizado em
                                         <?= $data_fmt ?></span>
                                 </div>
-                                <div><?= formatar_badge_status($ped['status']) ?></div>
+                                <div><?= formatar_badge_status($ped['status'], $ped['tipo_recebimento']) ?></div>
                             </div>
+
+                            <!-- ALERTA DE PAGAMENTO ONLINE PENDENTE -->
+                            <?php if ($ped['status'] === 'aguardando_pagamento'): ?>
+                                <div class="alerta-pagto-online">
+                                    <strong>⏳ Pagamento Online Pendente
+                                        (<?= htmlspecialchars($ped['forma_pagamento'] ?? 'Online') ?>)</strong><br>
+                                    Seu pedido será liberado para separação automaticamente assim que o pagamento for compensado
+                                    pelo banco.
+                                    <div style="margin-top: 8px;">
+                                        <button type="button" onclick="simularPagamentoPerfil(<?= $id_ped ?>)"
+                                            style="background: #2e7d32; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; cursor: pointer;">
+                                            ✓ Simular Pagamento Aprovado (Gateway)
+                                        </button>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
 
                             <!-- AVISO DE RETORNO AO SUPERMERCADO -->
                             <?php if ($ped['status'] === 'retornado_loja'): ?>
@@ -852,7 +900,7 @@ function formatar_badge_status($status)
                                 $etapas = [];
                                 while ($hs = mysqli_fetch_assoc($res_hs)) {
                                     $hora_hs = date('d/m H:i', strtotime($hs['data_hora']));
-                                    $nome_st = ucfirst(str_replace('_', ' ', $hs['status']));
+                                    $nome_st = formatar_rotulo_status_pedido($hs['status'], $ped['tipo_recebimento']);
                                     $etapas[] = "{$nome_st} ({$hora_hs})";
                                 }
                                 mysqli_stmt_close($stmt_hs);

@@ -357,7 +357,7 @@ if ($stmt_h) {
                                 <td><?= ($p['tipo_recebimento'] === 'entrega') ? 'Delivery' : 'Retirada' ?></td>
                                 <td>
                                     <span class="badge <?= $p['status'] === 'recebido' ? 'bg-recebido' : 'bg-separando' ?>">
-                                        <?= strtoupper(str_replace('_', ' ', $p['status'])) ?>
+                                        <?= formatar_rotulo_status_pedido($p['status'], $p['tipo_recebimento']) ?>
                                     </span>
                                 </td>
                                 <td><?= formatar_moeda($p['total']) ?></td>
@@ -426,7 +426,7 @@ if ($stmt_h) {
                                 </td>
                                 <td>
                                     <span class="badge <?= $classe_badge ?>">
-                                        <?= strtoupper(str_replace('_', ' ', $ps['status'])) ?>
+                                        <?= formatar_rotulo_status_pedido($ps['status'], $ps['tipo_recebimento']) ?>
                                     </span>
                                 </td>
                                 <td style="text-align: right;">

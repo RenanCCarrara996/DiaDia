@@ -60,7 +60,7 @@ function buscar_produto_estoque($con, $id_produto)
     return $produto ?: null;
 }
 
-// 5. Grava qualquer mudança de status do pedido na tabela historico_status (CA15)
+// 5. Grava qualquer mudança de status do pedido na tabela historico_status
 function registrar_historico_status($con, $id_pedido, $id_usuario, $novo_status)
 {
     $sql = "INSERT INTO historico_status (id_pedido, id_usuario, status, data_hora) VALUES (?, ?, ?, NOW())";
@@ -75,6 +75,67 @@ function registrar_historico_status($con, $id_pedido, $id_usuario, $novo_status)
     return $ok;
 }
 
+// 6. Rótulo amigável de status (diferencia Entregue de Concluído na retirada)
+function formatar_rotulo_status_pedido($status, $tipo_recebimento = 'entrega')
+{
+    if ($status === 'entregue') {
+        return ($tipo_recebimento === 'retirada') ? 'CONCLUÍDO' : 'ENTREGUE';
+    }
+    $mapa = [
+        'aguardando_pagamento' => 'AGUARDANDO PAGAMENTO',
+        'recebido' => 'RECEBIDO',
+        'em_separacao' => 'EM SEPARAÇÃO',
+        'pronto' => 'PRONTO',
+        'em_entrega' => 'EM ENTREGA',
+        'retornado_loja' => 'RETORNADO À LOJA',
+        'cancelado' => 'CANCELADO'
+    ];
+    return $mapa[$status] ?? strtoupper(str_replace('_', ' ', (string) $status));
+}
+
+// 7. Token de autenticação do Webhook do Gateway de Pagamento
+function obter_token_webhook()
+{
+    return 'DIADIA_GW_SECRET_2026';
+}
+
+// 8. Aprova pagamento e libera pedido 'aguardando_pagamento' para a fila ('recebido')
+function processar_aprovacao_pagamento($con, $id_pedido, $id_usuario_responsavel = null)
+{
+    $id_pedido = intval($id_pedido);
+    if ($id_pedido <= 0) {
+        return false;
+    }
+
+    $stmt_pg = mysqli_prepare($con, "UPDATE pagamento SET status = 'pago' WHERE id_pedido = ? AND status = 'pendente'");
+    if ($stmt_pg) {
+        mysqli_stmt_bind_param($stmt_pg, "i", $id_pedido);
+        mysqli_stmt_execute($stmt_pg);
+        mysqli_stmt_close($stmt_pg);
+    }
+
+    // Se o pedido estava aguardando pagamento online, libera automaticamente para separação
+    $stmt_ped = mysqli_prepare($con, "UPDATE pedido SET status = 'recebido' WHERE id_pedido = ? AND status = 'aguardando_pagamento'");
+    if ($stmt_ped) {
+        mysqli_stmt_bind_param($stmt_ped, "i", $id_pedido);
+        mysqli_stmt_execute($stmt_ped);
+        $liberou_fila = mysqli_stmt_affected_rows($stmt_ped) > 0;
+        mysqli_stmt_close($stmt_ped);
+
+        if ($liberou_fila) {
+            if ($id_usuario_responsavel === null) {
+                $res_c = mysqli_query($con, "SELECT id_cliente FROM pedido WHERE id_pedido = {$id_pedido} LIMIT 1");
+                if ($res_c && $rc = mysqli_fetch_assoc($res_c)) {
+                    $id_usuario_responsavel = intval($rc['id_cliente']);
+                }
+            }
+            registrar_historico_status($con, $id_pedido, $id_usuario_responsavel, 'recebido');
+        }
+    }
+
+    return true;
+}
+
 function obter_taxa_entrega()
 {
     $arquivo = __DIR__ . '/config_loja.json';
@@ -84,7 +145,7 @@ function obter_taxa_entrega()
             return floatval($dados['taxa_entrega']);
         }
     }
-    return 3.00; // Valor padrão caso ainda não tenha sido alterado
+    return 3.00;
 }
 
 function salvar_taxa_entrega($nova_taxa)
@@ -93,5 +154,4 @@ function salvar_taxa_entrega($nova_taxa)
     $valor = max(0, floatval($nova_taxa));
     return file_put_contents($arquivo, json_encode(['taxa_entrega' => $valor], JSON_PRETTY_PRINT)) !== false;
 }
-
 ?>
