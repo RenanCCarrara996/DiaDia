@@ -17,7 +17,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $nova_qtd = intval($_POST['qtd_estoque'] ?? -1);
 
         if ($id_produto > 0 && $nova_qtd >= 0) {
-            $stmt_upd = mysqli_prepare($con, "UPDATE produto SET qtd_estoque = ? WHERE id_produto = ?");
+            $stmt_upd = mysqli_prepare($con, "UPDATE produto SET qtd_estoque = ? WHERE id_produto = ? AND ativo = 1");
             if ($stmt_upd) {
                 mysqli_stmt_bind_param($stmt_upd, "ii", $nova_qtd, $id_produto);
                 if (mysqli_stmt_execute($stmt_upd)) {
@@ -35,7 +35,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 
-    // 2. EXCLUIR PRODUTO (Exclusivo Gestor/Admin)
+    // 2. EXCLUIR / INATIVAR PRODUTO (Exclusivo Gestor/Admin)
     elseif (isset($_POST['excluir_produto'])) {
         if (!$is_gestor) {
             $mensagem = "Acesso negado: apenas gestores podem excluir produtos.";
@@ -43,33 +43,47 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         } else {
             $id_excluir = intval($_POST['id_produto'] ?? 0);
             if ($id_excluir > 0) {
-                $stmt_del = mysqli_prepare($con, "DELETE FROM produto WHERE id_produto = ?");
-                if ($stmt_del) {
-                    mysqli_stmt_bind_param($stmt_del, "i", $id_excluir);
-                    if (mysqli_stmt_execute($stmt_del)) {
+                try {
+                    $stmt_del = mysqli_prepare($con, "DELETE FROM produto WHERE id_produto = ?");
+                    if ($stmt_del) {
+                        mysqli_stmt_bind_param($stmt_del, "i", $id_excluir);
+                        mysqli_stmt_execute($stmt_del);
+                        mysqli_stmt_close($stmt_del);
+
                         $mensagem = "Produto removido com sucesso!";
                         $tipo_alerta = "sucesso";
+                    }
+                } catch (mysqli_sql_exception $e) {
+                    if ($e->getCode() === 1451) {
+                        $stmt_inativar = mysqli_prepare($con, "UPDATE produto SET ativo = 0, qtd_estoque = 0 WHERE id_produto = ?");
+                        if ($stmt_inativar) {
+                            mysqli_stmt_bind_param($stmt_inativar, "i", $id_excluir);
+                            mysqli_stmt_execute($stmt_inativar);
+                            mysqli_stmt_close($stmt_inativar);
+                        }
+                        $mensagem = "Produto inativado e removido da loja (mantido no histórico por já possuir pedidos vinculados).";
+                        $tipo_alerta = "sucesso";
                     } else {
-                        $mensagem = "Não é possível excluir este produto pois ele já está vinculado a pedidos.";
+                        $mensagem = "Erro ao excluir produto: " . $e->getMessage();
                         $tipo_alerta = "erro";
                     }
-                    mysqli_stmt_close($stmt_del);
                 }
             }
         }
     }
 }
 
-// Busca por nome ou ID
+// Busca por nome ou ID (apenas produtos ativos)
 $busca = trim($_GET['busca'] ?? '');
 $sql_busca = "SELECT p.id_produto, p.nome_produto, p.qtd_estoque, p.preco, c.nome_categoria 
               FROM produto p 
-              LEFT JOIN categoria c ON p.id_categoria = c.id_categoria";
+              LEFT JOIN categoria c ON p.id_categoria = c.id_categoria
+              WHERE p.ativo = 1";
 
 if ($busca !== '') {
     $sql_busca .= is_numeric($busca)
-        ? " WHERE p.nome_produto LIKE ? OR p.id_produto = ?"
-        : " WHERE p.nome_produto LIKE ?";
+        ? " AND (p.nome_produto LIKE ? OR p.id_produto = ?)"
+        : " AND p.nome_produto LIKE ?";
 }
 $sql_busca .= " ORDER BY p.nome_produto ASC";
 

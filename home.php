@@ -14,27 +14,27 @@ $termo_busca = isset($_GET['busca']) ? trim($_GET['busca']) : '';
 $cat_filtro = isset($_GET['categoria']) ? intval($_GET['categoria']) : 0;
 
 if ($cat_filtro > 0 && !empty($termo_busca)) {
-    $sql = "SELECT * FROM produto WHERE id_categoria = ? AND nome_produto LIKE ? ORDER BY nome_produto ASC";
+    $sql = "SELECT * FROM produto WHERE ativo = 1 AND id_categoria = ? AND nome_produto LIKE ? ORDER BY nome_produto ASC";
     $stmt = mysqli_prepare($con, $sql);
     $like = "%" . $termo_busca . "%";
     mysqli_stmt_bind_param($stmt, "is", $cat_filtro, $like);
     mysqli_stmt_execute($stmt);
     $resultado = mysqli_stmt_get_result($stmt);
 } elseif ($cat_filtro > 0) {
-    $sql = "SELECT * FROM produto WHERE id_categoria = ? ORDER BY nome_produto ASC";
+    $sql = "SELECT * FROM produto WHERE ativo = 1 AND id_categoria = ? ORDER BY nome_produto ASC";
     $stmt = mysqli_prepare($con, $sql);
     mysqli_stmt_bind_param($stmt, "i", $cat_filtro);
     mysqli_stmt_execute($stmt);
     $resultado = mysqli_stmt_get_result($stmt);
 } elseif (!empty($termo_busca)) {
-    $sql = "SELECT * FROM produto WHERE nome_produto LIKE ? ORDER BY nome_produto ASC";
+    $sql = "SELECT * FROM produto WHERE ativo = 1 AND nome_produto LIKE ? ORDER BY nome_produto ASC";
     $stmt = mysqli_prepare($con, $sql);
     $like = "%" . $termo_busca . "%";
     mysqli_stmt_bind_param($stmt, "s", $like);
     mysqli_stmt_execute($stmt);
     $resultado = mysqli_stmt_get_result($stmt);
 } else {
-    $sql = "SELECT * FROM produto ORDER BY nome_produto ASC";
+    $sql = "SELECT * FROM produto WHERE ativo = 1 ORDER BY nome_produto ASC";
     $resultado = mysqli_query($con, $sql);
 }
 
