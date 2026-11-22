@@ -135,20 +135,25 @@ function processar_aprovacao_pagamento($con, $id_pedido, $id_usuario_responsavel
 
     return true;
 }
-
 function garantir_tabela_configuracao($con)
 {
     $sql = "CREATE TABLE IF NOT EXISTS configuracao (
                 chave VARCHAR(50) PRIMARY KEY,
                 valor VARCHAR(100) NOT NULL
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
-    mysqli_query($con, $sql);
+    return mysqli_query($con, $sql);
 }
 
 function obter_taxa_entrega($con = null)
 {
-    $con = $con ?? ($GLOBALS['con'] ?? null);
-    if ($con) {
+    if (!($con instanceof mysqli)) {
+        if (!isset($GLOBALS['con']) || !($GLOBALS['con'] instanceof mysqli)) {
+            require_once __DIR__ . '/conexao.php';
+        }
+        $con = $GLOBALS['con'] ?? null;
+    }
+
+    if ($con instanceof mysqli) {
         garantir_tabela_configuracao($con);
         $res = mysqli_query($con, "SELECT valor FROM configuracao WHERE chave = 'taxa_entrega' LIMIT 1");
         if ($res && $row = mysqli_fetch_assoc($res)) {
@@ -162,8 +167,14 @@ function obter_taxa_entrega($con = null)
 
 function salvar_taxa_entrega($nova_taxa, $con = null)
 {
-    $con = $con ?? ($GLOBALS['con'] ?? null);
-    if (!$con) {
+    if (!($con instanceof mysqli)) {
+        if (!isset($GLOBALS['con']) || !($GLOBALS['con'] instanceof mysqli)) {
+            require_once __DIR__ . '/conexao.php';
+        }
+        $con = $GLOBALS['con'] ?? null;
+    }
+
+    if (!($con instanceof mysqli)) {
         return false;
     }
 
@@ -180,4 +191,3 @@ function salvar_taxa_entrega($nova_taxa, $con = null)
 
     return $ok;
 }
-?>
