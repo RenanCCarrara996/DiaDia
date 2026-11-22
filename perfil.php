@@ -9,7 +9,6 @@ $id_cliente = intval($_SESSION['id_usuario']);
 $mensagem = '';
 $tipo_alerta = '';
 
-// Processa formulários (Atualizar Perfil, Adicionar Endereço ou Excluir Endereço)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $acao_form = trim($_POST['acao_form'] ?? '');
 
@@ -17,11 +16,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($acao_form === 'atualizar_dados') {
         $novo_nome = trim($_POST['nome'] ?? '');
         $novo_email = trim($_POST['email'] ?? '');
+        $novo_tel = trim($_POST['telefone'] ?? '');
         $nova_senha = $_POST['nova_senha'] ?? '';
         $conf_senha = $_POST['conf_senha'] ?? '';
 
-        if (empty($novo_nome) || empty($novo_email)) {
-            $mensagem = "Nome e e-mail são obrigatórios.";
+        if (empty($novo_nome) || empty($novo_email) || empty($novo_tel)) {
+            $mensagem = "Nome, e-mail e telefone são obrigatórios.";
             $tipo_alerta = "erro";
         } elseif (!filter_var($novo_email, FILTER_VALIDATE_EMAIL)) {
             $mensagem = "Informe um endereço de e-mail válido.";
@@ -33,7 +33,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $mensagem = "A confirmação da nova senha não confere.";
             $tipo_alerta = "erro";
         } else {
-            // Verifica se o e-mail já está em uso por outro usuário
             $stmt_check = mysqli_prepare($con, "SELECT id_usuario FROM usuario WHERE email = ? AND id_usuario <> ? LIMIT 1");
             $email_em_uso = false;
             if ($stmt_check) {
@@ -52,13 +51,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 if (!empty($nova_senha)) {
                     $hash = password_hash($nova_senha, PASSWORD_DEFAULT);
-                    $sql_up = "UPDATE usuario SET nome = ?, email = ?, senha_hash = ? WHERE id_usuario = ?";
+                    $sql_up = "UPDATE usuario SET nome = ?, email = ?, telefone = ?, senha_hash = ? WHERE id_usuario = ?";
                     $stmt_up = mysqli_prepare($con, $sql_up);
-                    mysqli_stmt_bind_param($stmt_up, "sssi", $novo_nome, $novo_email, $hash, $id_cliente);
+                    mysqli_stmt_bind_param($stmt_up, "ssssi", $novo_nome, $novo_email, $novo_tel, $hash, $id_cliente);
                 } else {
-                    $sql_up = "UPDATE usuario SET nome = ?, email = ? WHERE id_usuario = ?";
+                    $sql_up = "UPDATE usuario SET nome = ?, email = ?, telefone = ? WHERE id_usuario = ?";
                     $stmt_up = mysqli_prepare($con, $sql_up);
-                    mysqli_stmt_bind_param($stmt_up, "ssi", $novo_nome, $novo_email, $id_cliente);
+                    mysqli_stmt_bind_param($stmt_up, "sssi", $novo_nome, $novo_email, $novo_tel, $id_cliente);
                 }
 
                 if ($stmt_up && mysqli_stmt_execute($stmt_up)) {
@@ -69,14 +68,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $mensagem = "Erro ao atualizar os dados: " . mysqli_error($con);
                     $tipo_alerta = "erro";
                 }
-                if ($stmt_up) {
+                if ($stmt_up)
                     mysqli_stmt_close($stmt_up);
-                }
             }
         }
     }
 
-    // 2. CADASTRAR NOVO ENDEREÇO (COM TRAVA ANTI-DUPLICIDADE)
+    // 2. CADASTRAR NOVO ENDEREÇO
     elseif ($acao_form === 'adicionar_endereco') {
         $cep = trim($_POST['cep'] ?? '');
         $rua = trim($_POST['rua'] ?? '');
@@ -99,16 +97,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $endereco_formatado = mb_substr($endereco_formatado, 0, 150, 'UTF-8');
 
-            // Checa duplicidade
             $ja_existe = false;
             $stmt_dup = mysqli_prepare($con, "SELECT id_endereco FROM endereco WHERE id_usuario = ? AND logradouro = ? AND cep = ? LIMIT 1");
             if ($stmt_dup) {
                 mysqli_stmt_bind_param($stmt_dup, "iss", $id_cliente, $endereco_formatado, $cep_limpo);
                 mysqli_stmt_execute($stmt_dup);
                 $res_dup = mysqli_stmt_get_result($stmt_dup);
-                if (mysqli_fetch_assoc($res_dup)) {
+                if (mysqli_fetch_assoc($res_dup))
                     $ja_existe = true;
-                }
                 mysqli_stmt_close($stmt_dup);
             }
 
@@ -136,16 +132,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif ($acao_form === 'excluir_endereco') {
         $id_end_excluir = intval($_POST['id_endereco'] ?? 0);
         if ($id_end_excluir > 0) {
-            // Verifica se o endereço já está vinculado a alguma entrega no histórico
             $em_uso_entrega = false;
             $stmt_uso = mysqli_prepare($con, "SELECT id_entrega FROM entrega WHERE id_endereco = ? LIMIT 1");
             if ($stmt_uso) {
                 mysqli_stmt_bind_param($stmt_uso, "i", $id_end_excluir);
                 mysqli_stmt_execute($stmt_uso);
                 $res_uso = mysqli_stmt_get_result($stmt_uso);
-                if (mysqli_fetch_assoc($res_uso)) {
+                if (mysqli_fetch_assoc($res_uso))
                     $em_uso_entrega = true;
-                }
                 mysqli_stmt_close($stmt_uso);
             }
 
@@ -168,8 +162,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Busca dados atuais do usuário
-$usuario_atual = ['nome' => $_SESSION['nome'] ?? '', 'email' => ''];
-$stmt_u = mysqli_prepare($con, "SELECT nome, email FROM usuario WHERE id_usuario = ? LIMIT 1");
+$usuario_atual = ['nome' => $_SESSION['nome'] ?? '', 'email' => '', 'telefone' => ''];
+$stmt_u = mysqli_prepare($con, "SELECT nome, email, telefone FROM usuario WHERE id_usuario = ? LIMIT 1");
 if ($stmt_u) {
     mysqli_stmt_bind_param($stmt_u, "i", $id_cliente);
     mysqli_stmt_execute($stmt_u);
@@ -180,7 +174,7 @@ if ($stmt_u) {
     mysqli_stmt_close($stmt_u);
 }
 
-// Busca endereços salvos do usuário
+// Busca endereços salvos
 $enderecos_usuario = [];
 $stmt_e = mysqli_prepare($con, "SELECT id_endereco, logradouro, cep FROM endereco WHERE id_usuario = ? ORDER BY id_endereco DESC");
 if ($stmt_e) {
@@ -193,7 +187,7 @@ if ($stmt_e) {
     mysqli_stmt_close($stmt_e);
 }
 
-// Busca histórico de pedidos do cliente (com dados de pagamento, entrega e primeira data de criação)
+// Busca histórico de pedidos do cliente
 $pedidos_cliente = [];
 $sql_ped = "
     SELECT 
@@ -203,7 +197,9 @@ $sql_ped = "
         p.total,
         pg.forma AS forma_pagamento,
         pg.status AS status_pagamento,
+        e.id_entrega,
         e.status_entrega,
+        e.taxa_entrega,
         en.logradouro AS endereco_entrega,
         en.cep AS cep_entrega,
         (SELECT MIN(hs.data_hora) FROM historico_status hs WHERE hs.id_pedido = p.id_pedido) AS data_pedido
@@ -228,7 +224,6 @@ if ($stmt_p) {
 $resumo_carrinho = calcular_resumo_carrinho();
 $qtd_carrinho = $resumo_carrinho['total_produtos'];
 
-// Helper visual para traduzir o status do pedido em rótulo e cor
 function formatar_badge_status($status)
 {
     $mapa = [
@@ -236,6 +231,7 @@ function formatar_badge_status($status)
         'em_separacao' => ['Em Separação', '#ef6c00', '#fff3e0'],
         'pronto' => ['Pronto', '#2e7d32', '#e8f5e9'],
         'em_entrega' => ['Saiu para Entrega', '#6a1b9a', '#f3e5f5'],
+        'retornado_loja' => ['Retornou ao Mercado', '#c62828', '#ffebee'],
         'entregue' => ['Entregue / Concluído', '#1b5e20', '#c8e6c9'],
         'cancelado' => ['Cancelado', '#c62828', '#ffebee']
     ];
@@ -403,6 +399,12 @@ function formatar_badge_status($status)
             gap: 14px;
         }
 
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px;
+        }
+
         .form-grid-rua {
             display: grid;
             grid-template-columns: 2fr 1fr;
@@ -485,7 +487,6 @@ function formatar_badge_status($status)
             background-color: #c9302c;
         }
 
-        /* Cards de Histórico de Pedidos */
         .pedido-card {
             border: 1px solid #ddd;
             border-radius: 6px;
@@ -512,6 +513,29 @@ function formatar_badge_status($status)
             font-size: 0.9rem;
             color: #444;
             margin-bottom: 12px;
+        }
+
+        .alerta-ocorrencia-cli {
+            background-color: #fff3e0;
+            border: 1px solid #ffb74d;
+            border-left: 4px solid #e65100;
+            border-radius: 5px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            font-size: 0.88rem;
+            color: #4e2a00;
+        }
+
+        .alerta-retorno-loja {
+            background-color: #ffebee;
+            border: 1px solid #ef9a9a;
+            border-left: 4px solid #c62828;
+            border-radius: 5px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            color: #7f0000;
+            line-height: 1.5;
         }
 
         .itens-pedido-lista {
@@ -548,12 +572,13 @@ function formatar_badge_status($status)
             border-left: 3px solid #2e7d32;
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 650px) {
             .container {
                 padding: 20px 14px;
             }
 
             .form-grid-2,
+            .form-grid-3,
             .form-grid-rua {
                 grid-template-columns: 1fr;
                 gap: 0;
@@ -609,7 +634,7 @@ function formatar_badge_status($status)
                 <form method="POST" action="">
                     <input type="hidden" name="acao_form" value="atualizar_dados">
 
-                    <div class="form-grid-2">
+                    <div class="form-grid-3">
                         <div class="form-group">
                             <label for="nome">Nome Completo:</label>
                             <input type="text" id="nome" name="nome" required
@@ -619,6 +644,12 @@ function formatar_badge_status($status)
                             <label for="email">E-mail de Acesso:</label>
                             <input type="email" id="email" name="email" required
                                 value="<?= htmlspecialchars($usuario_atual['email']) ?>">
+                        </div>
+                        <div class="form-group">
+                            <label for="telefone">Telefone / WhatsApp:</label>
+                            <input type="text" id="telefone" name="telefone" maxlength="20" required
+                                placeholder="(14) 99999-9999"
+                                value="<?= htmlspecialchars($usuario_atual['telefone'] ?? '') ?>">
                         </div>
                     </div>
 
@@ -707,6 +738,7 @@ function formatar_badge_status($status)
                 <?php if (!empty($pedidos_cliente)): ?>
                     <?php foreach ($pedidos_cliente as $ped):
                         $id_ped = intval($ped['id_pedido']);
+                        $id_ent = intval($ped['id_entrega'] ?? 0);
                         $data_fmt = !empty($ped['data_pedido']) ? date('d/m/Y \à\s H:i', strtotime($ped['data_pedido'])) : '-';
                         ?>
                         <div class="pedido-card">
@@ -718,6 +750,42 @@ function formatar_badge_status($status)
                                 </div>
                                 <div><?= formatar_badge_status($ped['status']) ?></div>
                             </div>
+
+                            <!-- AVISO DE RETORNO AO SUPERMERCADO -->
+                            <?php if ($ped['status'] === 'retornado_loja'): ?>
+                                <div class="alerta-retorno-loja">
+                                    <strong>🏪 Seu pedido retornou ao Supermercado Dia a Dia!</strong><br>
+                                    Após tentativa(s) de entrega sem sucesso, o pedido está guardado na loja. Você pode
+                                    <strong>retirar diretamente no balcão</strong> ou <strong>entrar em contato com o supermercado
+                                        para reagendar a
+                                        reentrega</strong><?= ($ped['status_pagamento'] === 'pago') ? ' (sua taxa de entrega já está paga)' : '' ?>.
+                                </div>
+                            <?php endif; ?>
+
+                            <!-- ALERTAS DE OCORRÊNCIAS REGISTRADAS PELO ENTREGADOR -->
+                            <?php
+                            if ($id_ent > 0) {
+                                $res_oc = mysqli_query($con, "SELECT tipo, observacao, data_hora FROM ocorrencia_entrega WHERE id_entrega = {$id_ent} ORDER BY data_hora ASC");
+                                if ($res_oc && mysqli_num_rows($res_oc) > 0):
+                                    ?>
+                                    <div class="alerta-ocorrencia-cli">
+                                        <strong>⚠️ Ocorrências registradas na entrega:</strong>
+                                        <ul style="margin: 6px 0 0 18px;">
+                                            <?php while ($oc = mysqli_fetch_assoc($res_oc)): ?>
+                                                <li style="margin-bottom: 4px;">
+                                                    <strong><?= htmlspecialchars($oc['tipo']) ?></strong>
+                                                    (<?= date('d/m H:i', strtotime($oc['data_hora'])) ?>)
+                                                    <?php if (!empty($oc['observacao'])): ?>
+                                                        &mdash; <em><?= htmlspecialchars($oc['observacao']) ?></em>
+                                                    <?php endif; ?>
+                                                </li>
+                                            <?php endwhile; ?>
+                                        </ul>
+                                    </div>
+                                    <?php
+                                endif;
+                            }
+                            ?>
 
                             <div class="pedido-info-grid">
                                 <div>
@@ -739,14 +807,10 @@ function formatar_badge_status($status)
                                 <div style="font-size: 0.88rem; color: #444; margin-bottom: 10px;">
                                     <strong>Endereço de Entrega:</strong> <?= htmlspecialchars($ped['endereco_entrega']) ?>
                                     (CEP: <?= htmlspecialchars($ped['cep_entrega']) ?>)
-                                    <?php if (!empty($ped['status_entrega'])): ?>
-                                        &mdash; <em>Status da entrega:
-                                            <?= htmlspecialchars(str_replace('_', ' ', $ped['status_entrega'])) ?></em>
-                                    <?php endif; ?>
                                 </div>
                             <?php endif; ?>
 
-                            <!-- Lista de itens deste pedido -->
+                            <!-- Lista de itens -->
                             <?php
                             $stmt_it = mysqli_prepare($con, "
                                 SELECT ip.quantidade, ip.preco_unitario, pr.nome_produto 
@@ -778,7 +842,7 @@ function formatar_badge_status($status)
                             }
                             ?>
 
-                            <!-- Linha do tempo do historico_status -->
+                            <!-- Linha do tempo -->
                             <?php
                             $stmt_hs = mysqli_prepare($con, "SELECT status, data_hora FROM historico_status WHERE id_pedido = ? ORDER BY data_hora ASC, id_historico ASC");
                             if ($stmt_hs) {

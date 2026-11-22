@@ -11,6 +11,7 @@ if (empty($_SESSION['carrinho'])) {
 }
 
 $id_cliente = intval($_SESSION['id_usuario']);
+$taxa_entrega_loja = obter_taxa_entrega();
 $mensagem = '';
 $tipo_alerta = '';
 $pedido_concluido = false;
@@ -30,9 +31,12 @@ if ($stmt_busca_end) {
 }
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $forma_pagamento = trim($_POST['forma_pagamento'] ?? 'Dinheiro');
+    $partes_pag = explode('|', trim($_POST['forma_pagamento'] ?? 'presencial|Dinheiro'));
+    $modalidade_pag = ($partes_pag[0] === 'online') ? 'online' : 'presencial';
+    $forma_pagamento = mb_substr($partes_pag[1] ?? 'Dinheiro', 0, 20, 'UTF-8');
+
     $prefere_delivery = trim($_POST['prefere_delivery'] ?? 'nao');
-    $opcao_endereco = trim($_POST['opcao_endereco'] ?? 'novo'); // ID numérico do endereço salvo ou 'novo'
+    $opcao_endereco = trim($_POST['opcao_endereco'] ?? 'novo');
 
     // Campos separados para endereço novo
     $cep_entrega = trim($_POST['cep_entrega'] ?? '');
@@ -46,7 +50,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($prefere_delivery === 'sim') {
         if ($opcao_endereco !== 'novo' && intval($opcao_endereco) > 0) {
-            // Valida se o endereço selecionado realmente pertence ao cliente logado
             $id_end_escolhido = intval($opcao_endereco);
             $stmt_valida_end = mysqli_prepare($con, "SELECT id_endereco FROM endereco WHERE id_endereco = ? AND id_usuario = ? LIMIT 1");
             if ($stmt_valida_end) {
@@ -63,7 +66,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 mysqli_stmt_close($stmt_valida_end);
             }
         } else {
-            // Valida os campos obrigatórios do novo endereço
             if (empty($cep_entrega) || empty($rua_entrega) || empty($numero_entrega) || empty($bairro_entrega)) {
                 $mensagem = "Por favor, preencha CEP, Rua, Número e Bairro para a entrega.";
                 $tipo_alerta = "erro";
@@ -109,7 +111,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 }
                 $endereco_formatado = mb_substr($endereco_formatado, 0, 150, 'UTF-8');
 
-                // Checa se já existe endereço idêntico para este cliente
                 $sql_dup = "SELECT id_endereco FROM endereco WHERE id_usuario = ? AND logradouro = ? AND cep = ? LIMIT 1";
                 $stmt_dup = mysqli_prepare($con, $sql_dup);
                 if ($stmt_dup) {
@@ -122,7 +123,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     mysqli_stmt_close($stmt_dup);
                 }
 
-                // Se não existir, insere na tabela 'endereco'
                 if ($id_endereco_gerado === null) {
                     $sql_end = "INSERT INTO endereco (id_usuario, logradouro, cep) VALUES (?, ?, ?)";
                     $stmt_end = mysqli_prepare($con, $sql_end);
@@ -175,8 +175,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         mysqli_stmt_close($stmt_baixa);
                     }
 
-                    // 4. Registra na tabela 'pagamento' com status inicial 'pendente'
-                    $modalidade_pag = ($forma_pagamento === 'Dinheiro') ? 'presencial' : 'online';
+                    // 4. Registra na tabela 'pagamento' com forma e modalidade selecionadas
                     $sql_pag = "INSERT INTO pagamento (id_pedido, forma, modalidade, valor, status) VALUES (?, ?, ?, ?, 'pendente')";
                     $stmt_pag = mysqli_prepare($con, $sql_pag);
                     if ($stmt_pag) {
@@ -196,7 +195,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         }
                     }
 
-                    // 6. Registra na tabela 'historico_status' usando a função centralizada
+                    // 6. Registra na tabela 'historico_status'
                     registrar_historico_status($con, $id_pedido_gerado, $id_cliente, 'recebido');
 
                     unset($_SESSION['carrinho']);
@@ -234,6 +233,7 @@ $tem_enderecos_salvos = !empty($enderecos_salvos);
     <title>Finalizar Pedido - Supermercado Dia a Dia</title>
     <script>
         const subtotalProdutos = <?= number_format($subtotal_inicial, 2, '.', '') ?>;
+        const taxaEntregaLoja = <?= number_format($taxa_entrega_loja, 2, '.', '') ?>;
 
         function formatarMoeda(valor) {
             return 'R$ ' + valor.toFixed(2).replace('.', ',');
@@ -270,8 +270,8 @@ $tem_enderecos_salvos = !empty($enderecos_salvos);
 
             if (sim) {
                 blocoEndereco.style.display = 'block';
-                spanTaxa.innerText = formatarMoeda(3.00);
-                spanTotal.innerText = formatarMoeda(subtotalProdutos + 3.00);
+                spanTaxa.innerText = formatarMoeda(taxaEntregaLoja);
+                spanTotal.innerText = formatarMoeda(subtotalProdutos + taxaEntregaLoja);
             } else {
                 blocoEndereco.style.display = 'none';
                 spanTaxa.innerText = formatarMoeda(0.00);
@@ -637,7 +637,8 @@ $tem_enderecos_salvos = !empty($enderecos_salvos);
                             <label><input type="radio" id="delivery_nao" name="prefere_delivery" value="nao" checked
                                     onclick="toggleEndereco()"> Retirada na loja (Grátis)</label>
                             <label><input type="radio" id="delivery_sim" name="prefere_delivery" value="sim"
-                                    onclick="toggleEndereco()"> Delivery (+ R$ 3,00)</label>
+                                    onclick="toggleEndereco()"> Delivery (+
+                                <?= formatar_moeda($taxa_entrega_loja) ?>)</label>
                         </div>
                     </div>
 
@@ -704,12 +705,18 @@ $tem_enderecos_salvos = !empty($enderecos_salvos);
                     </div>
 
                     <div class="form-group">
-                        <label for="forma_pagamento">Forma de Pagamento:</label>
-                        <select id="forma_pagamento" name="forma_pagamento">
-                            <option value="PIX">PIX (Online)</option>
-                            <option value="Cartão de Crédito">Cartão de Crédito (Online)</option>
-                            <option value="Cartão de Débito">Cartão de Débito (Online)</option>
-                            <option value="Dinheiro">Dinheiro (Presencial)</option>
+                        <label for="forma_pagamento">Forma e Modalidade de Pagamento:</label>
+                        <select id="forma_pagamento" name="forma_pagamento" required>
+                            <optgroup label="Pagamento Online (pelo site)">
+                                <option value="online|PIX">PIX (Online)</option>
+                                <option value="online|Cartão de Crédito">Cartão de Crédito (Online)</option>
+                                <option value="online|Cartão de Débito">Cartão de Débito (Online)</option>
+                            </optgroup>
+                            <optgroup label="Pagamento Presencial (na Entrega ou Retirada)">
+                                <option value="presencial|Cartão de Crédito">Cartão de Crédito (Maquininha)</option>
+                                <option value="presencial|Cartão de Débito">Cartão de Débito (Maquininha)</option>
+                                <option value="presencial|Dinheiro">Dinheiro (Presencial)</option>
+                            </optgroup>
                         </select>
                     </div>
 

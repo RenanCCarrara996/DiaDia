@@ -74,4 +74,24 @@ function registrar_historico_status($con, $id_pedido, $id_usuario, $novo_status)
 
     return $ok;
 }
+
+function obter_taxa_entrega()
+{
+    $arquivo = __DIR__ . '/config_loja.json';
+    if (file_exists($arquivo)) {
+        $dados = json_decode(file_get_contents($arquivo), true);
+        if (isset($dados['taxa_entrega']) && is_numeric($dados['taxa_entrega'])) {
+            return floatval($dados['taxa_entrega']);
+        }
+    }
+    return 3.00; // Valor padrão caso ainda não tenha sido alterado
+}
+
+function salvar_taxa_entrega($nova_taxa)
+{
+    $arquivo = __DIR__ . '/config_loja.json';
+    $valor = max(0, floatval($nova_taxa));
+    return file_put_contents($arquivo, json_encode(['taxa_entrega' => $valor], JSON_PRETTY_PRINT)) !== false;
+}
+
 ?>

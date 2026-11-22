@@ -2,66 +2,58 @@
 require_once 'php/verificacao_sessao.php';
 deslogar_se_ativo();
 
-
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
-// Puxa a conexão pronta do arquivo central do projeto
 require './php/conexao.php';
 
 $mensagem = "";
 $sucesso = false;
 $nome = "";
 $email = "";
+$telefone = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Verificamos se a conexão veio do arquivo externo
     if (!isset($con) || $con->connect_error) {
         die("Erro na conexão com o banco de dados.");
     }
 
     $nome = trim($_POST['nome'] ?? '');
     $email = trim($_POST['email'] ?? '');
+    $telefone = trim($_POST['telefone'] ?? '');
     $senha_pura = trim($_POST['senha'] ?? '');
 
-    if (empty($nome) || empty($email) || empty($senha_pura)) {
+    if (empty($nome) || empty($email) || empty($telefone) || empty($senha_pura)) {
         $mensagem = "Por favor, preencha todos os campos!";
         $sucesso = false;
     } else {
-        // Criptografa a senha para salvar no banco
         $senha_hash = password_hash($senha_pura, PASSWORD_DEFAULT);
 
-        // A coluna perfil não aceita NULL, então todo cadastro público entra como 'cliente'.
-        $sql = "INSERT INTO usuario (nome, email, senha_hash, perfil) VALUES (?, ?, ?, 'cliente')";
+        $sql = "INSERT INTO usuario (nome, email, telefone, senha_hash, perfil) VALUES (?, ?, ?, ?, 'cliente')";
         $stmt = $con->prepare($sql);
 
         if ($stmt) {
-            $stmt->bind_param("sss", $nome, $email, $senha_hash);
+            $stmt->bind_param("ssss", $nome, $email, $telefone, $senha_hash);
 
             if ($stmt->execute()) {
                 $mensagem = "Cadastro realizado com sucesso!";
                 $sucesso = true;
                 $nome = "";
                 $email = "";
+                $telefone = "";
             } else {
                 $mensagem = "Erro ao cadastrar: " . $stmt->error;
                 $sucesso = false;
             }
-
             $stmt->close();
         } else {
             $mensagem = "Erro na preparação da query: " . $con->error;
             $sucesso = false;
         }
-
         $con->close();
     }
 }
-
-$page_name = "Cadastro";
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -82,7 +74,6 @@ $page_name = "Cadastro";
             min-height: 100vh;
         }
 
-        /* HEADER BRANCO COM LOGO E TEXTO EM VERDE ESCURO */
         .admin-header {
             background-color: #ffffff;
             color: #1e4620;
@@ -90,7 +81,7 @@ $page_name = "Cadastro";
             display: flex;
             justify-content: center;
             align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
             width: 100%;
         }
 
@@ -126,10 +117,10 @@ $page_name = "Cadastro";
         }
 
         .login-form {
-            background: #1e4620; /* Bloco de cadastro em verde escuro */
+            background: #1e4620;
             padding: 35px;
             border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
             width: 100%;
             max-width: 420px;
         }
@@ -143,12 +134,12 @@ $page_name = "Cadastro";
         }
 
         .input-group {
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .input-group label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             font-weight: 600;
             font-size: 0.9rem;
             color: #ffffff;
@@ -204,30 +195,27 @@ $page_name = "Cadastro";
             color: #ffffff;
         }
 
-        .sucesso {
-            padding: 12px;
-            border-radius: 4px;
-            margin-bottom: 20px;
-            font-size: 0.9rem;
-            text-align: center;
-            background-color: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-            width: 100%;
-            max-width: 420px;
-        }
-
+        .sucesso,
         .erro {
             padding: 12px;
             border-radius: 4px;
             margin-bottom: 20px;
             font-size: 0.9rem;
             text-align: center;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .sucesso {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .erro {
             background-color: #f8d7da;
             color: #721c24;
             border: 1px solid #f5c6cb;
-            width: 100%;
-            max-width: 420px;
         }
 
         footer {
@@ -244,48 +232,56 @@ $page_name = "Cadastro";
         }
     </style>
 </head>
+
 <body>
+    <header class="admin-header">
+        <a href="index.php" class="logo-header">
+            <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
+            Dia a Dia!
+        </a>
+    </header>
 
-<header class="admin-header">
-    <a href="index.php" class="logo-header">
-        <img src="assets/img/logo.jpg" alt="Logotipo Dia a Dia">
-        Dia a Dia!
-    </a>
-</header>
+    <main class="login-container">
+        <?php if (!empty($mensagem)) { ?>
+            <div class="<?php echo $sucesso ? 'sucesso' : 'erro'; ?>">
+                <?php echo htmlspecialchars($mensagem); ?>
+            </div>
+        <?php } ?>
 
-<main class="login-container">
-    <?php if (!empty($mensagem)) { ?>
-        <div class="<?php echo $sucesso ? 'sucesso' : 'erro'; ?>">
-            <?php echo htmlspecialchars($mensagem); ?>
-        </div>
-    <?php } ?>
+        <form action="cadastro_user.php" method="POST" class="login-form">
+            <h2>Cadastro de Usuário</h2>
 
-    <form action="cadastro_user.php" method="POST" class="login-form">
-        <h2>Cadastro de Usuário</h2>
+            <div class="input-group">
+                <label for="nome">Nome:</label>
+                <input type="text" id="nome" name="nome" placeholder="Insira o nome..."
+                    value="<?php echo htmlspecialchars($nome); ?>" required>
+            </div>
 
-        <div class="input-group">
-            <label for="nome">Nome:</label>
-            <input type="text" id="nome" name="nome" placeholder="Insira o nome..." value="<?php echo htmlspecialchars($nome); ?>" required>
-        </div>
+            <div class="input-group">
+                <label for="email">E-mail:</label>
+                <input type="email" id="email" name="email" placeholder="Insira o email..."
+                    value="<?php echo htmlspecialchars($email); ?>" required>
+            </div>
 
-        <div class="input-group">
-            <label for="email">E-mail:</label>
-            <input type="email" id="email" name="email" placeholder="Insira o email..." value="<?php echo htmlspecialchars($email); ?>" required>
-        </div>
+            <div class="input-group">
+                <label for="telefone">Telefone / WhatsApp (com DDD):</label>
+                <input type="text" id="telefone" name="telefone" maxlength="20" placeholder="Ex: (14) 99999-9999"
+                    value="<?php echo htmlspecialchars($telefone); ?>" required>
+            </div>
 
-        <div class="input-group">
-            <label for="senha">Senha:</label>
-            <input type="password" id="senha" name="senha" placeholder="Insira a senha..." required>
-        </div>
+            <div class="input-group">
+                <label for="senha">Senha:</label>
+                <input type="password" id="senha" name="senha" placeholder="Insira a senha..." required>
+            </div>
 
-        <button type="submit" class="login-button">CADASTRAR</button>
-        <p class="link-extra">Já tem uma conta? <a href="index.php">Faça login</a></p>
-    </form>
-</main>
+            <button type="submit" class="login-button">CADASTRAR</button>
+            <p class="link-extra">Já tem uma conta? <a href="index.php">Faça login</a></p>
+        </form>
+    </main>
 
-<footer>
-    Todos os direitos reservados. DiaDia-DevTeam &copy; 2026
-</footer>
-
+    <footer>
+        Todos os direitos reservados. DiaDia-DevTeam &copy; 2026
+    </footer>
 </body>
+
 </html>

@@ -1,6 +1,30 @@
 <?php
 require_once 'php/verificacao_sessao.php';
 exigir_perfil(['gestor', 'admin']);
+
+require_once 'php/funcoes.php';
+
+$msg_taxa = '';
+$tipo_msg_taxa = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['salvar_taxa_entrega'])) {
+    $taxa_digitada = str_replace(',', '.', trim($_POST['taxa_entrega'] ?? '0'));
+    if (is_numeric($taxa_digitada) && floatval($taxa_digitada) >= 0) {
+        if (salvar_taxa_entrega($taxa_digitada)) {
+            $msg_taxa = "Taxa de entrega atualizada para " . formatar_moeda($taxa_digitada) . "!";
+            $tipo_msg_taxa = "sucesso";
+        } else {
+            $msg_taxa = "Erro ao salvar a configuração da taxa.";
+            $tipo_msg_taxa = "erro";
+        }
+    } else {
+        $msg_taxa = "Informe um valor numérico válido (ex: 5,00).";
+        $tipo_msg_taxa = "erro";
+    }
+}
+
+$taxa_atual = obter_taxa_entrega();
+
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -246,6 +270,42 @@ exigir_perfil(['gestor', 'admin']);
             <h1 class="title">Painel do Gestor</h1>
             <p class="subtitle">Bem-vindo(a), <?= htmlspecialchars($_SESSION['nome'] ?? 'Gestor') ?>! Gerencie a equipe,
                 as categorias, os produtos e os clientes do Supermercado Dia a Dia.</p>
+            <?php if (!empty($msg_taxa)): ?>
+                <div style="padding: 12px; border-radius: 5px; margin-bottom: 20px; text-align: center; font-weight: 500;
+        background-color: <?= $tipo_msg_taxa === 'sucesso' ? '#d4edda' : '#f8d7da' ?>;
+        color: <?= $tipo_msg_taxa === 'sucesso' ? '#155724' : '#721c24' ?>;">
+                    <?= htmlspecialchars($msg_taxa) ?>
+                </div>
+            <?php endif; ?>
+
+            <!-- Configuração de Taxa de Entrega -->
+            <div class="card-secao">
+                <h3>Taxa de Entrega (Delivery)</h3>
+                <p>Defina o valor cobrado pelo frete nos pedidos com entrega em domicílio (atual:
+                    <strong><?= formatar_moeda($taxa_atual) ?></strong>):
+                </p>
+                <form method="POST" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <input type="hidden" name="salvar_taxa_entrega" value="1">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <strong style="color: #1e4620;">R$</strong>
+                        <input type="number" name="taxa_entrega" step="0.01" min="0" required
+                            value="<?= number_format($taxa_atual, 2, '.', '') ?>"
+                            style="width: 120px; padding: 9px 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 1rem;">
+                    </div>
+                    <button type="submit" class="btn-acao btn-success" style="border: none; cursor: pointer;">Salvar
+                        Taxa</button>
+                </form>
+            </div>
+
+            <!-- Seção de Gestão de Pedidos -->
+            <div class="card-secao">
+                <h3>Gestão de Pedidos</h3>
+                <p>Monitore o status dos pedidos em tempo real, acompanhe separações, entregas e pagamentos:</p>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <a href="gerenciar_pedidos.php" class="btn-acao btn-primary">Gerenciar Todos os Pedidos</a>
+                    <a href="listar_pedidos_separacao.php" class="btn-acao btn-success">Fila de Separação</a>
+                </div>
+            </div>
 
             <!-- Seção de Gestão de Funcionários -->
             <div class="card-secao">

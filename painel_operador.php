@@ -2,11 +2,6 @@
 require_once 'php/verificacao_sessao.php';
 exigir_perfil(['operador', 'gestor', 'admin']);
 
-// Trava de segurança: Se não for operador (ou gestor/admin), expulsa para o login
-if (!isset($_SESSION['perfil']) || ($_SESSION['perfil'] !== 'operador' && $_SESSION['perfil'] !== 'gestor' && $_SESSION['perfil'] !== 'admin')) {
-    header("Location: login_funcionario.php");
-    exit;
-}
 $page_name = "Painel do Operador";
 ?>
 <!DOCTYPE html>
