@@ -136,22 +136,48 @@ function processar_aprovacao_pagamento($con, $id_pedido, $id_usuario_responsavel
     return true;
 }
 
-function obter_taxa_entrega()
+function garantir_tabela_configuracao($con)
 {
-    $arquivo = __DIR__ . '/config_loja.json';
-    if (file_exists($arquivo)) {
-        $dados = json_decode(file_get_contents($arquivo), true);
-        if (isset($dados['taxa_entrega']) && is_numeric($dados['taxa_entrega'])) {
-            return floatval($dados['taxa_entrega']);
+    $sql = "CREATE TABLE IF NOT EXISTS configuracao (
+                chave VARCHAR(50) PRIMARY KEY,
+                valor VARCHAR(100) NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+    mysqli_query($con, $sql);
+}
+
+function obter_taxa_entrega($con = null)
+{
+    $con = $con ?? ($GLOBALS['con'] ?? null);
+    if ($con) {
+        garantir_tabela_configuracao($con);
+        $res = mysqli_query($con, "SELECT valor FROM configuracao WHERE chave = 'taxa_entrega' LIMIT 1");
+        if ($res && $row = mysqli_fetch_assoc($res)) {
+            if (is_numeric($row['valor'])) {
+                return floatval($row['valor']);
+            }
         }
     }
     return 3.00;
 }
 
-function salvar_taxa_entrega($nova_taxa)
+function salvar_taxa_entrega($nova_taxa, $con = null)
 {
-    $arquivo = __DIR__ . '/config_loja.json';
-    $valor = max(0, floatval($nova_taxa));
-    return file_put_contents($arquivo, json_encode(['taxa_entrega' => $valor], JSON_PRETTY_PRINT)) !== false;
+    $con = $con ?? ($GLOBALS['con'] ?? null);
+    if (!$con) {
+        return false;
+    }
+
+    garantir_tabela_configuracao($con);
+    $valor = number_format(max(0, floatval($nova_taxa)), 2, '.', '');
+
+    $stmt = mysqli_prepare($con, "INSERT INTO configuracao (chave, valor) VALUES ('taxa_entrega', ?) ON DUPLICATE KEY UPDATE valor = VALUES(valor)");
+    if (!$stmt) {
+        return false;
+    }
+    mysqli_stmt_bind_param($stmt, "s", $valor);
+    $ok = mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+
+    return $ok;
 }
 ?>
