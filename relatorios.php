@@ -65,7 +65,6 @@ $sql_vendas = "
 ";
 
 $pedidos_periodo = [];
-$ids_periodo = [];
 $stmt_v = mysqli_prepare($con, $sql_vendas);
 if ($stmt_v) {
     mysqli_stmt_bind_param($stmt_v, $tipos_hist, ...$params_hist);
@@ -73,7 +72,6 @@ if ($stmt_v) {
     $res_v = mysqli_stmt_get_result($stmt_v);
     while ($row = mysqli_fetch_assoc($res_v)) {
         $pedidos_periodo[] = $row;
-        $ids_periodo[] = intval($row['id_pedido']);
     }
     mysqli_stmt_close($stmt_v);
 }
@@ -131,8 +129,8 @@ $produtos_estoque = [];
 $sql_est = "
     SELECT 
         pr.id_produto,
-        pr.codigo_barras,
         pr.nome_produto,
+        pr.ativo,
         COALESCE(ca.nome_categoria, 'Sem Categoria') AS categoria,
         pr.preco,
         pr.qtd_estoque,
@@ -261,12 +259,13 @@ if ($exportar === 'csv') {
 
     fputcsv($out, [], ';');
     fputcsv($out, ['RELATORIO DE ESTOQUE'], ';');
-    fputcsv($out, ['Codigo de Barras', 'Produto', 'Categoria', 'Preco (R$)', 'Estoque Atual', 'Valor em Estoque (R$)'], ';');
+    fputcsv($out, ['ID Produto', 'Produto', 'Categoria', 'Ativo', 'Preco (R$)', 'Estoque Atual', 'Valor em Estoque (R$)'], ';');
     foreach ($produtos_estoque as $pr) {
         fputcsv($out, [
-            $pr['codigo_barras'],
+            $pr['id_produto'],
             $pr['nome_produto'],
             $pr['categoria'],
+            intval($pr['ativo'] ?? 1) === 1 ? 'Sim' : 'Nao',
             number_format(floatval($pr['preco']), 2, ',', '.'),
             $pr['qtd_estoque'],
             number_format(floatval($pr['valor_estoque']), 2, ',', '.')
@@ -621,8 +620,7 @@ if ($exportar === 'csv') {
             <h1>Relatórios Operacionais e Gerenciais</h1>
             <p class="subtitle">Período analisado:
                 <strong><?= htmlspecialchars(formatar_data_hora_br($dt_inicio_sql, 'd/m/Y')) ?></strong> até
-                <strong><?= htmlspecialchars(formatar_data_hora_br($dt_fim_sql, 'd/m/Y')) ?></strong>
-            </p>
+                <strong><?= htmlspecialchars(formatar_data_hora_br($dt_fim_sql, 'd/m/Y')) ?></strong></p>
 
             <form method="GET" class="filtros-box">
                 <div class="campo-filtro">
@@ -761,15 +759,15 @@ if ($exportar === 'csv') {
             <div class="card-relatorio">
                 <h2>3. Relatório de Estoque e Reposição</h2>
                 <p class="desc-rel">Situação atual do estoque de produtos (valor total em estoque:
-                    <strong><?= formatar_moeda($valor_total_estoque) ?></strong>).
-                </p>
+                    <strong><?= formatar_moeda($valor_total_estoque) ?></strong>).</p>
                 <div class="tabela-wrapper">
                     <table>
                         <thead>
                             <tr>
-                                <th>Cód. Barras</th>
+                                <th>ID</th>
                                 <th>Produto</th>
                                 <th>Categoria</th>
+                                <th>Ativo</th>
                                 <th>Preço</th>
                                 <th>Estoque</th>
                                 <th>Situação</th>
@@ -779,11 +777,13 @@ if ($exportar === 'csv') {
                         <tbody>
                             <?php foreach ($produtos_estoque as $pr):
                                 $qtd_pr = intval($pr['qtd_estoque']);
+                                $ativo_pr = intval($pr['ativo'] ?? 1) === 1;
                                 ?>
                                 <tr>
-                                    <td><?= htmlspecialchars($pr['codigo_barras'] ?? '-') ?></td>
+                                    <td>#<?= intval($pr['id_produto']) ?></td>
                                     <td><strong><?= htmlspecialchars($pr['nome_produto']) ?></strong></td>
                                     <td><?= htmlspecialchars($pr['categoria']) ?></td>
+                                    <td><?= $ativo_pr ? 'Sim' : 'Não' ?></td>
                                     <td><?= formatar_moeda($pr['preco']) ?></td>
                                     <td><strong><?= $qtd_pr ?></strong></td>
                                     <td>
@@ -800,7 +800,7 @@ if ($exportar === 'csv') {
                             <?php endforeach; ?>
                             <?php if (empty($produtos_estoque)): ?>
                                 <tr>
-                                    <td colspan="7" style="text-align: center; color: #666; padding: 20px;">Nenhum produto
+                                    <td colspan="8" style="text-align: center; color: #666; padding: 20px;">Nenhum produto
                                         cadastrado.</td>
                                 </tr>
                             <?php endif; ?>
