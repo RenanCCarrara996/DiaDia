@@ -621,7 +621,8 @@ if ($exportar === 'csv') {
             <h1>Relatórios Operacionais e Gerenciais</h1>
             <p class="subtitle">Período analisado:
                 <strong><?= htmlspecialchars(formatar_data_hora_br($dt_inicio_sql, 'd/m/Y')) ?></strong> até
-                <strong><?= htmlspecialchars(formatar_data_hora_br($dt_fim_sql, 'd/m/Y')) ?></strong></p>
+                <strong><?= htmlspecialchars(formatar_data_hora_br($dt_fim_sql, 'd/m/Y')) ?></strong>
+            </p>
 
             <form method="GET" class="filtros-box">
                 <div class="campo-filtro">
@@ -760,7 +761,8 @@ if ($exportar === 'csv') {
             <div class="card-relatorio">
                 <h2>3. Relatório de Estoque e Reposição</h2>
                 <p class="desc-rel">Situação atual do estoque de produtos (valor total em estoque:
-                    <strong><?= formatar_moeda($valor_total_estoque) ?></strong>).</p>
+                    <strong><?= formatar_moeda($valor_total_estoque) ?></strong>).
+                </p>
                 <div class="tabela-wrapper">
                     <table>
                         <thead>
