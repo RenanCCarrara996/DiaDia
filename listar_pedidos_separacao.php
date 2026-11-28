@@ -10,6 +10,11 @@ $link_painel = is_gestor() ? 'painel_gestor.php' : 'painel_operador.php';
 $mensagem = '';
 $tipo_alerta = '';
 
+if (isset($_GET['erro_pagto'])) {
+    $mensagem = "Este pedido possui pagamento online pendente e só poderá ser separado após a confirmação do pagamento.";
+    $tipo_alerta = "erro";
+}
+
 // Processa confirmação de retirada no balcão (para pedidos de retirada 'pronto' ou devolvidos 'retornado_loja')
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmar_retirada'])) {
     $id_pedido_ret = intval($_POST['id_pedido'] ?? 0);
@@ -50,12 +55,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmar_retirada'])
     }
 }
 
-// 1. Fila ativa: pedidos 'recebidos' (livres) ou 'em_separacao' (assumidos por este operador)
-$sql_fila = "SELECT p.id_pedido, p.tipo_recebimento, p.status, p.total, COALESCE(u.nome, 'Cliente Removido') AS cliente_nome 
+// 1. Fila ativa: pedidos 'recebidos' (livres) ou 'em_separacao' (assumidos por este operador),
+// bloqueando pagamentos online ainda não pagos
+$sql_fila = "SELECT p.id_pedido, p.tipo_recebimento, p.status, p.total,
+                    COALESCE(u.nome, 'Cliente Removido') AS cliente_nome,
+                    pg.forma AS forma_pag, pg.modalidade AS mod_pag, pg.status AS status_pag
              FROM pedido p
              LEFT JOIN usuario u ON p.id_cliente = u.id_usuario
-             WHERE (p.status = 'recebido' AND p.id_operador IS NULL) 
-                OR (p.status = 'em_separacao' AND p.id_operador = ?)
+             LEFT JOIN pagamento pg ON p.id_pedido = pg.id_pedido
+             WHERE ((p.status = 'recebido' AND p.id_operador IS NULL) 
+                OR (p.status = 'em_separacao' AND p.id_operador = ?))
+               AND (pg.modalidade IS NULL OR pg.modalidade = 'presencial' OR pg.status = 'pago')
              ORDER BY p.id_pedido ASC";
 
 $pedidos_fila = [];
@@ -344,6 +354,7 @@ if ($stmt_h) {
                             <th>Nº Pedido</th>
                             <th>Cliente</th>
                             <th>Tipo</th>
+                            <th>Pagamento</th>
                             <th>Status</th>
                             <th>Total</th>
                             <th style="text-align: right;">Ação</th>
@@ -355,6 +366,13 @@ if ($stmt_h) {
                                 <td><strong>#<?= intval($p['id_pedido']) ?></strong></td>
                                 <td><?= htmlspecialchars($p['cliente_nome']) ?></td>
                                 <td><?= ($p['tipo_recebimento'] === 'entrega') ? 'Delivery' : 'Retirada' ?></td>
+                                <td>
+                                    <?= htmlspecialchars($p['forma_pag'] ?? '-') ?><br>
+                                    <small
+                                        style="font-weight: bold; color: <?= ($p['status_pag'] === 'pago') ? '#2e7d32' : '#e65100' ?>;">
+                                        <?= ($p['status_pag'] === 'pago') ? 'PAGO (ONLINE)' : 'COBRAR NA RETIRADA/ENTREGA' ?>
+                                    </small>
+                                </td>
                                 <td>
                                     <span class="badge <?= $p['status'] === 'recebido' ? 'bg-recebido' : 'bg-separando' ?>">
                                         <?= formatar_rotulo_status_pedido($p['status'], $p['tipo_recebimento']) ?>
@@ -370,7 +388,7 @@ if ($stmt_h) {
                         <?php endforeach; ?>
                         <?php if (empty($pedidos_fila)): ?>
                             <tr>
-                                <td colspan="6" style="text-align: center; color: #666; padding: 25px;">
+                                <td colspan="7" style="text-align: center; color: #666; padding: 25px;">
                                     Nenhum pedido pendente na fila no momento.
                                 </td>
                             </tr>

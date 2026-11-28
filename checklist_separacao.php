@@ -15,8 +15,12 @@ if ($id_pedido === 0) {
     exit;
 }
 
-// 1. Busca os dados do pedido atual
-$sql_pedido = "SELECT status, tipo_recebimento, id_operador FROM pedido WHERE id_pedido = ?";
+// 1. Busca os dados do pedido atual + situação do pagamento
+$sql_pedido = "SELECT p.status, p.tipo_recebimento, p.id_operador,
+                      pg.modalidade AS mod_pag, pg.status AS status_pag
+               FROM pedido p
+               LEFT JOIN pagamento pg ON p.id_pedido = pg.id_pedido
+               WHERE p.id_pedido = ? LIMIT 1";
 $stmt = mysqli_prepare($con, $sql_pedido);
 mysqli_stmt_bind_param($stmt, "i", $id_pedido);
 mysqli_stmt_execute($stmt);
@@ -26,6 +30,15 @@ mysqli_stmt_close($stmt);
 
 if (!$pedido) {
     die("Pedido não encontrado.");
+}
+
+// BLOQUEIO DE SEGURANÇA: Impede separar pedido online não pago ou ainda aguardando pagamento
+$pagamento_online_pendente = ($pedido['status'] === 'aguardando_pagamento')
+    || ($pedido['mod_pag'] === 'online' && $pedido['status_pag'] !== 'pago');
+
+if ($pagamento_online_pendente) {
+    header("Location: listar_pedidos_separacao.php?erro_pagto=1");
+    exit;
 }
 
 // 2. ASSUMIR O PEDIDO AUTOMATICAMENTE COM TRAVA DE CONCORRÊNCIA
@@ -46,7 +59,6 @@ if ($pedido['status'] === 'recebido') {
         exit;
     }
 } elseif ($pedido['status'] === 'em_separacao' && intval($pedido['id_operador']) !== $id_operador && !in_array($_SESSION['perfil'], ['gestor', 'admin'])) {
-    // Impede que outro operador mexa em um pedido já assumido por colega
     header("Location: listar_pedidos_separacao.php");
     exit;
 }
@@ -376,7 +388,8 @@ mysqli_stmt_close($stmt_itens);
                 <h2>Checklist de Separação &mdash; Pedido #<?= $id_pedido ?></h2>
                 <p><strong>Status:</strong> <?= strtoupper(str_replace('_', ' ', $pedido['status'])) ?></p>
                 <p><strong>Recebimento:</strong>
-                    <?= ($pedido['tipo_recebimento'] === 'entrega') ? 'DELIVERY' : 'RETIRADA NA LOJA' ?></p>
+                    <?= ($pedido['tipo_recebimento'] === 'entrega') ? 'DELIVERY' : 'RETIRADA NA LOJA' ?>
+                </p>
             </div>
 
             <?php if ($mensagem): ?>

@@ -6,6 +6,22 @@ function formatar_moeda($valor)
     return 'R$ ' . number_format((float) $valor, 2, ',', '.');
 }
 
+// Formata data/hora no fuso do mercado (America/Sao_Paulo)
+function formatar_data_hora_br($data_hora, $formato = 'd/m/Y H:i')
+{
+    if (empty($data_hora)) {
+        return '-';
+    }
+    try {
+        $tz = new DateTimeZone('America/Sao_Paulo');
+        $dt = new DateTime($data_hora, $tz);
+        $dt->setTimezone($tz);
+        return $dt->format($formato);
+    } catch (Exception $e) {
+        return (string) $data_hora;
+    }
+}
+
 // 2. Resolve o caminho da imagem (suporta URL do ImgBB e imagens locais legadas)
 function obter_imagem_produto($nome_ou_url)
 {
@@ -75,22 +91,38 @@ function registrar_historico_status($con, $id_pedido, $id_usuario, $novo_status)
     return $ok;
 }
 
-// 6. Rótulo amigável de status (diferencia Entregue de Concluído na retirada)
+// 6. Rótulo amigável de status do pedido
 function formatar_rotulo_status_pedido($status, $tipo_recebimento = 'entrega')
 {
     if ($status === 'entregue') {
         return ($tipo_recebimento === 'retirada') ? 'CONCLUÍDO' : 'ENTREGUE';
     }
+    if ($status === 'pronto') {
+        return ($tipo_recebimento === 'entrega')
+            ? 'PEDIDO SEPARADO, AGUARDANDO ENTREGADOR'
+            : 'PRONTO PARA RETIRADA';
+    }
     $mapa = [
         'aguardando_pagamento' => 'AGUARDANDO PAGAMENTO',
         'recebido' => 'RECEBIDO',
         'em_separacao' => 'EM SEPARAÇÃO',
-        'pronto' => 'PRONTO',
         'em_entrega' => 'EM ENTREGA',
         'retornado_loja' => 'RETORNADO À LOJA',
         'cancelado' => 'CANCELADO'
     ];
     return $mapa[$status] ?? strtoupper(str_replace('_', ' ', (string) $status));
+}
+
+// Rótulo amigável para situação do pagamento
+function formatar_rotulo_pagamento($status_pag, $modalidade = 'presencial')
+{
+    if ($status_pag === 'pago') {
+        return 'PAGO';
+    }
+    if ($modalidade === 'presencial') {
+        return 'PENDENTE (PAGAMENTO NA RETIRADA/ENTREGA)';
+    }
+    return 'AGUARDANDO PAGAMENTO ONLINE';
 }
 
 // 7. Token de autenticação do Webhook do Gateway de Pagamento
@@ -135,6 +167,7 @@ function processar_aprovacao_pagamento($con, $id_pedido, $id_usuario_responsavel
 
     return true;
 }
+
 function garantir_tabela_configuracao($con)
 {
     $sql = "CREATE TABLE IF NOT EXISTS configuracao (
