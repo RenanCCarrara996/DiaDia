@@ -304,6 +304,15 @@ $taxa_atual = obter_taxa_entrega();
             </div>
 
             <div class="card-secao">
+                <h3>Relatórios Gerenciais</h3>
+                <p>Consulte vendas, pagamentos, estoque, entregas, ocorrências e atuação da equipe com exportação CSV ou
+                    impressão:</p>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <a href="relatorios.php" class="btn-acao btn-primary">Abrir Relatórios</a>
+                </div>
+            </div>
+
+            <div class="card-secao">
                 <h3>Gestão de Funcionários</h3>
                 <p>Escolha abaixo a operação que deseja realizar com os colaboradores (Operadores e Entregadores):</p>
                 <div style="display: flex; gap: 15px; flex-wrap: wrap;">
