@@ -6,16 +6,15 @@ require_once 'php/conexao.php';
 require_once 'php/funcoes.php';
 
 $id_operador = intval($_SESSION['id_usuario']);
-$id_pedido = intval($_GET['id'] ?? 0);
-$mensagem = '';
-$erro = '';
+$id_pedido   = intval($_GET['id'] ?? 0);
+$mensagem    = '';
+$erro        = '';
 
 if ($id_pedido === 0) {
     header("Location: listar_pedidos_separacao.php");
     exit;
 }
 
-// 1. Busca os dados do pedido atual + situação do pagamento
 $sql_pedido = "SELECT p.status, p.tipo_recebimento, p.id_operador,
                       pg.modalidade AS mod_pag, pg.status AS status_pag
                FROM pedido p
@@ -32,7 +31,6 @@ if (!$pedido) {
     die("Pedido não encontrado.");
 }
 
-// BLOQUEIO DE SEGURANÇA: Impede separar pedido online não pago ou ainda aguardando pagamento
 $pagamento_online_pendente = ($pedido['status'] === 'aguardando_pagamento')
     || ($pedido['mod_pag'] === 'online' && $pedido['status_pag'] !== 'pago');
 
@@ -41,7 +39,6 @@ if ($pagamento_online_pendente) {
     exit;
 }
 
-// 2. ASSUMIR O PEDIDO AUTOMATICAMENTE COM TRAVA DE CONCORRÊNCIA
 if ($pedido['status'] === 'recebido') {
     $sql_assumir = "UPDATE pedido SET status = 'em_separacao', id_operador = ? WHERE id_pedido = ? AND status = 'recebido' AND id_operador IS NULL";
     $stmt_assumir = mysqli_prepare($con, $sql_assumir);
@@ -63,42 +60,77 @@ if ($pedido['status'] === 'recebido') {
     exit;
 }
 
-// 3. PROCESSA O FORMULÁRIO (SALVAR PROGRESSO OU FINALIZAR)
+if (!isset($_SESSION['checklist_qtd_separada'][$id_pedido])) {
+    $_SESSION['checklist_qtd_separada'][$id_pedido] = [];
+}
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $itens_marcados = $_POST['itens_separados'] ?? [];
+    $qtds_separadas = $_POST['qtd_separada'] ?? [];
 
-    // Zera todos os itens desse pedido
+    $qtds_pedidas = [];
+    $nomes_produtos = [];
+    $sql_orig = "SELECT ip.id_produto, ip.quantidade, pr.nome_produto
+                 FROM item_pedido ip
+                 INNER JOIN produto pr ON ip.id_produto = pr.id_produto
+                 WHERE ip.id_pedido = ?";
+    $stmt_orig = mysqli_prepare($con, $sql_orig);
+    if ($stmt_orig) {
+        mysqli_stmt_bind_param($stmt_orig, "i", $id_pedido);
+        mysqli_stmt_execute($stmt_orig);
+        $res_orig = mysqli_stmt_get_result($stmt_orig);
+        while ($ro = mysqli_fetch_assoc($res_orig)) {
+            $id_p_orig = intval($ro['id_produto']);
+            $qtds_pedidas[$id_p_orig] = intval($ro['quantidade']);
+            $nomes_produtos[$id_p_orig] = $ro['nome_produto'];
+        }
+        mysqli_stmt_close($stmt_orig);
+    }
+
     $sql_zerar = "UPDATE item_pedido SET separado = 0 WHERE id_pedido = ?";
     $stmt_zerar = mysqli_prepare($con, $sql_zerar);
     mysqli_stmt_bind_param($stmt_zerar, "i", $id_pedido);
     mysqli_stmt_execute($stmt_zerar);
     mysqli_stmt_close($stmt_zerar);
 
-    // Marca como 1 apenas os checkboxes enviados
+    $_SESSION['checklist_qtd_separada'][$id_pedido] = [];
+
     if (!empty($itens_marcados)) {
         $sql_marcar = "UPDATE item_pedido SET separado = 1 WHERE id_pedido = ? AND id_produto = ?";
         $stmt_marcar = mysqli_prepare($con, $sql_marcar);
         foreach ($itens_marcados as $id_prod) {
             $id_p = intval($id_prod);
-            mysqli_stmt_bind_param($stmt_marcar, "ii", $id_pedido, $id_p);
-            mysqli_stmt_execute($stmt_marcar);
+            if (!isset($qtds_pedidas[$id_p])) {
+                continue;
+            }
+            $qtd_inf = isset($qtds_separadas[$id_p]) ? max(0, intval($qtds_separadas[$id_p])) : $qtds_pedidas[$id_p];
+            $_SESSION['checklist_qtd_separada'][$id_pedido][$id_p] = $qtd_inf;
+            if ($qtd_inf > 0) {
+                mysqli_stmt_bind_param($stmt_marcar, "ii", $id_pedido, $id_p);
+                mysqli_stmt_execute($stmt_marcar);
+            }
         }
         mysqli_stmt_close($stmt_marcar);
     }
 
     $mensagem = "Progresso salvo com sucesso!";
 
-    // Se clicou em "Finalizar Separação"
     if (isset($_POST['finalizar_pedido'])) {
-        $sql_check = "SELECT COUNT(*) AS total_itens, COALESCE(SUM(separado), 0) AS total_separados FROM item_pedido WHERE id_pedido = ?";
-        $stmt_check = mysqli_prepare($con, $sql_check);
-        mysqli_stmt_bind_param($stmt_check, "i", $id_pedido);
-        mysqli_stmt_execute($stmt_check);
-        $res_check = mysqli_stmt_get_result($stmt_check);
-        $check = mysqli_fetch_assoc($res_check);
-        mysqli_stmt_close($stmt_check);
+        $divergencias = [];
+        foreach ($qtds_pedidas as $id_p => $qtd_pedida) {
+            $marcado = in_array((string) $id_p, array_map('strval', $itens_marcados), true);
+            $qtd_sep = $marcado ? max(0, intval($qtds_separadas[$id_p] ?? 0)) : 0;
 
-        if (intval($check['total_itens']) > 0 && intval($check['total_itens']) === intval($check['total_separados'])) {
+            if ($qtd_sep !== $qtd_pedida) {
+                $nome_p = $nomes_produtos[$id_p] ?? ("Produto #{$id_p}");
+                $divergencias[] = "{$nome_p}: separado {$qtd_sep} de {$qtd_pedida}";
+            }
+        }
+
+        if (empty($qtds_pedidas)) {
+            $erro = "Não foi possível finalizar: pedido sem itens.";
+            $mensagem = '';
+        } elseif (empty($divergencias)) {
             $sql_pronto = "UPDATE pedido SET status = 'pronto' WHERE id_pedido = ?";
             $stmt_pronto = mysqli_prepare($con, $sql_pronto);
             mysqli_stmt_bind_param($stmt_pronto, "i", $id_pedido);
@@ -106,18 +138,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             mysqli_stmt_close($stmt_pronto);
 
             registrar_historico_status($con, $id_pedido, $id_operador, 'pronto');
+            unset($_SESSION['checklist_qtd_separada'][$id_pedido]);
 
             header("Location: listar_pedidos_separacao.php");
             exit;
         } else {
-            $erro = "Você não pode finalizar! Ainda há itens pendentes de separação.";
+            $erro = "Você não pode finalizar! Quantidade diferente da pedida em: " . implode('; ', $divergencias) . ".";
             $mensagem = '';
         }
     }
 }
 
-// 4. BUSCA A LISTA DE ITENS PARA EXIBIR NA TELA
-$sql_itens = "SELECT ip.id_produto, ip.quantidade, ip.separado, pr.nome_produto 
+$sql_itens = "SELECT ip.id_produto, ip.quantidade, ip.separado, pr.nome_produto
               FROM item_pedido ip
               INNER JOIN produto pr ON ip.id_produto = pr.id_produto
               WHERE ip.id_pedido = ?
@@ -289,6 +321,21 @@ mysqli_stmt_close($stmt_itens);
             accent-color: #2e7d32;
         }
 
+        .input-qtd-sep {
+            width: 76px;
+            padding: 6px 8px;
+            border: 1px solid #bbb;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .input-qtd-sep:focus {
+            outline: none;
+            border-color: #2e7d32;
+        }
+
         .botoes {
             display: flex;
             justify-content: space-between;
@@ -386,7 +433,7 @@ mysqli_stmt_close($stmt_itens);
         <div class="container">
             <div class="header-pedido">
                 <h2>Checklist de Separação &mdash; Pedido #<?= $id_pedido ?></h2>
-                <p><strong>Status:</strong> <?= strtoupper(str_replace('_', ' ', $pedido['status'])) ?></p>
+                <p><strong>Status:</strong> <?= formatar_rotulo_status_pedido($pedido['status'], $pedido['tipo_recebimento']) ?></p>
                 <p><strong>Recebimento:</strong>
                     <?= ($pedido['tipo_recebimento'] === 'entrega') ? 'DELIVERY' : 'RETIRADA NA LOJA' ?>
                 </p>
@@ -405,24 +452,39 @@ mysqli_stmt_close($stmt_itens);
                     <table>
                         <thead>
                             <tr>
-                                <th style="width: 12%; text-align: center;">Separado</th>
-                                <th style="width: 15%;">Qtd</th>
-                                <th style="width: 18%;">Cód. Produto</th>
-                                <th style="width: 55%;">Produto</th>
+                                <th style="width: 10%; text-align: center;">OK</th>
+                                <th style="width: 14%;">Pedido</th>
+                                <th style="width: 18%;">Qtd. Separada</th>
+                                <th style="width: 15%;">Cód.</th>
+                                <th style="width: 43%;">Produto</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($itens as $item): ?>
-                                <tr class="<?= $item['separado'] ? 'item-separado' : '' ?>">
+                            <?php foreach ($itens as $item):
+                                $id_p = intval($item['id_produto']);
+                                $qtd_ped = intval($item['quantidade']);
+                                $marcado_db = intval($item['separado']) === 1;
+                                $qtd_sessao = $_SESSION['checklist_qtd_separada'][$id_pedido][$id_p] ?? null;
+                                $valor_input = ($qtd_sessao !== null) ? intval($qtd_sessao) : ($marcado_db ? $qtd_ped : $qtd_ped);
+                                ?>
+                                <tr class="<?= $marcado_db ? 'item-separado' : '' ?>">
                                     <td style="text-align: center;">
                                         <input type="checkbox" name="itens_separados[]"
-                                            value="<?= intval($item['id_produto']) ?>" class="checkbox-item"
-                                            <?= $item['separado'] ? 'checked' : '' ?>>
+                                            value="<?= $id_p ?>" class="checkbox-item"
+                                            <?= $marcado_db ? 'checked' : '' ?>>
                                     </td>
                                     <td style="font-weight: bold; font-size: 1.05rem;">
-                                        <?= intval($item['quantidade']) ?>x
+                                        <?= $qtd_ped ?>x
                                     </td>
-                                    <td>#<?= intval($item['id_produto']) ?></td>
+                                    <td>
+                                        <input type="number"
+                                            name="qtd_separada[<?= $id_p ?>]"
+                                            value="<?= $valor_input ?>"
+                                            min="0"
+                                            class="input-qtd-sep"
+                                            aria-label="Quantidade separada para <?= htmlspecialchars($item['nome_produto']) ?>">
+                                    </td>
+                                    <td>#<?= $id_p ?></td>
                                     <td><strong><?= htmlspecialchars($item['nome_produto']) ?></strong></td>
                                 </tr>
                             <?php endforeach; ?>
@@ -436,7 +498,7 @@ mysqli_stmt_close($stmt_itens);
                     <div class="botoes-direita">
                         <button type="submit" name="salvar_progresso" class="btn btn-salvar">Salvar Progresso</button>
                         <button type="submit" name="finalizar_pedido" class="btn btn-finalizar"
-                            onclick="return confirm('Deseja realmente finalizar a separação? Verifique se todos os itens foram recolhidos.');">Finalizar
+                            onclick="return confirm('Deseja realmente finalizar a separação? Verifique se as quantidades separadas conferem com o pedido.');">Finalizar
                             Separação</button>
                     </div>
                 </div>
