@@ -15,48 +15,80 @@ if (isset($_GET['erro_pagto'])) {
     $tipo_alerta = "erro";
 }
 
-// Processa confirmação de retirada no balcão (para pedidos de retirada 'pronto' ou devolvidos 'retornado_loja')
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmar_retirada'])) {
     $id_pedido_ret = intval($_POST['id_pedido'] ?? 0);
+    $pagamento_recebido = isset($_POST['pagamento_recebido']) && $_POST['pagamento_recebido'] === '1';
+    $forma_ajustada = trim($_POST['forma_pagamento_ajustada'] ?? '');
 
     if ($id_pedido_ret > 0) {
-        $stmt_upd = mysqli_prepare($con, "UPDATE pedido SET status = 'entregue' WHERE id_pedido = ? AND (status = 'retornado_loja' OR (tipo_recebimento = 'retirada' AND status = 'pronto'))");
-        if ($stmt_upd) {
-            mysqli_stmt_bind_param($stmt_upd, "i", $id_pedido_ret);
-            mysqli_stmt_execute($stmt_upd);
-            $atualizou = mysqli_stmt_affected_rows($stmt_upd) > 0;
-            mysqli_stmt_close($stmt_upd);
+        $stmt_pg = mysqli_prepare($con, "SELECT forma, modalidade, status FROM pagamento WHERE id_pedido = ? LIMIT 1");
+        $forma_atual = '';
+        $mod_pag = 'presencial';
+        $st_pag = 'pendente';
+        if ($stmt_pg) {
+            mysqli_stmt_bind_param($stmt_pg, "i", $id_pedido_ret);
+            mysqli_stmt_execute($stmt_pg);
+            $res_pg = mysqli_stmt_get_result($stmt_pg);
+            if ($rpg = mysqli_fetch_assoc($res_pg)) {
+                $forma_atual = $rpg['forma'] ?? '';
+                $mod_pag = $rpg['modalidade'] ?? 'presencial';
+                $st_pag = $rpg['status'] ?? 'pendente';
+            }
+            mysqli_stmt_close($stmt_pg);
+        }
 
-            if ($atualizou) {
-                // Se havia registro na tabela entrega (caso de pedido retornado), encerra também como 'entregue'
-                $stmt_ent = mysqli_prepare($con, "UPDATE entrega SET status_entrega = 'entregue' WHERE id_pedido = ?");
-                if ($stmt_ent) {
-                    mysqli_stmt_bind_param($stmt_ent, "i", $id_pedido_ret);
-                    mysqli_stmt_execute($stmt_ent);
-                    mysqli_stmt_close($stmt_ent);
+        $formas_validas = ['Dinheiro', 'Cartão Débito', 'Cartão Crédito', 'PIX na Retirada', 'PIX na Entrega'];
+        $nova_forma = in_array($forma_ajustada, $formas_validas, true) ? $forma_ajustada : $forma_atual;
+
+        if ($mod_pag === 'presencial' && $st_pag === 'pendente' && !$pagamento_recebido) {
+            $mensagem = "Confirme o pagamento do Pedido #{$id_pedido_ret} antes de concluir a retirada.";
+            $tipo_alerta = "erro";
+        } else {
+            $stmt_upd = mysqli_prepare($con, "UPDATE pedido SET status = 'entregue' WHERE id_pedido = ? AND (status = 'retornado_loja' OR (tipo_recebimento = 'retirada' AND status = 'pronto'))");
+            if ($stmt_upd) {
+                mysqli_stmt_bind_param($stmt_upd, "i", $id_pedido_ret);
+                mysqli_stmt_execute($stmt_upd);
+                $atualizou = mysqli_stmt_affected_rows($stmt_upd) > 0;
+                mysqli_stmt_close($stmt_upd);
+
+                if ($atualizou) {
+                    $stmt_ent = mysqli_prepare($con, "UPDATE entrega SET status_entrega = 'entregue' WHERE id_pedido = ?");
+                    if ($stmt_ent) {
+                        mysqli_stmt_bind_param($stmt_ent, "i", $id_pedido_ret);
+                        mysqli_stmt_execute($stmt_ent);
+                        mysqli_stmt_close($stmt_ent);
+                    }
+
+                    if ($pagamento_recebido && $mod_pag === 'presencial') {
+                        if (!empty($nova_forma) && $nova_forma !== $forma_atual) {
+                            $stmt_pag = mysqli_prepare($con, "UPDATE pagamento SET status = 'pago', forma = ? WHERE id_pedido = ? AND modalidade = 'presencial'");
+                            if ($stmt_pag) {
+                                mysqli_stmt_bind_param($stmt_pag, "si", $nova_forma, $id_pedido_ret);
+                                mysqli_stmt_execute($stmt_pag);
+                                mysqli_stmt_close($stmt_pag);
+                            }
+                        } else {
+                            $stmt_pag = mysqli_prepare($con, "UPDATE pagamento SET status = 'pago' WHERE id_pedido = ? AND modalidade = 'presencial' AND status = 'pendente'");
+                            if ($stmt_pag) {
+                                mysqli_stmt_bind_param($stmt_pag, "i", $id_pedido_ret);
+                                mysqli_stmt_execute($stmt_pag);
+                                mysqli_stmt_close($stmt_pag);
+                            }
+                        }
+                    }
+
+                    registrar_historico_status($con, $id_pedido_ret, $id_operador, 'entregue');
+                    $mensagem = "Retirada do Pedido #{$id_pedido_ret} confirmada com sucesso!";
+                    $tipo_alerta = "sucesso";
+                } else {
+                    $mensagem = "Não foi possível confirmar a retirada deste pedido.";
+                    $tipo_alerta = "erro";
                 }
-
-                // Se o pagamento era presencial, marca como pago no ato da retirada
-                $stmt_pag = mysqli_prepare($con, "UPDATE pagamento SET status = 'pago' WHERE id_pedido = ? AND modalidade = 'presencial' AND status = 'pendente'");
-                if ($stmt_pag) {
-                    mysqli_stmt_bind_param($stmt_pag, "i", $id_pedido_ret);
-                    mysqli_stmt_execute($stmt_pag);
-                    mysqli_stmt_close($stmt_pag);
-                }
-
-                registrar_historico_status($con, $id_pedido_ret, $id_operador, 'entregue');
-                $mensagem = "Retirada do Pedido #{$id_pedido_ret} confirmada com sucesso!";
-                $tipo_alerta = "sucesso";
-            } else {
-                $mensagem = "Não foi possível confirmar a retirada deste pedido.";
-                $tipo_alerta = "erro";
             }
         }
     }
 }
 
-// 1. Fila ativa: pedidos 'recebidos' (livres) ou 'em_separacao' (assumidos por este operador),
-// bloqueando pagamentos online ainda não pagos
 $sql_fila = "SELECT p.id_pedido, p.tipo_recebimento, p.status, p.total,
                     COALESCE(u.nome, 'Cliente Removido') AS cliente_nome,
                     pg.forma AS forma_pag, pg.modalidade AS mod_pag, pg.status AS status_pag
@@ -80,7 +112,6 @@ if ($stmt) {
     mysqli_stmt_close($stmt);
 }
 
-// 2. Histórico recente do operador + pedidos retornados ao balcão para retirada
 $sql_hist = "SELECT p.id_pedido, p.tipo_recebimento, p.status, p.total, COALESCE(u.nome, 'Cliente Removido') AS cliente_nome,
                     pg.forma AS forma_pag, pg.modalidade AS mod_pag, pg.status AS status_pag
              FROM pedido p
@@ -307,6 +338,23 @@ if ($stmt_h) {
             background-color: #0d47a1;
         }
 
+        .box-pag-retirada {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: 0.82rem;
+            color: #333;
+        }
+
+        .box-pag-retirada select {
+            padding: 4px 6px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.82rem;
+        }
+
         @media (max-width: 600px) {
             .container {
                 padding: 20px 14px;
@@ -338,7 +386,6 @@ if ($stmt_h) {
     </header>
 
     <main>
-        <!-- BLOCO 1: FILA DE SEPARAÇÃO -->
         <div class="container">
             <h2>Pedidos Aguardando Separação</h2>
             <p class="subtitle">Assuma novos pedidos ou continue uma separação em andamento.</p>
@@ -398,7 +445,6 @@ if ($stmt_h) {
             </div>
         </div>
 
-        <!-- BLOCO 2: PEDIDOS JÁ SEPARADOS PELO OPERADOR / RETIRADA NO BALCÃO -->
         <div class="container">
             <h2>Pedidos Separados e Retiradas no Balcão</h2>
             <p class="subtitle">Acompanhe os pedidos finalizados e confirme a entrega quando o cliente retirar no balcão
@@ -427,6 +473,8 @@ if ($stmt_h) {
                                 $classe_badge = 'bg-retornado';
 
                             $pode_retirar = ($ps['status'] === 'retornado_loja') || ($ps['status'] === 'pronto' && $ps['tipo_recebimento'] === 'retirada');
+                            $exige_pag_ret = (($ps['mod_pag'] ?? '') === 'presencial' && ($ps['status_pag'] ?? '') === 'pendente');
+                            $forma_atual_ret = $ps['forma_pag'] ?? 'Dinheiro';
                             ?>
                             <tr>
                                 <td><strong>#<?= intval($ps['id_pedido']) ?></strong></td>
@@ -449,11 +497,30 @@ if ($stmt_h) {
                                 </td>
                                 <td style="text-align: right;">
                                     <?php if ($pode_retirar): ?>
-                                        <form method="POST" style="margin:0;"
-                                            onsubmit="return confirm('Confirmar que o cliente retirou o pedido<?= ($ps['mod_pag'] === 'presencial' && $ps['status_pag'] === 'pendente') ? ' e realizou o pagamento de ' . formatar_moeda($ps['total']) : '' ?>?');">
+                                        <form method="POST" style="margin:0;">
                                             <input type="hidden" name="id_pedido" value="<?= intval($ps['id_pedido']) ?>">
                                             <input type="hidden" name="confirmar_retirada" value="1">
-                                            <button type="submit" class="btn-acao btn-retirada">Confirmar Retirada</button>
+                                            <?php if ($exige_pag_ret): ?>
+                                                <div class="box-pag-retirada">
+                                                    <div>
+                                                        <strong>Cobrar: <?= formatar_moeda($ps['total']) ?></strong>
+                                                    </div>
+                                                    <div>
+                                                        <label>Forma:</label>
+                                                        <select name="forma_pagamento_ajustada">
+                                                            <?php foreach (['Dinheiro', 'Cartão Débito', 'Cartão Crédito', 'PIX na Retirada'] as $op_r): ?>
+                                                                <option value="<?= $op_r ?>" <?= ($forma_atual_ret === $op_r) ? 'selected' : '' ?>><?= $op_r ?></option>
+                                                            <?php endforeach; ?>
+                                                        </select>
+                                                    </div>
+                                                    <label style="cursor:pointer;">
+                                                        <input type="checkbox" name="pagamento_recebido" value="1">
+                                                        Pagamento confirmado
+                                                    </label>
+                                                </div>
+                                            <?php endif; ?>
+                                            <button type="submit" class="btn-acao btn-retirada"
+                                                style="margin-top:6px;">Confirmar Retirada</button>
                                         </form>
                                     <?php elseif ($ps['status'] === 'pronto' && $ps['tipo_recebimento'] === 'entrega'): ?>
                                         <span style="font-size: 0.85rem; color: #555; font-weight: 600;">Aguardando

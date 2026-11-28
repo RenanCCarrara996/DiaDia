@@ -25,7 +25,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['salvar_taxa_entrega']
 }
 
 $taxa_atual = obter_taxa_entrega();
-
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -110,7 +109,6 @@ $taxa_atual = obter_taxa_entrega();
             width: 100%;
             max-width: 900px;
             background: #1e4620;
-            /* Bloco container em verde escuro */
             padding: 35px;
             border-radius: 8px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
@@ -182,7 +180,6 @@ $taxa_atual = obter_taxa_entrega();
             background-color: #1b5e20;
         }
 
-        /* Responsividade e Fluidez Mobile */
         @media (max-width: 768px) {
             .admin-header {
                 padding: 12px 18px;
@@ -279,7 +276,6 @@ $taxa_atual = obter_taxa_entrega();
                 </div>
             <?php endif; ?>
 
-            <!-- Configuração de Taxa de Entrega -->
             <div class="card-secao">
                 <h3>Taxa de Entrega (Delivery)</h3>
                 <p>Defina o valor cobrado pelo frete nos pedidos com entrega em domicílio (atual:
@@ -298,7 +294,6 @@ $taxa_atual = obter_taxa_entrega();
                 </form>
             </div>
 
-            <!-- Seção de Gestão de Pedidos -->
             <div class="card-secao">
                 <h3>Gestão de Pedidos</h3>
                 <p>Monitore o status dos pedidos em tempo real, acompanhe separações, entregas e pagamentos:</p>
@@ -308,7 +303,6 @@ $taxa_atual = obter_taxa_entrega();
                 </div>
             </div>
 
-            <!-- Seção de Gestão de Funcionários -->
             <div class="card-secao">
                 <h3>Gestão de Funcionários</h3>
                 <p>Escolha abaixo a operação que deseja realizar com os colaboradores (Operadores e Entregadores):</p>
@@ -318,7 +312,6 @@ $taxa_atual = obter_taxa_entrega();
                 </div>
             </div>
 
-            <!-- Seção de Gestão de Clientes -->
             <div class="card-secao">
                 <h3>Gestão de Clientes</h3>
                 <p>Visualize e adicione clientes na plataforma:</p>
@@ -328,7 +321,6 @@ $taxa_atual = obter_taxa_entrega();
                 </div>
             </div>
 
-            <!-- Seção de Gestão de Categorias -->
             <div class="card-secao">
                 <h3>Gestão de Categorias</h3>
                 <p>Organize as seções dos produtos do supermercado:</p>
@@ -338,7 +330,6 @@ $taxa_atual = obter_taxa_entrega();
                 </div>
             </div>
 
-            <!-- Seção de Gestão de Produtos -->
             <div class="card-secao">
                 <h3>Gestão de Produtos e Estoque</h3>
                 <p>Escolha abaixo a operação que deseja realizar com o inventário e o catálogo de produtos:</p>
