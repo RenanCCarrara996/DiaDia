@@ -9,4 +9,4 @@ config_local.php
 .DS_Store
 Thumbs.db
 
-private/*
+.private/*.md
