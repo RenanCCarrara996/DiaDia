@@ -8,3 +8,5 @@ config_local.php
 # Ignorar arquivos do sistema operacional
 .DS_Store
 Thumbs.db
+
+private/*
